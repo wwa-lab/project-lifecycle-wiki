@@ -49,7 +49,7 @@ The first screen lists projects in configured order. The three shelves group pro
 | `data/projects.yaml` | Each project has a stable `id`, `name_en`, `name_zh`, `current_stage` and `order`. Maintain current stage here. `defaults.weekly_report_project` selects the default report project and is the intake fallback for an unmatched system. Use `--project` to select another project explicitly. |
 | `data/topics.yaml` | Topic IDs and bilingual names used by the learning shelf. |
 | `data/scenarios.yaml` | Release, incident and research IDs, bilingual names, ordered `steps_en` and `steps_zh`, and ID lists in `sop`, `skills`, `prompts`, `examples`. Public lists filter out drafts. |
-| `data/evidence.yaml` | `window.start` and `window.end` include both endpoints. Count distinct published IDs across the three shelves. Reuse counts SOPs and skills used by at least two configured projects across all time. Cycle time uses project outcomes in the window with both dates. For even samples average the two middle values. |
+| `data/evidence.yaml` | `window.start` and `window.end` include both endpoints. Count distinct published IDs across the three shelves. Reuse counts SOPs and skills used by at least two configured projects across all time. Cycle time uses project outcomes in the window with both dates; delivered outcomes (excluding `type: system`) are highlighted alongside the documented all-counted reference. For even samples average the two middle values. |
 
 - All three shelves require `id`, `title`, `type`, `date`, `status` and a list of `tags`. Each confirmed project outcome requires a configured `project`. Learning items require a nonempty list of registered `topics`. Optional `scenarios` lists use scenario IDs. Store reusable assets under `wiki/reuse/`. Optional `uses` lists reference canonical reusable asset IDs.
 - `received` records intake and `published` records reviewed publication (YYYY-MM-DD). Check the intake timestamp against the original, especially when the extractor falls back to file modification time. Missing dates exclude the entry from the corresponding time-based metric. Never invent a date. Among confirmed project outcomes, closed/resolved/done non-system items are delivered. Other outcomes and all system ledgers count toward the complementary tracking subtotal.
@@ -116,23 +116,23 @@ The first screen lists projects in configured order. The three shelves group pro
 ### Ingest (Scenario B — Multi-Format Mail/PDF to Knowledge Base)
 1. Drop incoming `.eml`, `.msg`, or `.pdf` files into `inbox/`.
 2. Preview or ingest with `scripts/ingest_email.py`:
-   - Single file: `.venv/bin/python scripts/ingest_email.py inbox/<file> [--project <configured-id>] [--kind auto|ff|query] [--dry-run] [--no-move]`
-   - Batch inbox: `.venv/bin/python scripts/ingest_email.py --all [--kind auto]` (skips `.gitkeep` and `inbox/processing/`)
-3. The ingester extracts normalized text into `inbox/processing/<original-stem>.txt`, scans canonical system, FF and runbook records across the library (token Jaccard similarity), computes `recurrence` (suggesting manual updates to older FF pages when root cause matches), and creates a `status: open` + `draft`-tagged entry in `wiki/07-maintenance/ff/FF-YYYY-NNNN.md` or `wiki/07-maintenance/runbooks/RB-NNNN.md`.
+   - Single file: `.venv/bin/python scripts/ingest_email.py inbox/<file> [--project <configured-id>] [--kind auto|ff|query] [--redact-excerpt] [--dry-run] [--no-move]`
+   - Batch inbox: `.venv/bin/python scripts/ingest_email.py --all [--project <configured-id>] [--kind auto]` (skips `.gitkeep` and `inbox/processing/`)
+3. The ingester extracts normalized text into `inbox/processing/<original-stem>.txt`, scans canonical system, FF and runbook records across the library (token Jaccard similarity), computes `recurrence` (suggesting manual updates to older FF pages when root cause matches), and creates a `status: open` + `draft`-tagged entry under `wiki/07-maintenance/{ff,runbooks}/` for the default project or `wiki/projects/<project>/{ff,runbooks}/` when `--project` selects another configured project.
 4. Originals are moved from `inbox/` to `raw/` without modification. **`raw/` is strictly immutable**: never edit existing files and never overwrite on name clash (the ingester exits non-zero before writing anything if `raw/<filename>` already exists).
 5. Run `bash scripts/build.sh` to sync nav (capped at latest 20 Runbooks and 20 FF entries by default via `scripts/sync_nav.py --nav-limit 20`, with full tables on `07-maintenance/index.md` and `index.zh.md`), validate front matter, regenerate MI/reports, and rebuild the site.
 
 ### Query & Closed-Loop Runbook (Scenario A: Draft → Closed)
-1. Ingest the business query email/PDF (`.venv/bin/python scripts/ingest_email.py inbox/<file> --kind query`) to create a draft `RB-NNNN.md` (`status: open`, tag `draft`) with all 7 required sections and archive the original to `raw/`.
+1. Ingest the business query email/PDF (`.venv/bin/python scripts/ingest_email.py inbox/<file> [--project <configured-id>] --kind query`) to create a draft `RB-NNNN.md` (`status: open`, tag `draft`) with all 7 required sections and archive the original to `raw/`.
 2. Search `wiki/` (systems, runbooks, FF entries) for clues, then refine `Investigation steps` and **read-only** `Suggested queries (read-only, human executes)` explicitly marked for **human execution**. Agents never execute production commands.
 3. Once the human operator feeds back sanitized read-only results (saved e.g. in `inbox/processing/<RB-NNNN>-result.txt`), close the draft via:
-   `.venv/bin/python scripts/close_runbook.py RB-NNNN --result-file <txt> --resolution "<text>" [--ttr <hours>] [--root-cause "<text>"]`
-   This updates `status: closed`, removes the `draft` tag, populates `Result fed back` and `Resolution`, and re-validates front matter.
+   `.venv/bin/python scripts/close_runbook.py RB-NNNN --result-file <txt> --resolution "<text>" [--ttr <hours>] [--root-cause "<text>"] [--received YYYY-MM-DD] [--uses <asset-id>]`
+   This locates `RB-NNNN.md` across `wiki/` (including project subtrees), sets `status: closed`, removes draft tokens from `status`/`tags`, updates any existing `.zh.md` sibling metadata, populates `Result fed back` and `Resolution`, and re-validates front matter atomically.
 4. Run `bash scripts/build.sh`.
 
 ### Weekly Report (Scenario C)
-1. Update front matter (`status`, `actual_date`, `planned_date`, `rag_status`, `risk`) in `wiki/project/milestones/*.md` and `wiki/project/tasks/*.md`.
-2. Run `.venv/bin/python scripts/weekly_report.py --project <configured-id> --week-ending YYYY-MM-DD`.
+1. Update front matter (`status`, `actual_date`, `planned_date`, `rag_status`, `risk`) in project milestones and tasks (across `wiki/project/` or `wiki/projects/<id>/`).
+2. Run `.venv/bin/python scripts/weekly_report.py --project <configured-id> --week-ending YYYY-MM-DD`. Newly generated reports include `received` alongside `date` and `published`.
 3. Run `bash scripts/build.sh` and verify the Markdown, email text and HTML files with stem `weekly-<project>-<date>`. Regenerating a historical report preserves its existing ID and filename.
 
 ### Lint & Build Verification
@@ -140,4 +140,4 @@ Always run before finishing any change:
 ```bash
 bash scripts/build.sh
 ```
-The build checks DLP, preserves existing weekly reports, validates metadata, regenerates portal pages, synchronizes navigation, builds MI, runs strict MkDocs with the output-isolation hook, and verifies published HTML and evidence parity with `scripts/dev/verify_build_output.py`.
+The build checks DLP, preserves existing weekly reports, validates metadata, regenerates portal pages, synchronizes navigation, builds MI, runs strict MkDocs with the output-isolation hook, and verifies published HTML and evidence parity with `scripts/dev/verify_build_output.py`. Clean checkouts report absent gitignored `raw/` attachments as `REPORT` diagnostics; run `.venv/bin/python scripts/validate_frontmatter.py --require-raw` on the intake machine to require every `source_file` on disk. To enable the optional local pre-commit check (DLP, staged draft excerpt check, unit tests), run `git config core.hooksPath scripts/hooks`.
