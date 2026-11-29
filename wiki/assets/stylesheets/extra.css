@@ -10,6 +10,7 @@
   --kb-radius-sm: 4px;
   --kb-radius-md: 6px;
   --kb-radius-lg: 8px;
+  --kb-radius-pill: 999px;
   --kb-badge-font-size: 0.68rem;
 }
 
@@ -1021,7 +1022,8 @@ summary:focus-visible,
 }
 
 .md-typeset .portal-pcard {
-  display: block;
+  display: flex;
+  flex-direction: column;
   background-color: var(--kb-surface);
   border: 1px solid var(--kb-border-strong);
   border-radius: var(--kb-radius-lg);
@@ -1169,6 +1171,7 @@ summary:focus-visible,
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-top: auto;
   font-size: 0.73rem;
   color: var(--md-default-fg-color--lighter);
 }
@@ -1291,6 +1294,31 @@ summary:focus-visible,
 }
 
 /* Single-project page: current stage line, single-row 7-stage rail, cabinet */
+.md-typeset .portal-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 6px;
+}
+
+.md-typeset .portal-stage-bar .portal-stage-line {
+  margin: 0;
+}
+
+.md-typeset .portal-risk-jump {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+
+.md-typeset a.portal-risk-jump:hover {
+  text-decoration: underline;
+}
+
 .md-typeset .portal-stage-line {
   margin: 0 0 6px;
   max-width: none;
@@ -1760,6 +1788,12 @@ summary:focus-visible,
   font-size: var(--kb-badge-font-size);
   font-weight: 700;
   white-space: nowrap;
+}
+
+.md-typeset .kb-collab-bar__badge--manual {
+  background-color: var(--kb-info-bg);
+  border-color: var(--kb-info-bd);
+  color: var(--kb-info-fg);
 }
 
 .md-typeset .kb-collab-bar__item {

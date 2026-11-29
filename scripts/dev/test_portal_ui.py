@@ -76,6 +76,17 @@ class TestPortalUIEnhancements(unittest.TestCase):
         self.assertIn("portal-group--empty", beacon_proj)
         self.assertIn("portal-st--at-risk", beacon_proj)
         self.assertIn("No confirmed artifacts yet", beacon_proj)
+        self.assertIn('class="portal-risk-jump" href="#project-level"', beacon_proj)
+
+        css_txt = (REPO_ROOT / "wiki" / "assets" / "stylesheets" / "extra.css").read_text(encoding="utf-8")
+        self.assertIn("--kb-radius-pill: 999px;", css_txt)
+        m_pcard = re.search(r"\.md-typeset \.portal-pcard\s*\{([^}]*)\}", css_txt)
+        self.assertIsNotNone(m_pcard)
+        self.assertIn("display: flex;", m_pcard.group(1))
+        self.assertIn("flex-direction: column;", m_pcard.group(1))
+        m_foot = re.search(r"\.md-typeset \.portal-pcard__foot\s*\{([^}]*)\}", css_txt)
+        self.assertIsNotNone(m_foot)
+        self.assertIn("margin-top: auto;", m_foot.group(1))
 
 
 if __name__ == "__main__":

@@ -30,9 +30,6 @@ links:
 - **系统编号：** `HLG`
 - **所属阶段：** [03 建设](../../03-build/index.md)
 - **虚构主机：** `hlg-api-01.internal.example`、`hlg-db-01.internal.example`
-- **负责人：** Jordan Demo (`jordan.demo@example.com`)
-- **收到材料 / 发布：** `2026-11-18` / `2026-11-25`
-- **引用资产：** `SOP-0001`
 
 ## 人机协作记录
 

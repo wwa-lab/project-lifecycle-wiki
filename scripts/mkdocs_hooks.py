@@ -120,6 +120,7 @@ def _build_provenance_cache(docs_dir: Path) -> _ProvenanceCache:
             "published": meta.get("published"),
             "date": meta.get("date"),
             "owner": str(meta.get("owner") or "").strip(),
+            "source_format": str(meta.get("source_format") or "").strip().lower(),
             "source_file": str(meta.get("source_file") or "").strip(),
             "uses": uses_list,
             "title_en": title_en,
@@ -223,12 +224,18 @@ def _build_collab_bar_html(
 ) -> str:
     """Build a compact Human+Agent provenance and bidirectional usage strip for a confirmed page."""
     type_lbl = type_label(rec["type"], "zh" if is_zh else "en")
-    badge_txt = "AI 起草 · 人工审核确认" if is_zh else "AI draft · Human reviewed"
+    is_manual_only = rec.get("source_format") == "manual" and not rec.get("uses")
+    if is_manual_only:
+        badge_txt = "人工编撰 · 审核已确认" if is_zh else "Human authored · Reviewed"
+        badge_cls = "kb-collab-bar__badge kb-collab-bar__badge--manual"
+    else:
+        badge_txt = "AI 辅助起草 · 人工审核确认" if is_zh else "AI-assisted draft · Human reviewed"
+        badge_cls = "kb-collab-bar__badge"
     status = rec["status"]
     slug = re.sub(r"[^a-z0-9-]+", "-", status.lower()).strip("-") or "unknown"
 
     meta_parts: list[str] = [
-        f'<span class="kb-collab-bar__badge">{_clean_html(badge_txt)}</span>',
+        f'<span class="{badge_cls}">{_clean_html(badge_txt)}</span>',
         f'<span class="portal-ty">{_clean_html(type_lbl)}</span>',
     ]
     if status:

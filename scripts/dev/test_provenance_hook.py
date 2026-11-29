@@ -86,7 +86,10 @@ class TestProvenanceHook(unittest.TestCase):
         draft_ids = ("FF-2026-0006", "FF-2026-0007", "RB-0005", "DSC-0003", "KN-0005", "SKILL-0004", "PR-0004")
 
         # Forward: TSK-0021 uses SKILL-0001 & belongs to harbor-ledger
-        for lang_prefix, expect_word in (("", "AI draft"), ("zh/", "AI 起草")):
+        for lang_prefix, expect_word, manual_word, reject_manual_word in (
+            ("", "AI-assisted draft · Human reviewed", "Human authored · Reviewed", "AI-assisted"),
+            ("zh/", "AI 辅助起草 · 人工审核确认", "人工编撰 · 审核已确认", "AI 辅助起草"),
+        ):
             tsk_html = site_dir / f"{lang_prefix}projects/harbor-ledger/TSK-0021/index.html"
             self.assertTrue(tsk_html.is_file(), msg=f"Missing {tsk_html}")
             parser = _CollabBarParser()
@@ -119,7 +122,7 @@ class TestProvenanceHook(unittest.TestCase):
                 resolved = _resolve_site_target(site_dir, sk_html, str(h))
                 self.assertTrue(resolved.is_file(), msg=f"Broken reverse provenance link {h} -> {resolved}")
 
-            # Missing received shows explicit clear wording on FF-2026-0001
+            # Missing received shows explicit clear wording on FF-2026-0001, and manual-only badge
             ff1_html = site_dir / f"{lang_prefix}07-maintenance/ff/FF-2026-0001/index.html"
             self.assertTrue(ff1_html.is_file())
             ff1_parser = _CollabBarParser()
@@ -128,6 +131,16 @@ class TestProvenanceHook(unittest.TestCase):
             ff1_text = str(ff1_parser.bars[0]["text"])
             expected_missing = "未记录 received 日期" if lang_prefix == "zh/" else "received not recorded"
             self.assertIn(expected_missing, ff1_text)
+            self.assertIn(manual_word, ff1_text)
+            self.assertNotIn(reject_manual_word, ff1_text)
+
+            # Manual source_format WITH uses (FF-2026-0003) shows AI-assisted badge
+            ff3_html = site_dir / f"{lang_prefix}07-maintenance/ff/FF-2026-0003/index.html"
+            self.assertTrue(ff3_html.is_file())
+            ff3_parser = _CollabBarParser()
+            ff3_parser.feed(ff3_html.read_text(encoding="utf-8"))
+            self.assertEqual(len(ff3_parser.bars), 1)
+            self.assertIn(expect_word, str(ff3_parser.bars[0]["text"]))
 
             # Archived raw source path shown on FF-2026-0005 in <code>, never as hyperlink
             ff5_html = site_dir / f"{lang_prefix}07-maintenance/ff/FF-2026-0005/index.html"

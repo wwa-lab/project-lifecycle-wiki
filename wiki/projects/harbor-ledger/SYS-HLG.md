@@ -30,9 +30,6 @@ links:
 - **System Code:** `HLG`
 - **Stage:** [03 Build](../../03-build/index.md)
 - **Fictional Hosts:** `hlg-api-01.internal.example`, `hlg-db-01.internal.example`
-- **Owner:** Jordan Demo (`jordan.demo@example.com`)
-- **Received / Published:** `2026-11-18` / `2026-11-25`
-- **Reused assets:** `SOP-0001`
 
 ## Human + Agent Collaboration
 

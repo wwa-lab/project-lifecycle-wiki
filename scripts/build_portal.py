@@ -242,6 +242,7 @@ def _render_item_li(
     extra_html: str = "",
     *,
     show_status: bool = False,
+    item_id: str | None = None,
 ) -> str:
     doc_id = str(entry.get("id") or "")
     title = _entry_title(entry, lang)
@@ -249,8 +250,9 @@ def _render_item_li(
     t_label = type_label(str(entry["type"]), lang)
     st_html = _status_badge_html(entry.get("status"), lang) if show_status else ""
     dt_str = date_to_str(entry.get("date"))
+    id_attr = f' id="{_esc(item_id)}"' if item_id else ""
     return (
-        f'<li>'
+        f"<li{id_attr}>"
         f'<a href="{_esc(href)}" title="{_esc(title)}">'
         f'<span class="portal-id">{_esc(doc_id)}</span>{_esc(title)}'
         f"</a>"
@@ -260,6 +262,56 @@ def _render_item_li(
         f"{extra_html}"
         f"</li>"
     )
+
+
+def _is_risk_item(entry: dict[str, Any]) -> bool:
+    return entry.get("type") in {"milestone", "task"} and (
+        entry.get("rag_status") in {"red", "amber"} or entry.get("status") == "at-risk"
+    )
+
+
+def _compute_project_risks(artifacts: list[dict[str, Any]]) -> tuple[int, int, int]:
+    ms_red = sum(
+        1
+        for a in artifacts
+        if a.get("type") == "milestone" and (a.get("rag_status") == "red" or a.get("status") == "at-risk")
+    )
+    ms_amber = sum(
+        1
+        for a in artifacts
+        if a.get("type") == "milestone" and a.get("rag_status") == "amber" and a.get("status") != "at-risk"
+    )
+    tsk_risk = sum(
+        1
+        for a in artifacts
+        if a.get("type") == "task" and (a.get("rag_status") == "red" or a.get("status") == "at-risk")
+    )
+    return ms_red, ms_amber, tsk_risk
+
+
+def _render_risk_badges(ms_red: int, ms_amber: int, tsk_risk: int, lang: str) -> list[str]:
+    badges: list[str] = []
+    if ms_red:
+        badges.append(
+            f'<span class="portal-rag portal-rag--red">'
+            f'{_loc(lang, f"Red {ms_red} milestone", f"红灯 {ms_red} 里程碑")}</span>'
+        )
+    if ms_amber:
+        badges.append(
+            f'<span class="portal-rag portal-rag--amber">'
+            f'{_loc(lang, f"Amber {ms_amber} milestone", f"黄灯 {ms_amber} 里程碑")}</span>'
+        )
+    if tsk_risk:
+        badges.append(
+            f'<span class="portal-rag portal-rag--red">'
+            f'{_loc(lang, f"{tsk_risk} task at-risk", f"{tsk_risk} 风险任务")}</span>'
+        )
+    if not badges:
+        badges.append(
+            f'<span class="portal-rag portal-rag--green">'
+            f'{_loc(lang, "All green (0 at-risk)", "正常（0 风险）")}</span>'
+        )
+    return badges
 
 
 def render_home_page(
@@ -302,42 +354,8 @@ def render_home_page(
             for idx, spec in enumerate(STAGES)
         )
 
-        ms_red = sum(
-            1
-            for a in summary.artifacts
-            if a.get("type") == "milestone" and (a.get("rag_status") == "red" or a.get("status") == "at-risk")
-        )
-        ms_amber = sum(
-            1
-            for a in summary.artifacts
-            if a.get("type") == "milestone" and a.get("rag_status") == "amber" and a.get("status") != "at-risk"
-        )
-        tsk_risk = sum(
-            1
-            for a in summary.artifacts
-            if a.get("type") == "task" and (a.get("rag_status") == "red" or a.get("status") == "at-risk")
-        )
-        risk_badges: list[str] = []
-        if ms_red:
-            risk_badges.append(
-                f'<span class="portal-rag portal-rag--red">'
-                f'{_loc(lang, f"Red {ms_red} milestone", f"红灯 {ms_red} 里程碑")}</span>'
-            )
-        if ms_amber:
-            risk_badges.append(
-                f'<span class="portal-rag portal-rag--amber">'
-                f'{_loc(lang, f"Amber {ms_amber} milestone", f"黄灯 {ms_amber} 里程碑")}</span>'
-            )
-        if tsk_risk:
-            risk_badges.append(
-                f'<span class="portal-rag portal-rag--red">'
-                f'{_loc(lang, f"{tsk_risk} task at-risk", f"{tsk_risk} 风险任务")}</span>'
-            )
-        if not risk_badges:
-            risk_badges.append(
-                f'<span class="portal-rag portal-rag--green">'
-                f'{_loc(lang, "All green (0 at-risk)", "正常（0 风险）")}</span>'
-            )
+        ms_red, ms_amber, tsk_risk = _compute_project_risks(summary.artifacts)
+        risk_badges = _render_risk_badges(ms_red, ms_amber, tsk_risk, lang)
         risk_line = (
             f'<div class="portal-pcard__risk">'
             f'<span class="portal-pcard__risk-lbl">{_loc(lang, "Risk / RAG:", "风险信号：")}</span>'
@@ -473,6 +491,26 @@ def render_project_page(
             f"</span></li>"
         )
 
+    all_proj_items = [it for _sk, grp in stage_groups for it in grp] + project_level_items
+    ms_red, ms_amber, tsk_risk = _compute_project_risks(all_proj_items)
+    risk_badges = _render_risk_badges(ms_red, ms_amber, tsk_risk, lang)
+    has_risks = bool(ms_red or ms_amber or tsk_risk)
+    first_stage_risk = next((it for _sk, grp in stage_groups for it in grp if _is_risk_item(it)), None)
+    if any(_is_risk_item(it) for it in project_level_items):
+        risk_href = "#project-level"
+    elif first_stage_risk is not None:
+        risk_href = f"#item-{first_stage_risk['id']}"
+    else:
+        risk_href = "#project-level"
+    if has_risks:
+        risk_capsule = (
+            f'<a class="portal-risk-jump" href="{_esc(risk_href)}" '
+            f'title="{_esc(_loc(lang, "Jump to risk items", "跳转至风险条目"))}">'
+            f'{"".join(risk_badges)}<span class="portal-go">↓</span></a>'
+        )
+    else:
+        risk_capsule = f'<span class="portal-risk-jump">{"".join(risk_badges)}</span>'
+
     groups_html: list[str] = []
     for stage_key, items in stage_groups:
         spec = next(s for s in STAGES if s.key == stage_key)
@@ -496,7 +534,16 @@ def render_project_page(
         if items:
             items_ul = (
                 '<ul class="portal-items">'
-                + "".join(_render_item_li(entry, from_rel, lang, show_status=True) for entry in items)
+                + "".join(
+                    _render_item_li(
+                        entry,
+                        from_rel,
+                        lang,
+                        show_status=True,
+                        item_id=(f"item-{entry['id']}" if _is_risk_item(entry) else None),
+                    )
+                    for entry in items
+                )
                 + "</ul>"
             )
         else:
@@ -523,7 +570,16 @@ def render_project_page(
         )
         pl_ul = (
             '<ul class="portal-items">'
-            + "".join(_render_item_li(entry, from_rel, lang, show_status=True) for entry in project_level_items)
+            + "".join(
+                _render_item_li(
+                    entry,
+                    from_rel,
+                    lang,
+                    show_status=True,
+                    item_id=(f"item-{entry['id']}" if _is_risk_item(entry) else None),
+                )
+                for entry in project_level_items
+            )
             + "</ul>"
         )
         project_level_html = "\n".join(
@@ -543,7 +599,10 @@ def render_project_page(
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
         "</div>",
         f'<h1 class="portal-title">{_esc(proj.label(lang))}</h1>',
+        '<div class="portal-stage-bar">',
         f'<p class="portal-stage-line">{_loc(lang, "Current stage:", "当前阶段：")}<b>{_esc(cur_text)}</b></p>',
+        risk_capsule,
+        "</div>",
         f'<p class="portal-gate">{_gate_html(lang)}</p>',
         f'<ol class="portal-rail" aria-label="{_loc(lang, "Stage rail", "阶段轨道")}">{"".join(rail_lis)}</ol>',
         f'<p class="portal-sec-h">{_loc(lang, "Confirmed outcomes by stage", "按阶段的已确认成果")}<small>{total_count} {_loc(lang, "in total", "条")}</small></p>',

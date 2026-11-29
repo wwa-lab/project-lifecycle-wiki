@@ -25,7 +25,10 @@ hide:
 <span class="portal-poc">虚构 POC 数据</span>
 </div>
 <h1 class="portal-title">港湾账本迁移</h1>
+<div class="portal-stage-bar">
 <p class="portal-stage-line">当前阶段：<b>03 建设</b></p>
+<span class="portal-risk-jump"><span class="portal-rag portal-rag--green">正常（0 风险）</span></span>
+</div>
 <p class="portal-gate">这里列出的都是人与 agent 协作后，<b>经人审通过并已 push</b>、进入发布构建的结果；草稿、进行中的会话和 inbox 原文不在这里。</p>
 <ol class="portal-rail" aria-label="阶段轨道"><li><span class="portal-rail__step" title="01 估算"><span class="portal-rail__num">01</span><span class="portal-rail__name">估算</span></span></li><li><span class="portal-rail__step" title="02 调研"><span class="portal-rail__num">02</span><span class="portal-rail__name">调研</span></span></li><li><span class="portal-rail__step is-cur" aria-current="step" title="03 建设"><span class="portal-rail__num">03</span><span class="portal-rail__name">建设</span></span></li><li><span class="portal-rail__step" title="04 测试"><span class="portal-rail__num">04</span><span class="portal-rail__name">测试</span></span></li><li><span class="portal-rail__step" title="05 部署"><span class="portal-rail__num">05</span><span class="portal-rail__name">部署</span></span></li><li><span class="portal-rail__step" title="06 实施"><span class="portal-rail__num">06</span><span class="portal-rail__name">实施</span></span></li><li><span class="portal-rail__step" title="07 生产维护"><span class="portal-rail__num">07</span><span class="portal-rail__name">生产维护</span></span></li></ol>
 <p class="portal-sec-h">按阶段的已确认成果<small>6 条</small></p>

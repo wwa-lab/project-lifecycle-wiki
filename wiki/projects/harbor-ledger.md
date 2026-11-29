@@ -25,7 +25,10 @@ hide:
 <span class="portal-poc">Fictional POC data</span>
 </div>
 <h1 class="portal-title">Harbor Ledger Migration</h1>
+<div class="portal-stage-bar">
 <p class="portal-stage-line">Current stage:<b>03 Build</b></p>
+<span class="portal-risk-jump"><span class="portal-rag portal-rag--green">All green (0 at-risk)</span></span>
+</div>
 <p class="portal-gate">Everything listed here was produced with agents, <b>reviewed by a person and pushed</b> into the release build. Drafts, open sessions and inbox mail are not shown.</p>
 <ol class="portal-rail" aria-label="Stage rail"><li><span class="portal-rail__step" title="01 Estimation"><span class="portal-rail__num">01</span><span class="portal-rail__name">Estimation</span></span></li><li><span class="portal-rail__step" title="02 Discovery"><span class="portal-rail__num">02</span><span class="portal-rail__name">Discovery</span></span></li><li><span class="portal-rail__step is-cur" aria-current="step" title="03 Build"><span class="portal-rail__num">03</span><span class="portal-rail__name">Build</span></span></li><li><span class="portal-rail__step" title="04 Testing"><span class="portal-rail__num">04</span><span class="portal-rail__name">Testing</span></span></li><li><span class="portal-rail__step" title="05 Deployment"><span class="portal-rail__num">05</span><span class="portal-rail__name">Deployment</span></span></li><li><span class="portal-rail__step" title="06 Implementation"><span class="portal-rail__num">06</span><span class="portal-rail__name">Implementation</span></span></li><li><span class="portal-rail__step" title="07 Maintenance"><span class="portal-rail__num">07</span><span class="portal-rail__name">Maintenance</span></span></li></ol>
 <p class="portal-sec-h">Confirmed outcomes by stage<small>6 in total</small></p>
