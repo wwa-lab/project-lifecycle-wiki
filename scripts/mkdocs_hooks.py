@@ -359,6 +359,8 @@ def on_page_markdown(markdown: str, page, config, files):
     meta, _body, err = parse_effective_frontmatter(src_path)
     if err is not None or meta is None:
         return markdown
+    if is_translation_file(src_path):
+        page.meta.update(meta)
     if meta.get("type") not in PUBLIC_CONTENT_TYPES or not is_published(meta):
         return markdown
 
