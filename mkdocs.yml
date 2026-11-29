@@ -9,6 +9,8 @@ hooks:
 not_in_nav: |
   07-maintenance/runbooks/*.md
   07-maintenance/ff/*.md
+  projects/*/runbooks/*.md
+  projects/*/ff/*.md
 
 exclude_docs: |
   *.bak*

@@ -18,11 +18,13 @@ from _frontmatter import (
     date_to_str,
     escape_md_text,
     fenced_code_block,
+    iter_wiki_markdown,
     normalize_date,
     parse_frontmatter,
     strip_control_chars,
 )
 from _portal_config import DEFAULT_DATA_DIR, PortalConfigError, load_projects
+from _portal_model import DRAFT_TOKENS
 import sync_nav
 import validate_frontmatter
 
@@ -103,7 +105,61 @@ def update_section(body: str, heading: str, new_content: str) -> str:
     return updated.rstrip() + "\n"
 
 
-def main() -> int:
+def _atomic_write_text(path: Path, text: str) -> None:
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.stem}.",
+            suffix=".tmp",
+            delete=False,
+        ) as tf:
+            tf.write(text)
+            tmp_path = Path(tf.name)
+        os.replace(tmp_path, path)
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+
+
+def find_runbook_path(identifier: str, wiki_dir: Path = WIKI_DIR) -> Path:
+    """Resolve a runbook ID or wiki-relative path anywhere under ``wiki_dir``."""
+    raw = identifier.strip()
+    if not raw or raw in {".", ".."}:
+        raise ValueError(f"Invalid runbook identifier: {identifier!r}")
+
+    wiki_root = wiki_dir.resolve()
+    repo_root = wiki_root.parent
+    if "/" in raw or "\\" in raw:
+        candidate = Path(raw).resolve() if Path(raw).is_absolute() else (repo_root / raw).resolve()
+        if not candidate.is_relative_to(wiki_root):
+            alt = (wiki_root / raw).resolve()
+            if alt.is_relative_to(wiki_root) and alt.is_file():
+                return alt
+            raise ValueError(f"Runbook path escapes wiki directory: {identifier!r}")
+        if not candidate.is_file():
+            raise FileNotFoundError(f"Runbook not found: {candidate}")
+        return candidate
+
+    target_id = raw[:-3] if raw.endswith(".md") else raw
+    matches: list[Path] = []
+    for path in iter_wiki_markdown(skip_mi=True, include_translations=False, wiki_dir=wiki_root):
+        meta, _body, err = parse_frontmatter(path)
+        if not err and meta and str(meta.get("id") or "").strip() == target_id:
+            matches.append(path)
+        elif path.stem == target_id:
+            matches.append(path)
+
+    if not matches:
+        raise FileNotFoundError(f"Runbook {target_id!r} not found under {wiki_root}")
+    if len(matches) > 1:
+        raise ValueError(f"Multiple runbooks match {target_id!r}: {[p.as_posix() for p in matches]}")
+    return matches[0].resolve()
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Close a draft runbook with human-fed query results and resolution."
     )
@@ -136,21 +192,41 @@ def main() -> int:
         help="Target project ID (defaults to existing meta['project'] or defaults.weekly_report_project)",
     )
     parser.add_argument(
+        "--received",
+        default=None,
+        help="Optional receipt date YYYY-MM-DD (defaults to existing meta['received'])",
+    )
+    parser.add_argument(
         "--published",
         default=None,
         help="Explicit publication date YYYY-MM-DD (defaults to existing published/date/today)",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--uses",
+        action="append",
+        default=[],
+        help="Add a reusable asset ID to uses: (repeatable)",
+    )
+    parser.add_argument(
+        "--wiki",
+        type=Path,
+        default=WIKI_DIR,
+        help=argparse.SUPPRESS,
+    )
+    parser.add_argument(
+        "--data",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help=argparse.SUPPRESS,
+    )
+    args = parser.parse_args(argv)
 
-    raw_name = Path(args.runbook_id).name
-    if not raw_name or raw_name in {".", ".."}:
-        print(f"ERROR: Invalid runbook identifier: {args.runbook_id!r}", file=sys.stderr)
-        return 1
-    rb_name = raw_name if raw_name.endswith(".md") else f"{raw_name}.md"
-    runbooks_dir = RUNBOOKS_DIR.resolve()
-    rb_path = (runbooks_dir / rb_name).resolve()
-    if rb_path.parent != runbooks_dir or not rb_path.exists() or not rb_path.is_file():
-        print(f"ERROR: Runbook not found: {rb_path}", file=sys.stderr)
+    wiki_dir = args.wiki.resolve()
+    data_dir = args.data.resolve()
+    try:
+        rb_path = find_runbook_path(args.runbook_id, wiki_dir=wiki_dir)
+    except (ValueError, FileNotFoundError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
     if not args.result_file.exists() or not args.result_file.is_file():
@@ -187,7 +263,7 @@ def main() -> int:
         return 1
 
     try:
-        projects_cfg = load_projects(DEFAULT_DATA_DIR / "projects.yaml")
+        projects_cfg = load_projects(data_dir / "projects.yaml")
     except PortalConfigError as exc:
         print(f"ERROR: Failed to load projects config:\n{exc}", file=sys.stderr)
         return 1
@@ -215,24 +291,38 @@ def main() -> int:
         existing_date = normalize_date(meta.get("date"))
         published_str = (existing_pub or existing_date or dt.date.today()).isoformat()
 
+    if args.received is not None:
+        rec_date = normalize_date(args.received)
+        if rec_date is None:
+            print(f"ERROR: --received must be YYYY-MM-DD (got {args.received!r})", file=sys.stderr)
+            return 1
+        meta["received"] = rec_date.isoformat()
+
+    cleaned_uses = [u.strip() for u in args.uses if isinstance(u, str) and u.strip()]
+    if cleaned_uses:
+        existing_uses = [str(u).strip() for u in (meta.get("uses") or []) if str(u).strip()]
+        meta["uses"] = list(dict.fromkeys([*existing_uses, *cleaned_uses]))
+
     meta["project"] = target_project
     meta["published"] = published_str
     meta["status"] = "closed"
+    meta.pop("draft", None)
     tags = list(meta.get("tags") or [])
-    meta["tags"] = [t for t in tags if str(t) != "draft"]
+    meta["tags"] = [t for t in tags if str(t).strip().lower() not in DRAFT_TOKENS]
 
     if args.ttr is not None:
         meta["time_to_resolve"] = round(args.ttr, 2)
     if args.root_cause is not None:
         meta["root_cause"] = strip_control_chars(args.root_cause, preserve_newlines=False)
 
-    rel_path = rb_path.relative_to(WIKI_DIR.parent.resolve()).as_posix()
-    allowed_systems = validate_frontmatter.discover_system_codes() | {"n/a"}
+    rel_path = rb_path.relative_to(wiki_dir.parent).as_posix()
+    allowed_systems = validate_frontmatter.discover_system_codes(wiki_dir=wiki_dir) | {"n/a"}
     pre_errors = validate_frontmatter.validate_record(
         rel_path,
         meta,
         allowed_systems=allowed_systems,
         configured_projects=set(projects_cfg.project_ids),
+        repo_root=wiki_dir.parent,
     )
     if pre_errors:
         print("ERROR: Front matter validation failed before writing:", file=sys.stderr)
@@ -253,29 +343,44 @@ def main() -> int:
         return 1
 
     new_text = dumped_fm + "\n\n" + updated_body.lstrip("\n")
-    tmp_path: Path | None = None
+
+    originals: dict[Path, str] = {rb_path: rb_path.read_text(encoding="utf-8")}
+    translation = rb_path.with_suffix(".zh.md")
+    new_trans_text: str | None = None
+    if translation.is_file():
+        trans_meta, trans_body, trans_err = parse_frontmatter(translation)
+        if trans_err or trans_meta is None:
+            print(f"ERROR: Failed to parse front matter in {translation}: {trans_err}", file=sys.stderr)
+            return 1
+        originals[translation] = translation.read_text(encoding="utf-8")
+        for sync_key in ("project", "published", "received", "uses", "status"):
+            if sync_key in trans_meta and sync_key in meta:
+                trans_meta[sync_key] = meta[sync_key]
+        trans_meta.pop("draft", None)
+        if isinstance(trans_meta.get("tags"), list):
+            trans_meta["tags"] = [
+                t for t in trans_meta["tags"] if str(t).strip().lower() not in DRAFT_TOKENS
+            ]
+        new_trans_text = dump_frontmatter(trans_meta) + "\n\n" + trans_body.lstrip("\n")
+
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=runbooks_dir,
-            prefix=f".{rb_path.stem}.",
-            suffix=".tmp",
-            delete=False,
-        ) as tf:
-            tf.write(new_text)
-            tmp_path = Path(tf.name)
-        os.replace(tmp_path, rb_path)
-    finally:
-        if tmp_path is not None and tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
+        _atomic_write_text(rb_path, new_text)
+        if new_trans_text is not None:
+            _atomic_write_text(translation, new_trans_text)
+        rc = validate_frontmatter.validate_directory(wiki_dir=wiki_dir, data_dir=data_dir)
+        if rc != 0:
+            raise ValueError(f"Front matter validation failed after updating {rb_path}")
+    except BaseException as exc:
+        for orig_path, orig_content in originals.items():
+            _atomic_write_text(orig_path, orig_content)
+        if isinstance(exc, ValueError):
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        raise
 
-    rc = validate_frontmatter.main()
-    if rc != 0:
-        print(f"ERROR: Front matter validation failed after updating {rb_path}", file=sys.stderr)
-        return rc
-
-    sync_nav.sync_all()
+    mkdocs_yml = wiki_dir.parent / "mkdocs.yml"
+    if mkdocs_yml.is_file():
+        sync_nav.sync_all(mkdocs_yml=mkdocs_yml, wiki_dir=wiki_dir, data_dir=data_dir)
     print(f"Closed runbook {meta.get('id', rb_path.stem)}: {rb_path}")
     return 0
 

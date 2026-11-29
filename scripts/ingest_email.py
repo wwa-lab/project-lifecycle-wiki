@@ -589,6 +589,7 @@ def render_draft_markdown(
     existing_pages: list[dict[str, Any]],
     project: str,
     source_rel: str | None = None,
+    redact_excerpt: bool = False,
 ) -> str:
     raw_rel = source_rel or f"raw/{extracted.source_path.name}"
     subject_clean = (
@@ -640,7 +641,13 @@ def render_draft_markdown(
         fm_lines.append(f"- **Attachments:** {att_spans}")
 
     related_lines = build_related_markdown(out_file, links, existing_pages)
-    body_fence = fenced_code_block(extracted.body, lang="text", empty_placeholder="(empty body)")
+    if redact_excerpt:
+        body_fence = fenced_code_block(
+            f"TODO (human): Summarize sanitized facts from archived {raw_rel} (raw body withheld by --redact-excerpt).",
+            lang="text",
+        )
+    else:
+        body_fence = fenced_code_block(extracted.body, lang="text", empty_placeholder="(empty body)")
 
     if kind == "ff":
         body_lines = [
@@ -714,6 +721,7 @@ def process_one(
     out_dir_override: Path | None = None,
     reserved_ids: set[str] | None = None,
     project: str | None = None,
+    redact_excerpt: bool = False,
 ) -> int:
     if not src.exists() or not src.is_file():
         print(f"ERROR: Input file not found: {src}", file=sys.stderr)
@@ -772,8 +780,10 @@ def process_one(
     year = int(extracted.date_str[:4])
     if out_dir_override is not None:
         out_dir = out_dir_override
-    else:
+    elif project == cfg.weekly_report_project:
         out_dir = DEFAULT_FF_DIR if kind == "ff" else DEFAULT_RB_DIR
+    else:
+        out_dir = WIKI_DIR / "projects" / project / ("ff" if kind == "ff" else "runbooks")
 
     occupied = {p["id"] for p in existing_pages} | (reserved_ids or set())
     if explicit_id in occupied:
@@ -820,6 +830,7 @@ def process_one(
         existing_pages=existing_pages,
         source_rel=source_rel,
         project=project,
+        redact_excerpt=redact_excerpt,
     )
 
     # Validate generated YAML front matter before printing dry-run output or writing/moving files.
@@ -919,6 +930,11 @@ def main() -> int:
     )
     parser.add_argument("--id", dest="explicit_id", help="Explicit ID (single-file mode only)")
     parser.add_argument("--project", help="Configured project ID (default: infer from system)")
+    parser.add_argument(
+        "--redact-excerpt",
+        action="store_true",
+        help="Replace the raw email body excerpt with a sanitized placeholder in the wiki draft",
+    )
     parser.add_argument("--out-dir", type=Path, help="Override output directory (single-file mode only)")
     args = parser.parse_args()
 
@@ -955,6 +971,7 @@ def main() -> int:
                 no_move=args.no_move,
                 reserved_ids=reserved_ids,
                 project=args.project,
+                redact_excerpt=args.redact_excerpt,
             )
             if res != 0:
                 rc = res
@@ -972,6 +989,7 @@ def main() -> int:
         explicit_id=args.explicit_id,
         out_dir_override=args.out_dir,
         project=args.project,
+        redact_excerpt=args.redact_excerpt,
     )
     if not args.dry_run and res == 0:
         sync_nav.sync_all()
