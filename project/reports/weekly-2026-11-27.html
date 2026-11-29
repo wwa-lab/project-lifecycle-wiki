@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目周报 - 2026-11-27 (FAKE DATA POC)</title>
+<style>
+  body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: #f8fafc; color: #0f172a; line-height: 1.55; }
+  .container { max-width: 900px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px 28px; }
+  .notice { background: #fefce8; border-left: 4px solid #ca8a04; padding: 10px 14px; border-radius: 4px; font-size: 13px; margin-bottom: 18px; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  .meta { color: #475569; font-size: 13px; margin-bottom: 20px; }
+  h2 { font-size: 17px; margin: 22px 0 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; color: #0f4c5c; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+  th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="notice"><strong>FAKE DATA ONLY (M0 POC):</strong> 本周报全部内容均为 Example Corp 虚构示例数据，仅用于演示独立 HTML 邮件附件导出。</div>
+    <h1>项目与生产支持周报（截至 2026-11-27）</h1>
+    <div class="meta">报告周期：2026-11-21 ~ 2026-11-27 | 来源：wiki/project/ front matter</div>
+
+    <h2>本周完成</h2>
+    <table>
+      <thead><tr><th>ID</th><th>事项</th><th>系统</th><th>负责人</th><th>实际完成</th><th>RAG</th></tr></thead>
+      <tbody><tr><td><code>MS-02</code></td><td>NBS Semaphore Auto-TTL Hardening</td><td><code>NBS</code></td><td>Sam Sample</td><td>2026-11-25</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;">GREEN</span></td></tr>
+<tr><td><code>TSK-001</code></td><td>Enable NBS Semaphore 15-min TTL</td><td><code>NBS</code></td><td>Sam Sample</td><td>2026-11-24</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;">GREEN</span></td></tr>
+<tr><td><code>TSK-002</code></td><td>Publish OPG Retry Backoff Config Note</td><td><code>OPG</code></td><td>Alex Example</td><td>2026-11-25</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;">GREEN</span></td></tr>
+<tr><td><code>TSK-003</code></td><td>Add ACL Replica Lag Auto-Fallback Flag</td><td><code>ACL</code></td><td>Taylor Test</td><td>2026-11-26</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;">GREEN</span></td></tr></tbody>
+    </table>
+
+    <h2>下周计划</h2>
+    <table>
+      <thead><tr><th>ID</th><th>事项</th><th>系统</th><th>负责人</th><th>计划日期</th><th>RAG</th></tr></thead>
+      <tbody><tr><td><code>MS-03</code></td><td>ACL Read-Replica Lag Mitigation</td><td><code>ACL</code></td><td>Pat Placeholder</td><td>2026-12-04</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;">AMBER</span></td></tr>
+<tr><td><code>TSK-004</code></td><td>Complete ACL Read-Replica Sizing Review</td><td><code>ACL</code></td><td>Pat Placeholder</td><td>2026-12-01</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;">GREEN</span></td></tr>
+<tr><td><code>TSK-005</code></td><td>Run NBS End-to-End Dry Run Batch</td><td><code>NBS</code></td><td>Sam Sample</td><td>2026-12-03</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;">AMBER</span></td></tr>
+<tr><td><code>TSK-006</code></td><td>Stress-Test OPG Pool via Synthetic Replay</td><td><code>OPG</code></td><td>Alex Example</td><td>2026-12-04</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fee2e2;color:#991b1b;">RED</span></td></tr></tbody>
+    </table>
+
+    <h2>风险阻塞</h2>
+    <table>
+      <thead><tr><th>ID</th><th>事项</th><th>系统</th><th>负责人</th><th>RAG</th><th>风险说明</th></tr></thead>
+      <tbody><tr><td><code>MS-03</code></td><td>ACL Read-Replica Lag Mitigation</td><td><code>ACL</code></td><td>Pat Placeholder</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;">AMBER</span></td><td>ACL read-replica sizing sign-off pending capacity review</td></tr>
+<tr><td><code>MS-04</code></td><td>OPG Connection Pool Capacity Upgrade</td><td><code>OPG</code></td><td>Alex Example</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fee2e2;color:#991b1b;">RED</span></td><td>OPG connection pool tuning blocked by upstream vendor test window delay</td></tr>
+<tr><td><code>TSK-005</code></td><td>Run NBS End-to-End Dry Run Batch</td><td><code>NBS</code></td><td>Sam Sample</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;">AMBER</span></td><td>Waiting on test batch schedule slot for NBS dry run</td></tr>
+<tr><td><code>TSK-006</code></td><td>Stress-Test OPG Pool via Synthetic Replay</td><td><code>OPG</code></td><td>Alex Example</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fee2e2;color:#991b1b;">RED</span></td><td>Vendor sandbox unavailable for OPG connection pool stress test; mitigation: local synthetic replay</td></tr>
+<tr><td><code>TSK-007</code></td><td>Dual-Approve OPG DR Failover Checklist</td><td><code>OPG</code></td><td>Jordan Demo</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;">AMBER</span></td><td>DR failover checklist needs dual-approval from Platform Ops</td></tr></tbody>
+    </table>
+
+    <h2>里程碑 RAG 总览</h2>
+    <table>
+      <thead><tr><th>ID</th><th>里程碑</th><th>负责人</th><th>计划日期</th><th>实际日期</th><th>RAG</th><th>状态</th></tr></thead>
+      <tbody><tr><td><code>MS-01</code></td><td>OPG Ingress Retry Throttling Rollout</td><td>Alex Example</td><td>2026-10-30</td><td>2026-10-28</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;">GREEN</span></td><td><code>done</code></td></tr>
+<tr><td><code>MS-02</code></td><td>NBS Semaphore Auto-TTL Hardening</td><td>Sam Sample</td><td>2026-11-26</td><td>2026-11-25</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#166534;">GREEN</span></td><td><code>done</code></td></tr>
+<tr><td><code>MS-03</code></td><td>ACL Read-Replica Lag Mitigation</td><td>Pat Placeholder</td><td>2026-12-04</td><td>-</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;">AMBER</span></td><td><code>in-progress</code></td></tr>
+<tr><td><code>MS-04</code></td><td>OPG Connection Pool Capacity Upgrade</td><td>Alex Example</td><td>2026-12-11</td><td>-</td><td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#fee2e2;color:#991b1b;">RED</span></td><td><code>at-risk</code></td></tr></tbody>
+    </table>
+  </div>
+</body>
+</html>
