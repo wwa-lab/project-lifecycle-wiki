@@ -1,9 +1,8 @@
-"""Generate static EN & ZH portal pages (homepage and single-project pages) from wiki front matter."""
+"""Generate static EN & ZH portal pages from YAML configs and confirmed wiki front matter."""
 
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import html
 import os
 import re
@@ -12,17 +11,22 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from _frontmatter import (
-    REPO_ROOT,
     WIKI_DIR,
     date_to_str,
-    is_translation_file,
     iter_wiki_markdown,
     normalize_date,
     parse_frontmatter,
     sanitize_title_text,
     strip_control_chars,
 )
-from _portal_config import DEFAULT_DATA_DIR, PortalConfig, PortalConfigError, ProjectConfig, load_all
+from _portal_config import (
+    DEFAULT_DATA_DIR,
+    PortalConfig,
+    PortalConfigError,
+    ProjectConfig,
+    ScenarioConfig,
+    load_all,
+)
 from _portal_model import (
     BLOCK_LEARN,
     BLOCK_PROJECT_ARTIFACTS,
@@ -33,6 +37,8 @@ from _portal_model import (
     PUBLIC_CONTENT_TYPES,
     REUSE_TYPES,
     STAGES,
+    classify_block,
+    compute_asset_project_associations,
     compute_lead_time_median,
     compute_project_stages,
     compute_published_in_window,
@@ -441,6 +447,544 @@ def render_project_page(
     return fm + "\n\n" + "\n".join(body_lines) + "\n"
 
 
+def render_learn_page(
+    cfg: PortalConfig,
+    published_entries: list[dict[str, Any]],
+    lang: str,
+    page_date: str,
+) -> str:
+    from_rel = "learn/index.zh.md" if lang == "zh" else "learn/index.md"
+    home_href = _page_href(from_rel, "index.md")
+    learn_items = [e for e in published_entries if e.get("type") in LEARN_TYPES]
+
+    by_topic: dict[str, list[dict[str, Any]]] = {t.id: [] for t in cfg.topics}
+    for item in learn_items:
+        for tid in item.get("topics") or []:
+            if tid in by_topic:
+                by_topic[tid].append(item)
+
+    sections_html: list[str] = []
+    for topic in cfg.topics:
+        items = sort_n01(by_topic[topic.id])
+        if not items:
+            continue
+        scen_ids = sorted(
+            {
+                sid
+                for entry in items
+                for sid in (entry.get("scenarios") or [])
+                if sid in cfg.scenarios_by_id
+            }
+        )
+        scen_links = [
+            f'<a href="{_esc(_page_href(from_rel, f"scenarios/{sid}.md"))}">{_esc(cfg.scenarios_by_id[sid].label(lang))}</a>'
+            for sid in scen_ids
+        ]
+        scen_sep = "、" if lang == "zh" else ", "
+        scen_text = scen_sep.join(scen_links) if scen_links else "—"
+        sections_html.append(
+            "\n".join(
+                [
+                    '<section class="portal-group">',
+                    f'<h2 class="portal-gh">{_esc(topic.label(lang))}<span class="portal-gh__count">{len(items)}</span></h2>',
+                    '<ul class="portal-items">'
+                    + "".join(_render_item_li(entry, from_rel, lang) for entry in items)
+                    + "</ul>",
+                    f'<p class="portal-tags">{_loc(lang, "Scenarios:", "场景：")}{scen_text}</p>',
+                    "</section>",
+                ]
+            )
+        )
+
+    if not sections_html:
+        sections_html.append(
+            f'<p class="portal-empty">{_loc(lang, "No confirmed artifacts yet", "暂无已确认产出")}</p>'
+        )
+
+    extra_gate = _loc(
+        lang,
+        " Filed by topic and scenario, not by project stage.",
+        " 按主题和场景归档，不按项目阶段归类。",
+    )
+    body_lines = [
+        '<div class="portal-page">',
+        '<div class="portal-head">',
+        f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Learning & knowledge", "学习与知识")}</p>',
+        f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
+        "</div>",
+        f'<h1 class="portal-title">{_loc(lang, "Learning & knowledge", "学习与知识")}</h1>',
+        f'<p class="portal-gate">{_gate_html(lang)}{_esc(extra_gate)}</p>',
+        *sections_html,
+        "</div>",
+    ]
+    fm = _render_yaml_front_matter(
+        doc_id="HUB-LEARN",
+        title="学习与知识" if lang == "zh" else "Learning & knowledge",
+        nav_title="学习与知识",
+        nav_title_en="Learning & knowledge",
+        date_str=page_date,
+        tags=["portal", "learn"],
+        links=["HUB-ROOT"],
+    )
+    return fm + "\n\n" + "\n".join(body_lines) + "\n"
+
+
+def render_reuse_page(
+    cfg: PortalConfig,
+    published_entries: list[dict[str, Any]],
+    lang: str,
+    page_date: str,
+) -> str:
+    from_rel = "reuse/index.zh.md" if lang == "zh" else "reuse/index.md"
+    home_href = _page_href(from_rel, "index.md")
+    reuse_items = [e for e in published_entries if e.get("type") in REUSE_TYPES]
+    associations = compute_asset_project_associations(published_entries, cfg.project_ids)
+
+    sections_html: list[str] = []
+    for asset_type in ("sop", "flow", "skill", "prompt"):
+        group_items = sort_n01(e for e in reuse_items if e.get("type") == asset_type)
+        heading = type_label(asset_type, lang)
+        if group_items:
+            lis: list[str] = []
+            for entry in group_items:
+                doc_id = str(entry.get("id") or "")
+                extra = ""
+                if asset_type in ("sop", "skill", "flow"):
+                    proj_cnt = associations.get(doc_id, {}).get("project_count", 0)
+                    if asset_type == "flow":
+                        lbl = _loc(lang, f"linked to {proj_cnt} project(s)", f"关联 {proj_cnt} 个项目")
+                    else:
+                        lbl = _loc(lang, f"used by {proj_cnt} project(s)", f"用于 {proj_cnt} 个项目")
+                    extra = f'<span class="portal-tags">{_esc(lbl)}</span>'
+                lis.append(_render_item_li(entry, from_rel, lang, extra_html=extra))
+            body = '<ul class="portal-items">' + "".join(lis) + "</ul>"
+        else:
+            body = f'<p class="portal-empty">{_loc(lang, "None confirmed yet", "暂无已确认")}</p>'
+
+        sections_html.append(
+            "\n".join(
+                [
+                    '<section class="portal-group">',
+                    f'<h2 class="portal-gh">{_esc(heading)}<span class="portal-gh__count">{len(group_items)}</span></h2>',
+                    body,
+                    "</section>",
+                ]
+            )
+        )
+
+    body_lines = [
+        '<div class="portal-page">',
+        '<div class="portal-head">',
+        f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Reusable assets", "可复用资产")}</p>',
+        f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
+        "</div>",
+        f'<h1 class="portal-title">{_loc(lang, "Reusable assets", "可复用资产")}</h1>',
+        f'<p class="portal-gate">{_gate_html(lang)}</p>',
+        *sections_html,
+        "</div>",
+    ]
+    fm = _render_yaml_front_matter(
+        doc_id="HUB-REUSE",
+        title="可复用资产" if lang == "zh" else "Reusable assets",
+        nav_title="可复用资产",
+        nav_title_en="Reusable assets",
+        date_str=page_date,
+        tags=["portal", "reuse"],
+        links=["HUB-ROOT"],
+    )
+    return fm + "\n\n" + "\n".join(body_lines) + "\n"
+
+
+def _resolve_scenario_refs(
+    scen: ScenarioConfig,
+    published_by_id: dict[str, dict[str, Any]],
+    all_by_id: dict[str, dict[str, Any]],
+    configured_projects: set[str],
+) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, str]]]:
+    """Filter scenario references through is_published; record invalid/draft refs without failing."""
+    category_specs = (
+        ("sop", scen.sop, {"sop", "flow"}),
+        ("skills", scen.skills, {"skill"}),
+        ("prompts", scen.prompts, {"prompt"}),
+        ("examples", scen.examples, set(PROJECT_ARTIFACT_TYPES)),
+    )
+    resolved: dict[str, list[dict[str, Any]]] = {}
+    invalid_refs: list[dict[str, str]] = []
+
+    for cat_key, ref_ids, allowed_types in category_specs:
+        bucket: list[dict[str, Any]] = []
+        for ref_id in ref_ids:
+            pub_entry = published_by_id.get(ref_id)
+            if pub_entry is None:
+                reason = "draft/unpublished" if ref_id in all_by_id else "not_found"
+                invalid_refs.append(
+                    {"scenario": scen.id, "category": cat_key, "id": ref_id, "reason": reason}
+                )
+                continue
+            if pub_entry.get("type") not in allowed_types:
+                invalid_refs.append(
+                    {
+                        "scenario": scen.id,
+                        "category": cat_key,
+                        "id": ref_id,
+                        "reason": f"unexpected_type:{pub_entry.get('type')}",
+                    }
+                )
+                continue
+            if cat_key == "examples" and pub_entry.get("project") not in configured_projects:
+                invalid_refs.append(
+                    {
+                        "scenario": scen.id,
+                        "category": cat_key,
+                        "id": ref_id,
+                        "reason": "unmapped_project",
+                    }
+                )
+                continue
+            bucket.append(pub_entry)
+        resolved[cat_key] = bucket
+
+    return resolved, invalid_refs
+
+
+def render_scenarios_index_page(
+    cfg: PortalConfig,
+    lang: str,
+    page_date: str,
+) -> str:
+    from_rel = "scenarios/index.zh.md" if lang == "zh" else "scenarios/index.md"
+    home_href = _page_href(from_rel, "index.md")
+    cards = [
+        f'<a class="portal-pcard" href="{_esc(_page_href(from_rel, f"scenarios/{s.id}.md"))}">'
+        f'<h3>{_esc(s.label(lang))}</h3>'
+        f'<div class="portal-pcard__foot"><span>SOP · Skill · Prompt · {_loc(lang, "Examples", "项目例子")}</span>'
+        f'<span class="portal-go">{_loc(lang, "Open scenario →", "进入场景 →")}</span></div></a>'
+        for s in cfg.scenarios
+    ]
+    body_lines = [
+        '<div class="portal-page">',
+        '<div class="portal-head">',
+        f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Scenarios", "场景")}</p>',
+        f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
+        "</div>",
+        f'<h1 class="portal-title">{_loc(lang, "Start by scenario", "按场景上手")}</h1>',
+        f'<p class="portal-gate">{_gate_html(lang)}</p>',
+        f'<div class="portal-projects">{"".join(cards)}</div>',
+        "</div>",
+    ]
+    fm = _render_yaml_front_matter(
+        doc_id="HUB-SCENARIOS",
+        title="按场景上手" if lang == "zh" else "Scenarios",
+        nav_title="场景总览",
+        nav_title_en="Scenarios",
+        date_str=page_date,
+        tags=["portal", "scenarios"],
+        links=["HUB-ROOT"],
+    )
+    return fm + "\n\n" + "\n".join(body_lines) + "\n"
+
+
+def render_scenario_page(
+    cfg: PortalConfig,
+    scen: ScenarioConfig,
+    published_entries: list[dict[str, Any]],
+    resolved: dict[str, list[dict[str, Any]]],
+    lang: str,
+    page_date: str,
+) -> str:
+    from_rel = f"scenarios/{scen.id}.zh.md" if lang == "zh" else f"scenarios/{scen.id}.md"
+    home_href = _page_href(from_rel, "index.md")
+    empty_html = f'<p class="portal-empty">{_loc(lang, "None confirmed yet", "暂无已确认")}</p>'
+
+    def render_ref_box(items: list[dict[str, Any]], *, show_project: bool = False) -> str:
+        if not items:
+            return empty_html
+        lis: list[str] = []
+        for entry in items:
+            extra = ""
+            if show_project:
+                proj = cfg.projects_by_id.get(str(entry.get("project") or ""))
+                if proj:
+                    extra = f'<span class="portal-tags">{_esc(proj.label(lang))}</span>'
+            lis.append(_render_item_li(entry, from_rel, lang, extra_html=extra))
+        return '<ul class="portal-items portal-items--single">' + "".join(lis) + "</ul>"
+
+    tabs = "".join(
+        f'<a class="portal-tab{" is-active" if s.id == scen.id else ""}" '
+        f'href="{_esc(_page_href(from_rel, f"scenarios/{s.id}.md"))}">{_esc(s.label(lang))}</a>'
+        for s in cfg.scenarios
+    )
+
+    related_learn = sort_n01(
+        e
+        for e in published_entries
+        if e.get("type") in LEARN_TYPES and scen.id in (e.get("scenarios") or [])
+    )
+    related_html = ""
+    if related_learn:
+        related_html = "\n".join(
+            [
+                '<section class="portal-group">',
+                f'<h2 class="portal-gh">{_loc(lang, "Related learning", "相关学习资料")}</h2>',
+                '<ul class="portal-items">'
+                + "".join(_render_item_li(e, from_rel, lang) for e in related_learn)
+                + "</ul>",
+                "</section>",
+            ]
+        )
+
+    body_lines = [
+        '<div class="portal-page">',
+        '<div class="portal-head">',
+        f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Scenarios:", "场景：")} {tabs}</p>',
+        f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
+        "</div>",
+        f'<h1 class="portal-title">{_loc(lang, "Scenario:", "场景：")} {_esc(scen.label(lang))}</h1>',
+        f'<p class="portal-gate">{_gate_html(lang)}</p>',
+        '<div class="portal-cols">',
+        f'<div class="portal-box"><p class="portal-sec-h">{_loc(lang, "SOP / Flow", "SOP / Flow")}</p>{render_ref_box(resolved["sop"])}</div>',
+        f'<div class="portal-box"><p class="portal-sec-h">Skill</p>{render_ref_box(resolved["skills"])}</div>',
+        f'<div class="portal-box"><p class="portal-sec-h">Prompt</p>{render_ref_box(resolved["prompts"])}</div>',
+        f'<div class="portal-box"><p class="portal-sec-h">{_loc(lang, "Confirmed project examples", "已确认项目例子")}</p>{render_ref_box(resolved["examples"], show_project=True)}</div>',
+        "</div>",
+        *( [related_html] if related_html else [] ),
+        "</div>",
+    ]
+
+    slug_upper = re.sub(r"[^A-Z0-9]+", "-", scen.id.upper()).strip("-")
+    fm = _render_yaml_front_matter(
+        doc_id=f"SCN-{slug_upper}",
+        title=f"场景：{scen.name_zh}" if lang == "zh" else f"Scenario: {scen.name_en}",
+        nav_title=scen.name_zh,
+        nav_title_en=scen.name_en,
+        date_str=page_date,
+        tags=["portal", "scenario", scen.id],
+        links=["HUB-SCENARIOS"],
+    )
+    return fm + "\n\n" + "\n".join(body_lines) + "\n"
+
+
+def render_evidence_page(
+    cfg: PortalConfig,
+    published_entries: list[dict[str, Any]],
+    lang: str,
+    page_date: str,
+) -> tuple[str, dict[str, Any]]:
+    from_rel = "evidence/index.zh.md" if lang == "zh" else "evidence/index.md"
+    home_href = _page_href(from_rel, "index.md")
+    win = cfg.evidence_window
+
+    win_res = compute_published_in_window(published_entries, win.start, win.end)
+    reuse_res = compute_reused_assets(published_entries, cfg.project_ids, min_projects=2)
+    lead_res = compute_lead_time_median(published_entries, win.start, win.end)
+    proj_stages = compute_project_stages(published_entries, cfg.projects)
+
+    def scope_label(entry: dict[str, Any]) -> str:
+        block = classify_block(entry)
+        if block == BLOCK_PROJECT_ARTIFACTS:
+            proj = cfg.projects_by_id.get(str(entry.get("project") or ""))
+            return proj.label(lang) if proj else str(entry.get("project") or "-")
+        if block == BLOCK_LEARN:
+            return _loc(lang, "Learning & knowledge", "学习与知识")
+        return _loc(lang, "Reusable assets", "可复用资产")
+
+    def render_pub_details(metric_key: str, label: str, items: list[dict[str, Any]]) -> str:
+        rows = "".join(
+            "<tr>"
+            f'<td><a href="{_esc(_page_href(from_rel, str(e["rel_wiki"])))}">{_esc(e.get("id"))}</a></td>'
+            f"<td>{_esc(_entry_title(e, lang))}</td>"
+            f"<td>{_esc(scope_label(e))}</td>"
+            f'<td class="portal-num">{_esc(date_to_str(e.get("published")))}</td>'
+            "</tr>"
+            for e in items
+        )
+        empty_row = (
+            f'<tr><td colspan="4">{_loc(lang, "No entries in window", "区间内暂无条目")}</td></tr>'
+            if not rows
+            else ""
+        )
+        return "\n".join(
+            [
+                f'<details class="portal-ev-det" data-ev-metric="{_esc(metric_key)}">',
+                "<summary>",
+                f"<span>{_esc(label)}</span>",
+                f'<span class="portal-ev-hint">{_loc(lang, "Click to expand list", "展开清单")}</span>',
+                f'<span class="portal-ev-num">{len(items)}</span>',
+                "</summary>",
+                f'<table class="portal-ev-table" data-ev-table="{_esc(metric_key)}">',
+                f"<thead><tr><th>ID</th><th>{_loc(lang, 'Title', '标题')}</th><th>{_loc(lang, 'Block / Project', '所属块或项目')}</th><th>{_loc(lang, 'Published', '发布日')}</th></tr></thead>",
+                f"<tbody>{rows or empty_row}</tbody>",
+                "</table>",
+                "</details>",
+            ]
+        )
+
+    reuse_rows = "".join(
+        "<tr>"
+        f'<td><a href="{_esc(_page_href(from_rel, str(r.item["rel_wiki"])))}">{_esc(r.id)}</a> {_esc(_entry_title(dict(r.item), lang))}</td>'
+        f'<td class="portal-num">{r.project_count}</td>'
+        f'<td>{", ".join(f"<a href=\"{_esc(_page_href(from_rel, str(u['rel_wiki'])))}\">{_esc(u.get('id'))}</a>" for u in r.referencing_items)}</td>'
+        "</tr>"
+        for r in reuse_res.items
+    )
+    reuse_empty = f'<tr><td colspan="3">{_loc(lang, "None", "无")}</td></tr>'
+
+    included_rows = "".join(
+        "<tr>"
+        f'<td><a href="{_esc(_page_href(from_rel, str(e.item["rel_wiki"])))}">{_esc(e.id)}</a></td>'
+        f'<td class="portal-num">{_esc(e.received.isoformat())}</td>'
+        f'<td class="portal-num">{_esc(e.published.isoformat())}</td>'
+        f'<td class="portal-num">{e.days}</td>'
+        "</tr>"
+        for e in lead_res.included_items
+    )
+    included_empty = f'<tr><td colspan="4">{_loc(lang, "None", "无")}</td></tr>'
+
+    # Keep lead-time-excluded strictly aligned with in-window published project outcomes missing received.
+    in_win_excluded = [e for e in lead_res.excluded_items if e.reason == "missing_received"]
+    missing_pub_excluded = [e for e in lead_res.excluded_items if e.reason != "missing_received"]
+
+    def _excluded_reason_text(reason: str) -> str:
+        if reason == "missing_received":
+            return _loc(lang, "Not counted (missing received)", "未计入（缺 received 日期）")
+        if reason == "missing_published":
+            return _loc(lang, "Not counted (missing published)", "未计入（缺 published 日期）")
+        return _loc(lang, "Not counted (missing received & published)", "未计入（缺 received 与 published 日期）")
+
+    excluded_rows = "".join(
+        "<tr>"
+        f'<td><a href="{_esc(_page_href(from_rel, str(e.item["rel_wiki"])))}">{_esc(e.id)}</a></td>'
+        f'<td class="portal-num">{_esc(date_to_str(e.item.get("published")))}</td>'
+        f"<td>{_esc(_excluded_reason_text(e.reason))}</td>"
+        "</tr>"
+        for e in in_win_excluded
+    )
+    excluded_empty = f'<tr><td colspan="3">{_loc(lang, "None", "无")}</td></tr>'
+
+    missing_pub_note = ""
+    if missing_pub_excluded:
+        ids_csv = ", ".join(e.id for e in missing_pub_excluded)
+        missing_pub_note = (
+            f'<p class="portal-note" data-ev-missing-published>'
+            f'{_loc(lang, "Also missing published date (not counted):", "另有条目缺 published 日期（未计入）：")} {_esc(ids_csv)}'
+            f"</p>"
+        )
+
+    proj_rows = "".join(
+        "<tr>"
+        f'<td><a href="{_esc(_page_href(from_rel, f"projects/{s.project_id}.md"))}">{_esc(s.name_zh if lang == "zh" else s.name_en)}</a></td>'
+        f'<td>{_esc(next(sp.number for sp in STAGES if sp.key == s.current_stage) + " " + (s.stage_label_zh if lang == "zh" else s.stage_label_en))}</td>'
+        f'<td class="portal-num">{s.artifact_count}</td>'
+        "</tr>"
+        for s in proj_stages
+    )
+
+    intro_html = (
+        f"区间 <b>{win.start_iso} 至 {win.end_iso}（含首尾）</b>（来自 <code>data/evidence.yaml</code>）。"
+        "下列每个数字都由旁边列出的已确认条目算出；不展示 AI 使用量、调用次数或 token。当前为虚构 POC 数据。"
+        if lang == "zh"
+        else f"Window <b>{win.start_iso} – {win.end_iso} (inclusive)</b> (from <code>data/evidence.yaml</code>). "
+        "Every number below is counted from the confirmed entries listed next to it. "
+        "AI usage, call counts and tokens are deliberately not shown. Fictional POC data."
+    )
+    diff_note = (
+        "说明：此数统计区间内三块公开内容并按 id 去重，与首页项目卡上的「已确认成果数量」（BR-10：不限区间、只计项目成果）口径不同。"
+        if lang == "zh"
+        else "Note: Counts all three public blocks within the window (deduplicated by id), which differs from the project card count on the homepage (BR-10: project outcomes only, all time)."
+    )
+    reuse_note = (
+        "仅统计 SOP 与 Skill（不含 Flow 与 Prompt），由已确认项目成果的 <code>uses</code> 字段统计，不限区间。"
+        if lang == "zh"
+        else "Counts SOP and Skill only (excludes Flow and Prompt), from the <code>uses</code> field of confirmed outcomes, all time."
+    )
+    lead_note = (
+        f"聚合形态：中位数（偶数条取中间两值平均），统计对象为区间内发布的项目成果（共 {lead_res.included_count} 条两项日期齐全）；缺 <code>received</code> 或 <code>published</code> 不计入且不估算补齐。"
+        if lang == "zh"
+        else f"Aggregation: median (even count averages middle two), over published project outcomes in window ({lead_res.included_count} entries with both dates). Missing <code>received</code>/<code>published</code> are excluded without estimation."
+    )
+
+    body_lines = [
+        '<div class="portal-page">',
+        '<div class="portal-head">',
+        f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Evidence for management", "管理层证据")}</p>',
+        f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
+        "</div>",
+        f'<h1 class="portal-title">{_loc(lang, "Evidence for management", "管理层证据")}</h1>',
+        f'<p class="portal-gate">{intro_html}</p>',
+        '<div class="portal-evgrid">',
+        '<section class="portal-box">',
+        f'<p class="portal-sec-h">① {_loc(lang, "Published in window", "区间内发布的成果")}</p>',
+        '<div class="portal-ev-stats">',
+        render_pub_details("total", _loc(lang, "Total (deduplicated by id)", "合计（按 id 去重）"), win_res.total_items),
+        render_pub_details("outcomes", _loc(lang, "Project outcomes", "项目成果"), win_res.by_block_items[BLOCK_PROJECT_ARTIFACTS]),
+        render_pub_details("learn", _loc(lang, "Learning & knowledge", "学习与知识"), win_res.by_block_items[BLOCK_LEARN]),
+        render_pub_details("reuse", _loc(lang, "Reusable assets", "可复用资产"), win_res.by_block_items[BLOCK_REUSE]),
+        "</div>",
+        f'<p class="portal-note">{diff_note}</p>',
+        "</section>",
+        '<section class="portal-box">',
+        f'<p class="portal-sec-h">② {_loc(lang, "SOP / skill reused by ≥2 projects", "被多个项目复用的 SOP / Skill")}</p>',
+        f'<div class="portal-big" data-ev-reuse-count="{reuse_res.count}">{reuse_res.count}<span class="portal-alltime">{_loc(lang, "all time", "不限区间")}</span></div>',
+        '<table class="portal-ev-table" data-ev-table="reused-assets">',
+        f'<thead><tr><th>{_loc(lang, "Asset", "资产")}</th><th>{_loc(lang, "Projects", "项目数")}</th><th>{_loc(lang, "Used by entries", "引用条目")}</th></tr></thead>',
+        f"<tbody>{reuse_rows or reuse_empty}</tbody>",
+        "</table>",
+        f'<p class="portal-note">{reuse_note}</p>',
+        "</section>",
+        '<section class="portal-box">',
+        f'<p class="portal-sec-h">③ {_loc(lang, "Received → published (median)", "从收到材料到 review 后发布（中位数）")}</p>',
+        f'<div class="portal-big" data-ev-median="{_esc(_format_median(lead_res.median_days, lang))}">{_esc(_format_median(lead_res.median_days, lang))}</div>',
+        '<table class="portal-ev-table" data-ev-table="lead-time-included">',
+        f'<thead><tr><th>ID</th><th>{_loc(lang, "Received", "收到")}</th><th>{_loc(lang, "Published", "发布")}</th><th>{_loc(lang, "Days", "天数")}</th></tr></thead>',
+        f"<tbody>{included_rows or included_empty}</tbody>",
+        "</table>",
+        f'<p class="portal-sec-h portal-sec-h--sub">{_loc(lang, "Not counted (missing received/published)", "未计入清单（缺 received 或 published）")} ({len(in_win_excluded)})</p>',
+        '<table class="portal-ev-table" data-ev-table="lead-time-excluded">',
+        f'<thead><tr><th>ID</th><th>{_loc(lang, "Published", "发布")}</th><th>{_loc(lang, "Status / Reason", "状态 / 原因")}</th></tr></thead>',
+        f"<tbody>{excluded_rows or excluded_empty}</tbody>",
+        "</table>",
+        *( [missing_pub_note] if missing_pub_note else [] ),
+        f'<p class="portal-note">{lead_note}</p>',
+        "</section>",
+        '<section class="portal-box">',
+        f'<p class="portal-sec-h">④ {_loc(lang, "Where each project is now", "各项目当前阶段")}</p>',
+        '<table class="portal-ev-table" data-ev-table="project-stages">',
+        f'<thead><tr><th>{_loc(lang, "Project", "项目")}</th><th>{_loc(lang, "Current stage", "当前阶段")}</th><th>{_loc(lang, "Confirmed outcomes", "已确认成果")}</th></tr></thead>',
+        f"<tbody>{proj_rows}</tbody>",
+        "</table>",
+        f'<p class="portal-note">{_loc(lang, "From <code>data/projects.yaml</code>.", "来自 <code>data/projects.yaml</code>。")}</p>',
+        "</section>",
+        "</div>",
+        "</div>",
+    ]
+
+    fm = _render_yaml_front_matter(
+        doc_id="HUB-EVIDENCE",
+        title="管理层证据" if lang == "zh" else "Evidence for management",
+        nav_title="管理层证据",
+        nav_title_en="Evidence",
+        date_str=page_date,
+        tags=["portal", "evidence"],
+        links=["HUB-ROOT"],
+    )
+
+    metrics = {
+        "window_start": win.start_iso,
+        "window_end": win.end_iso,
+        "published_total": win_res.total_count,
+        "published_outcomes": win_res.by_block_counts[BLOCK_PROJECT_ARTIFACTS],
+        "published_learn": win_res.by_block_counts[BLOCK_LEARN],
+        "published_reuse": win_res.by_block_counts[BLOCK_REUSE],
+        "reused_count": reuse_res.count,
+        "reused_ids": [r.id for r in reuse_res.items],
+        "lead_time_median_days": lead_res.median_days,
+        "lead_time_included": lead_res.included_count,
+        "lead_time_excluded_in_window": len(in_win_excluded),
+        "missing_published_ids": [str(e.get("id")) for e in win_res.missing_published_items],
+    }
+    return fm + "\n\n" + "\n".join(body_lines) + "\n", metrics
+
+
 def _write_if_changed(path: Path, content: str) -> bool:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_text(encoding="utf-8") == content:
@@ -450,10 +994,14 @@ def _write_if_changed(path: Path, content: str) -> bool:
 
 
 def build_portal(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, Any]:
-    """Build EN & ZH portal pages under wiki_dir from YAML configs and published wiki entries."""
+    """Build all EN & ZH portal pages under wiki_dir from YAML configs and published wiki entries."""
     cfg = load_all(data_dir)
     all_entries = load_wiki_entries(wiki_dir)
     published_entries = [entry for entry in all_entries if is_published(entry)]
+
+    all_by_id = {str(e["id"]): e for e in all_entries if e.get("id")}
+    published_by_id = {str(e["id"]): e for e in published_entries if e.get("id")}
+    configured_projects = set(cfg.project_ids)
 
     all_dates = [
         d
@@ -462,18 +1010,59 @@ def build_portal(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_DIR) -
     ]
     page_date = max(all_dates, default=cfg.evidence_window.end).isoformat()
 
+    scenario_resolved: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    invalid_scenario_refs: list[dict[str, str]] = []
+    for scen in cfg.scenarios:
+        res_map, inv = _resolve_scenario_refs(
+            scen, published_by_id, all_by_id, configured_projects
+        )
+        scenario_resolved[scen.id] = res_map
+        invalid_scenario_refs.extend(inv)
+
     written: list[Path] = []
+    evidence_metrics: dict[str, Any] = {}
     for lang, suffix in (("en", ".md"), ("zh", ".zh.md")):
         home_path = wiki_dir / f"index{suffix}"
-        home_md = render_home_page(cfg, published_entries, lang=lang, page_date=page_date)
-        _write_if_changed(home_path, home_md)
+        _write_if_changed(home_path, render_home_page(cfg, published_entries, lang=lang, page_date=page_date))
         written.append(home_path)
 
         for proj in cfg.projects:
             proj_path = wiki_dir / "projects" / f"{proj.id}{suffix}"
-            proj_md = render_project_page(proj, published_entries, lang=lang, page_date=page_date)
-            _write_if_changed(proj_path, proj_md)
+            _write_if_changed(proj_path, render_project_page(proj, published_entries, lang=lang, page_date=page_date))
             written.append(proj_path)
+
+        learn_path = wiki_dir / "learn" / f"index{suffix}"
+        _write_if_changed(learn_path, render_learn_page(cfg, published_entries, lang=lang, page_date=page_date))
+        written.append(learn_path)
+
+        reuse_path = wiki_dir / "reuse" / f"index{suffix}"
+        _write_if_changed(reuse_path, render_reuse_page(cfg, published_entries, lang=lang, page_date=page_date))
+        written.append(reuse_path)
+
+        scen_idx_path = wiki_dir / "scenarios" / f"index{suffix}"
+        _write_if_changed(scen_idx_path, render_scenarios_index_page(cfg, lang=lang, page_date=page_date))
+        written.append(scen_idx_path)
+
+        for scen in cfg.scenarios:
+            scen_path = wiki_dir / "scenarios" / f"{scen.id}{suffix}"
+            _write_if_changed(
+                scen_path,
+                render_scenario_page(
+                    cfg,
+                    scen,
+                    published_entries,
+                    scenario_resolved[scen.id],
+                    lang=lang,
+                    page_date=page_date,
+                ),
+            )
+            written.append(scen_path)
+
+        ev_path = wiki_dir / "evidence" / f"index{suffix}"
+        ev_md, ev_metrics = render_evidence_page(cfg, published_entries, lang=lang, page_date=page_date)
+        _write_if_changed(ev_path, ev_md)
+        written.append(ev_path)
+        evidence_metrics = ev_metrics
 
     return {
         "written": written,
@@ -488,6 +1077,9 @@ def build_portal(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_DIR) -
             )
             for proj in cfg.projects
         },
+        "invalid_scenario_refs": invalid_scenario_refs,
+        "missing_published_ids": evidence_metrics.get("missing_published_ids", []),
+        "evidence": evidence_metrics,
     }
 
 
@@ -515,10 +1107,30 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Portal configuration validation failed:\n{exc}", file=sys.stderr)
         return 1
 
+    inv_refs = summary["invalid_scenario_refs"]
+    if inv_refs:
+        formatted = ", ".join(
+            f"{r['scenario']}.{r['category']}:{r['id']} ({r['reason']})" for r in inv_refs
+        )
+        print(f"REPORT: Invalid/draft scenario references ({len(inv_refs)}): {formatted}")
+    else:
+        print("REPORT: Invalid/draft scenario references (0): none")
+
+    miss_pub = summary["missing_published_ids"]
+    if miss_pub:
+        print(f"REPORT: Confirmed entries missing 'published' ({len(miss_pub)}): {', '.join(miss_pub)}")
+    else:
+        print("REPORT: Confirmed entries missing 'published' (0): none")
+
+    ev = summary["evidence"]
     print(
         f"Built portal pages ({len(summary['written'])} files): "
         f"published_entries={summary['published_count']}, "
-        f"project_counts={summary['project_counts']}"
+        f"project_counts={summary['project_counts']}, "
+        f"evidence=[window={ev['window_start']}..{ev['window_end']} "
+        f"total={ev['published_total']} ({ev['published_outcomes']}/{ev['published_learn']}/{ev['published_reuse']}), "
+        f"reused={ev['reused_count']} ({','.join(ev['reused_ids'])}), "
+        f"median_days={ev['lead_time_median_days']} (included={ev['lead_time_included']}, excluded_in_win={ev['lead_time_excluded_in_window']})]"
     )
     return 0
 
