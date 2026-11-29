@@ -8,11 +8,11 @@
         <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/"/>
     </url>
     <url>
-        <loc>None01-budget/</loc>
+        <loc>None01-estimation/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="en" href="None01-budget/"/>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/01-budget/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="None01-estimation/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/01-estimation/"/>
     </url>
     <url>
         <loc>None02-discovery/</loc>
@@ -92,20 +92,6 @@
         <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/ff/FF-2026-0005/"/>
     </url>
     <url>
-        <loc>None07-maintenance/ff/FF-2026-0006/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/ff/FF-2026-0006/"/>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/ff/FF-2026-0006/"/>
-    </url>
-    <url>
-        <loc>None07-maintenance/ff/FF-2026-0007/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/ff/FF-2026-0007/"/>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/ff/FF-2026-0007/"/>
-    </url>
-    <url>
         <loc>None07-maintenance/runbooks/RB-0001/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
@@ -134,13 +120,6 @@
         <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/runbooks/RB-0004/"/>
     </url>
     <url>
-        <loc>None07-maintenance/runbooks/RB-0005/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/runbooks/RB-0005/"/>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/runbooks/RB-0005/"/>
-    </url>
-    <url>
         <loc>None07-maintenance/systems/acl/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
@@ -160,6 +139,48 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/systems/opg/"/>
         <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/systems/opg/"/>
+    </url>
+    <url>
+        <loc>Noneevidence/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneevidence/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/evidence/"/>
+    </url>
+    <url>
+        <loc>Nonelearn/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/"/>
+    </url>
+    <url>
+        <loc>Nonelearn/KN-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0001/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0001/"/>
+    </url>
+    <url>
+        <loc>Nonelearn/KN-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0002/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0002/"/>
+    </url>
+    <url>
+        <loc>Nonelearn/KN-0003/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0003/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0003/"/>
+    </url>
+    <url>
+        <loc>Nonelearn/KN-0004/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0004/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0004/"/>
     </url>
     <url>
         <loc>Nonemi/</loc>
@@ -260,6 +281,160 @@
         <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/project/tasks/TSK-007/"/>
     </url>
     <url>
+        <loc>Noneprojects/beacon-ops/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/beacon-ops/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/beacon-ops/"/>
+    </url>
+    <url>
+        <loc>Noneprojects/harbor-ledger/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/"/>
+    </url>
+    <url>
+        <loc>Noneprojects/harbor-ledger/DSC-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/DSC-0001/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/DSC-0001/"/>
+    </url>
+    <url>
+        <loc>Noneprojects/harbor-ledger/DSC-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/DSC-0002/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/DSC-0002/"/>
+    </url>
+    <url>
+        <loc>Noneprojects/harbor-ledger/EST-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/EST-0001/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/EST-0001/"/>
+    </url>
+    <url>
+        <loc>Noneprojects/harbor-ledger/MS-0101/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/MS-0101/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/MS-0101/"/>
+    </url>
+    <url>
+        <loc>Noneprojects/harbor-ledger/SYS-HLG/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/SYS-HLG/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/SYS-HLG/"/>
+    </url>
+    <url>
+        <loc>Noneprojects/harbor-ledger/TSK-0021/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/TSK-0021/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/TSK-0021/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/FLOW-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/FLOW-0001/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/FLOW-0001/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/PR-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/PR-0001/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/PR-0001/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/PR-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/PR-0002/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/PR-0002/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/PR-0003/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/PR-0003/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/PR-0003/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/SKILL-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SKILL-0001/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SKILL-0001/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/SKILL-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SKILL-0002/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SKILL-0002/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/SKILL-0003/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SKILL-0003/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SKILL-0003/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/SOP-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SOP-0001/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SOP-0001/"/>
+    </url>
+    <url>
+        <loc>Nonereuse/SOP-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SOP-0002/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SOP-0002/"/>
+    </url>
+    <url>
+        <loc>Nonescenarios/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/"/>
+    </url>
+    <url>
+        <loc>Nonescenarios/incident/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/incident/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/incident/"/>
+    </url>
+    <url>
+        <loc>Nonescenarios/release/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/release/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/release/"/>
+    </url>
+    <url>
+        <loc>Nonescenarios/research/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/research/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/research/"/>
+    </url>
+    <url>
         <loc>Nonezh/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
@@ -267,11 +442,11 @@
         <xhtml:link rel="alternate" hreflang="en" href="None"/>
     </url>
     <url>
-        <loc>Nonezh/01-budget/</loc>
+        <loc>Nonezh/01-estimation/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/01-budget/"/>
-        <xhtml:link rel="alternate" hreflang="en" href="None01-budget/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/01-estimation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="None01-estimation/"/>
     </url>
     <url>
         <loc>Nonezh/02-discovery/</loc>
@@ -351,20 +526,6 @@
         <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/ff/FF-2026-0005/"/>
     </url>
     <url>
-        <loc>Nonezh/07-maintenance/ff/FF-2026-0006/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/ff/FF-2026-0006/"/>
-        <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/ff/FF-2026-0006/"/>
-    </url>
-    <url>
-        <loc>Nonezh/07-maintenance/ff/FF-2026-0007/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/ff/FF-2026-0007/"/>
-        <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/ff/FF-2026-0007/"/>
-    </url>
-    <url>
         <loc>Nonezh/07-maintenance/runbooks/RB-0001/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
@@ -393,13 +554,6 @@
         <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/runbooks/RB-0004/"/>
     </url>
     <url>
-        <loc>Nonezh/07-maintenance/runbooks/RB-0005/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/runbooks/RB-0005/"/>
-        <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/runbooks/RB-0005/"/>
-    </url>
-    <url>
         <loc>Nonezh/07-maintenance/systems/acl/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
@@ -419,6 +573,48 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/07-maintenance/systems/opg/"/>
         <xhtml:link rel="alternate" hreflang="en" href="None07-maintenance/systems/opg/"/>
+    </url>
+    <url>
+        <loc>Nonezh/evidence/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/evidence/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneevidence/"/>
+    </url>
+    <url>
+        <loc>Nonezh/learn/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/"/>
+    </url>
+    <url>
+        <loc>Nonezh/learn/KN-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0001/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0001/"/>
+    </url>
+    <url>
+        <loc>Nonezh/learn/KN-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0002/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0002/"/>
+    </url>
+    <url>
+        <loc>Nonezh/learn/KN-0003/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0003/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0003/"/>
+    </url>
+    <url>
+        <loc>Nonezh/learn/KN-0004/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/learn/KN-0004/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonelearn/KN-0004/"/>
     </url>
     <url>
         <loc>Nonezh/mi/</loc>
@@ -517,5 +713,159 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/project/tasks/TSK-007/"/>
         <xhtml:link rel="alternate" hreflang="en" href="Noneproject/tasks/TSK-007/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/beacon-ops/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/beacon-ops/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/beacon-ops/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/harbor-ledger/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/harbor-ledger/DSC-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/DSC-0001/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/DSC-0001/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/harbor-ledger/DSC-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/DSC-0002/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/DSC-0002/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/harbor-ledger/EST-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/EST-0001/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/EST-0001/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/harbor-ledger/MS-0101/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/MS-0101/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/MS-0101/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/harbor-ledger/SYS-HLG/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/SYS-HLG/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/SYS-HLG/"/>
+    </url>
+    <url>
+        <loc>Nonezh/projects/harbor-ledger/TSK-0021/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/projects/harbor-ledger/TSK-0021/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Noneprojects/harbor-ledger/TSK-0021/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/FLOW-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/FLOW-0001/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/FLOW-0001/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/PR-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/PR-0001/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/PR-0001/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/PR-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/PR-0002/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/PR-0002/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/PR-0003/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/PR-0003/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/PR-0003/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/SKILL-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SKILL-0001/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SKILL-0001/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/SKILL-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SKILL-0002/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SKILL-0002/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/SKILL-0003/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SKILL-0003/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SKILL-0003/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/SOP-0001/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SOP-0001/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SOP-0001/"/>
+    </url>
+    <url>
+        <loc>Nonezh/reuse/SOP-0002/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/reuse/SOP-0002/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonereuse/SOP-0002/"/>
+    </url>
+    <url>
+        <loc>Nonezh/scenarios/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/"/>
+    </url>
+    <url>
+        <loc>Nonezh/scenarios/incident/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/incident/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/incident/"/>
+    </url>
+    <url>
+        <loc>Nonezh/scenarios/release/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/release/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/release/"/>
+    </url>
+    <url>
+        <loc>Nonezh/scenarios/research/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="Nonezh/scenarios/research/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="Nonescenarios/research/"/>
     </url>
 </urlset>
