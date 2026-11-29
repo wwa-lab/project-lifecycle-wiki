@@ -488,6 +488,11 @@ def render_project_page(
         else:
             cls = "portal-group portal-group--empty"
         cnt_lbl = f"{len(items)} {_loc(lang, 'confirmed', '条已确认')}"
+        cross_href = _page_href(from_rel, f"{stage_key}/index.md")
+        cross_link = (
+            f'<a class="portal-gh__cross" href="{_esc(cross_href)}">'
+            f'{_loc(lang, "Cross-project stage →", "跨项目阶段视图 →")}</a>'
+        )
         if items:
             items_ul = (
                 '<ul class="portal-items">'
@@ -500,7 +505,7 @@ def render_project_page(
             "\n".join(
                 [
                     f'<section class="{cls}">',
-                    f'<h2 class="portal-gh">{_esc(spec.number + " " + s_lbl)}{cur_badge}<span class="portal-gh__count">{_esc(cnt_lbl)}</span></h2>',
+                    f'<h2 class="portal-gh">{_esc(spec.number + " " + s_lbl)}{cur_badge}<span class="portal-gh__count">{_esc(cnt_lbl)}</span>{cross_link}</h2>',
                     items_ul,
                     "</section>",
                 ]
@@ -511,6 +516,11 @@ def render_project_page(
     if project_level_items:
         pl_title = PROJECT_LEVEL_LABEL[lang]
         pl_cnt = f"{len(project_level_items)} {_loc(lang, 'confirmed', '条已确认')}"
+        pl_cross_href = _page_href(from_rel, "project/index.md")
+        pl_cross_link = (
+            f'<a class="portal-gh__cross" href="{_esc(pl_cross_href)}">'
+            f'{_loc(lang, "Cross-project delivery →", "跨项目交付视图 →")}</a>'
+        )
         pl_ul = (
             '<ul class="portal-items">'
             + "".join(_render_item_li(entry, from_rel, lang, show_status=True) for entry in project_level_items)
@@ -519,7 +529,7 @@ def render_project_page(
         project_level_html = "\n".join(
             [
                 '<section class="portal-group" id="project-level">',
-                f'<h2 class="portal-gh">{_esc(pl_title)}<span class="portal-gh__count">{_esc(pl_cnt)}</span></h2>',
+                f'<h2 class="portal-gh">{_esc(pl_title)}<span class="portal-gh__count">{_esc(pl_cnt)}</span>{pl_cross_link}</h2>',
                 pl_ul,
                 "</section>",
             ]
@@ -795,6 +805,58 @@ def render_scenarios_index_page(
     return fm + "\n\n" + "\n".join(body_lines) + "\n"
 
 
+_STEP_CODE_TOKENS: tuple[str, ...] = (
+    "bash scripts/publish.sh --dry-run",
+    "bash scripts/build.sh",
+    "scripts/ingest_email.py --dry-run",
+    "scripts/ingest_email.py",
+    "close_runbook.py",
+    "promote_entry.py",
+    "verify_build_output.py",
+    "data/topics.yaml",
+    "inbox/",
+    "raw/",
+)
+
+
+def _render_step_html(
+    step_text: str,
+    from_rel: str,
+    published_by_id: dict[str, dict[str, Any]] | None,
+) -> str:
+    """Escape scenario step text while auto-linking confirmed reusable asset IDs and highlighting commands."""
+    cleaned = strip_control_chars(step_text, preserve_newlines=False)
+    asset_map = {
+        doc_id: entry
+        for doc_id, entry in (published_by_id or {}).items()
+        if entry.get("type") in REUSE_TYPES
+    }
+    asset_ids = sorted(asset_map, key=len, reverse=True)
+    branches: list[str] = []
+    if asset_ids:
+        asset_alt = "|".join(re.escape(aid) for aid in asset_ids)
+        branches.append(rf"(?<![A-Za-z0-9_-])(?P<asset>{asset_alt})(?![A-Za-z0-9_-])")
+    code_alt = "|".join(re.escape(tok) for tok in _STEP_CODE_TOKENS)
+    branches.append(rf"(?<![A-Za-z0-9_./-])(?P<code>{code_alt})")
+    token_re = re.compile("|".join(branches))
+
+    parts: list[str] = []
+    pos = 0
+    for m in token_re.finditer(cleaned):
+        if m.start() > pos:
+            parts.append(html.escape(cleaned[pos : m.start()], quote=True))
+        if m.groupdict().get("asset"):
+            aid = m.group("asset")
+            href = _page_href(from_rel, str(asset_map[aid]["rel_wiki"]))
+            parts.append(f'<a href="{_esc(href)}">{html.escape(aid, quote=True)}</a>')
+        else:
+            parts.append(f"<code>{html.escape(m.group('code'), quote=True)}</code>")
+        pos = m.end()
+    if pos < len(cleaned):
+        parts.append(html.escape(cleaned[pos:], quote=True))
+    return "".join(parts)
+
+
 def render_scenario_page(
     cfg: PortalConfig,
     scen: ScenarioConfig,
@@ -802,6 +864,8 @@ def render_scenario_page(
     resolved: dict[str, list[dict[str, Any]]],
     lang: str,
     page_date: str,
+    *,
+    published_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> str:
     from_rel = f"scenarios/{scen.id}.zh.md" if lang == "zh" else f"scenarios/{scen.id}.md"
     home_href = _page_href(from_rel, "index.md")
@@ -847,7 +911,10 @@ def render_scenario_page(
     steps_list = scen.steps(lang)
     steps_html = ""
     if steps_list:
-        step_lis = "".join(f"<li>{_esc(step_text)}</li>" for step_text in steps_list)
+        step_lis = "".join(
+            f"<li>{_render_step_html(step_text, from_rel, published_by_id)}</li>"
+            for step_text in steps_list
+        )
         steps_html = "\n".join(
             [
                 '<div class="portal-box portal-steps">',
@@ -1343,6 +1410,7 @@ def build_portal(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_DIR) -
                     scenario_resolved[scen.id],
                     lang=lang,
                     page_date=page_date,
+                    published_by_id=published_by_id,
                 ),
             )
             written.append(scen_path)

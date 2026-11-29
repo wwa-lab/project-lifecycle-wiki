@@ -30,35 +30,35 @@ hide:
 <ol class="portal-rail" aria-label="阶段轨道"><li><span class="portal-rail__step" title="01 估算"><span class="portal-rail__num">01</span><span class="portal-rail__name">估算</span></span></li><li><span class="portal-rail__step" title="02 调研"><span class="portal-rail__num">02</span><span class="portal-rail__name">调研</span></span></li><li><span class="portal-rail__step is-cur" aria-current="step" title="03 建设"><span class="portal-rail__num">03</span><span class="portal-rail__name">建设</span></span></li><li><span class="portal-rail__step" title="04 测试"><span class="portal-rail__num">04</span><span class="portal-rail__name">测试</span></span></li><li><span class="portal-rail__step" title="05 部署"><span class="portal-rail__num">05</span><span class="portal-rail__name">部署</span></span></li><li><span class="portal-rail__step" title="06 实施"><span class="portal-rail__num">06</span><span class="portal-rail__name">实施</span></span></li><li><span class="portal-rail__step" title="07 生产维护"><span class="portal-rail__num">07</span><span class="portal-rail__name">生产维护</span></span></li></ol>
 <p class="portal-sec-h">按阶段的已确认成果<small>6 条</small></p>
 <section class="portal-group portal-group--current">
-<h2 class="portal-gh">03 建设<span class="portal-gh__tag">当前阶段</span><span class="portal-gh__count">2 条已确认</span></h2>
+<h2 class="portal-gh">03 建设<span class="portal-gh__tag">当前阶段</span><span class="portal-gh__count">2 条已确认</span><a class="portal-gh__cross" href="../../03-build/">跨项目阶段视图 →</a></h2>
 <ul class="portal-items"><li><a href="TSK-0021/" title="迁移对账作业"><span class="portal-id">TSK-0021</span>迁移对账作业</a><span class="portal-ty">任务</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-27</span></li><li><a href="SYS-HLG/" title="账本 API 服务"><span class="portal-id">SYS-HLG</span>账本 API 服务</a><span class="portal-ty">系统</span><span class="portal-st portal-st--in-progress">in-progress</span><span class="portal-dt">2026-11-25</span></li></ul>
 </section>
 <section class="portal-group">
-<h2 class="portal-gh">01 估算<span class="portal-gh__count">1 条已确认</span></h2>
+<h2 class="portal-gh">01 估算<span class="portal-gh__count">1 条已确认</span><a class="portal-gh__cross" href="../../01-estimation/">跨项目阶段视图 →</a></h2>
 <ul class="portal-items"><li><a href="EST-0001/" title="工作量估算 v1"><span class="portal-id">EST-0001</span>工作量估算 v1</a><span class="portal-ty">报告</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-03</span></li></ul>
 </section>
 <section class="portal-group">
-<h2 class="portal-gh">02 调研<span class="portal-gh__count">2 条已确认</span></h2>
+<h2 class="portal-gh">02 调研<span class="portal-gh__count">2 条已确认</span><a class="portal-gh__cross" href="../../02-discovery/">跨项目阶段视图 →</a></h2>
 <ul class="portal-items"><li><a href="DSC-0002/" title="接口地图"><span class="portal-id">DSC-0002</span>接口地图</a><span class="portal-ty">报告</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-13</span></li><li><a href="DSC-0001/" title="旧批处理清单"><span class="portal-id">DSC-0001</span>旧批处理清单</a><span class="portal-ty">报告</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-10</span></li></ul>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">04 测试<span class="portal-gh__count">0 条已确认</span></h2>
+<h2 class="portal-gh">04 测试<span class="portal-gh__count">0 条已确认</span><a class="portal-gh__cross" href="../../04-testing/">跨项目阶段视图 →</a></h2>
 <p class="portal-empty">暂无已确认产出</p>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">05 部署<span class="portal-gh__count">0 条已确认</span></h2>
+<h2 class="portal-gh">05 部署<span class="portal-gh__count">0 条已确认</span><a class="portal-gh__cross" href="../../05-deployment/">跨项目阶段视图 →</a></h2>
 <p class="portal-empty">暂无已确认产出</p>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">06 实施<span class="portal-gh__count">0 条已确认</span></h2>
+<h2 class="portal-gh">06 实施<span class="portal-gh__count">0 条已确认</span><a class="portal-gh__cross" href="../../06-implementation/">跨项目阶段视图 →</a></h2>
 <p class="portal-empty">暂无已确认产出</p>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">07 生产维护<span class="portal-gh__count">0 条已确认</span></h2>
+<h2 class="portal-gh">07 生产维护<span class="portal-gh__count">0 条已确认</span><a class="portal-gh__cross" href="../../07-maintenance/">跨项目阶段视图 →</a></h2>
 <p class="portal-empty">暂无已确认产出</p>
 </section>
 <section class="portal-group" id="project-level">
-<h2 class="portal-gh">项目级<span class="portal-gh__count">1 条已确认</span></h2>
+<h2 class="portal-gh">项目级<span class="portal-gh__count">1 条已确认</span><a class="portal-gh__cross" href="../../project/">跨项目交付视图 →</a></h2>
 <ul class="portal-items"><li><a href="MS-0101/" title="启动获批"><span class="portal-id">MS-0101</span>启动获批</a><span class="portal-ty">里程碑</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-10-27</span></li></ul>
 </section>
 </div>

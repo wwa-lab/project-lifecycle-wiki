@@ -28,7 +28,7 @@ hide:
 <p class="portal-gate">这里列出的都是人与 agent 协作后，<b>经人审通过并已 push</b>、进入发布构建的结果；草稿、进行中的会话和 inbox 原文不在这里。</p>
 <div class="portal-box portal-steps">
 <p class="portal-sec-h">场景操作路径（SOP → Skill → Prompt → 人审发布）</p>
-<ol class="portal-steps__list"><li>按 SOP-0002 将脱敏 .eml/.msg/.pdf 放入 inbox/，先跑 scripts/ingest_email.py --dry-run 预览。</li><li>入库生成草稿 FF 或 Runbook（raw/ 原文只读归档），再用 SKILL-0001 与 PR-0001 生成只读核查命令。</li><li>由人工在生产环境执行只读查询并回填脱敏结果，执行 close_runbook.py 或 promote_entry.py 闭环。</li><li>运行 bash scripts/build.sh 校验并发布，确认条目自动进入项目成果柜与 MI 视图。</li></ol>
+<ol class="portal-steps__list"><li>按 <a href="../../reuse/SOP-0002/">SOP-0002</a> 将脱敏 .eml/.msg/.pdf 放入 <code>inbox/</code>，先跑 <code>scripts/ingest_email.py --dry-run</code> 预览。</li><li>入库生成草稿 FF 或 Runbook（<code>raw/</code> 原文只读归档），再用 <a href="../../reuse/SKILL-0001/">SKILL-0001</a> 与 <a href="../../reuse/PR-0001/">PR-0001</a> 生成只读核查命令。</li><li>由人工在生产环境执行只读查询并回填脱敏结果，执行 <code>close_runbook.py</code> 或 <code>promote_entry.py</code> 闭环。</li><li>运行 <code>bash scripts/build.sh</code> 校验并发布，确认条目自动进入项目成果柜与 MI 视图。</li></ol>
 </div>
 <div class="portal-cols">
 <div class="portal-box"><p class="portal-sec-h">SOP / Flow</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SOP-0002/" title="故障分诊 SOP"><span class="portal-id">SOP-0002</span>故障分诊 SOP</a><span class="portal-ty">SOP</span><span class="portal-dt">2026-11-02</span></li></ul></div>

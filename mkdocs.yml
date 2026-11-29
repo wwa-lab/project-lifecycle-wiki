@@ -90,8 +90,13 @@ plugins:
                 - 灯塔运维平台: projects/beacon-ops.md
                 - 港湾账本迁移: projects/harbor-ledger.md
                 - 跨项目阶段视图:
-                    - 01 估算: 01-estimation/index.md
-                    - 02 调研: 02-discovery/index.md
+                    - 01 估算:
+                        - 阶段总览: 01-estimation/index.md
+                        - EST-0001 工作量估算 v1: projects/harbor-ledger/EST-0001.md
+                    - 02 调研:
+                        - 阶段总览: 02-discovery/index.md
+                        - DSC-0001 旧批处理清单: projects/harbor-ledger/DSC-0001.md
+                        - DSC-0002 接口地图: projects/harbor-ledger/DSC-0002.md
                     - 03 建设: 03-build/index.md
                     - 04 测试: 04-testing/index.md
                     - 05 部署: 05-deployment/index.md
@@ -136,8 +141,31 @@ plugins:
                     - 周报:
                         - RPT-2026-11-27 2026-11-27 周报: project/reports/weekly-2026-11-27.md
                     - MI 报表: mi/index.md
-            - 学习与知识: learn/index.md
-            - 可复用资产: reuse/index.md
+            - 学习与知识:
+                - 总览: learn/index.md
+                - 批处理:
+                    - KN-0001 批处理作业模式: learn/KN-0001.md
+                - 运维:
+                    - KN-0002 从邮件到 Runbook 的笔记: learn/KN-0002.md
+                - 发版:
+                    - KN-0003 发版窗口阅读清单: learn/KN-0003.md
+                - 账本:
+                    - KN-0004 账本对账入门: learn/KN-0004.md
+            - 可复用资产:
+                - 总览: reuse/index.md
+                - SOP:
+                    - SOP-0001 发版 SOP: reuse/SOP-0001.md
+                    - SOP-0002 故障分诊 SOP: reuse/SOP-0002.md
+                - Flow:
+                    - FLOW-0001 调研流程: reuse/FLOW-0001.md
+                - Skill:
+                    - SKILL-0001 runbook-writer: reuse/SKILL-0001.md
+                    - SKILL-0002 release-notes: reuse/SKILL-0002.md
+                    - SKILL-0003 research-digest: reuse/SKILL-0003.md
+                - Prompt:
+                    - PR-0001 把故障邮件整理成摘要: reuse/PR-0001.md
+                    - PR-0002 生成发版检查单: reuse/PR-0002.md
+                    - PR-0003 多来源比对: reuse/PR-0003.md
             - 场景:
                 - 场景总览: scenarios/index.md
                 - 发版: scenarios/release.md
@@ -163,8 +191,13 @@ nav:
       - Beacon Ops Platform: projects/beacon-ops.md
       - Harbor Ledger Migration: projects/harbor-ledger.md
       - Cross-Project Stages:
-          - 01 Estimation: 01-estimation/index.md
-          - 02 Discovery: 02-discovery/index.md
+          - 01 Estimation:
+              - Overview: 01-estimation/index.md
+              - EST-0001 Effort estimate v1: projects/harbor-ledger/EST-0001.md
+          - 02 Discovery:
+              - Overview: 02-discovery/index.md
+              - DSC-0001 Legacy batch inventory: projects/harbor-ledger/DSC-0001.md
+              - DSC-0002 Interface map: projects/harbor-ledger/DSC-0002.md
           - 03 Build: 03-build/index.md
           - 04 Testing: 04-testing/index.md
           - 05 Deployment: 05-deployment/index.md
@@ -209,8 +242,31 @@ nav:
           - Reports:
               - RPT-2026-11-27 Weekly Report 2026-11-27: project/reports/weekly-2026-11-27.md
           - MI Dashboard: mi/index.md
-  - Learning & knowledge: learn/index.md
-  - Reusable assets: reuse/index.md
+  - Learning & knowledge:
+      - Overview: learn/index.md
+      - Batch:
+          - KN-0001 Batch job patterns: learn/KN-0001.md
+      - Operations:
+          - KN-0002 Mail-to-runbook notes: learn/KN-0002.md
+      - Release:
+          - KN-0003 Release window reading list: learn/KN-0003.md
+      - Ledger:
+          - KN-0004 Ledger reconciliation primer: learn/KN-0004.md
+  - Reusable assets:
+      - Overview: reuse/index.md
+      - SOP:
+          - SOP-0001 Release SOP: reuse/SOP-0001.md
+          - SOP-0002 Incident triage SOP: reuse/SOP-0002.md
+      - Flow:
+          - FLOW-0001 Research flow: reuse/FLOW-0001.md
+      - Skill:
+          - SKILL-0001 runbook-writer: reuse/SKILL-0001.md
+          - SKILL-0002 release-notes: reuse/SKILL-0002.md
+          - SKILL-0003 research-digest: reuse/SKILL-0003.md
+      - Prompt:
+          - PR-0001 Summarize an incident mail: reuse/PR-0001.md
+          - PR-0002 Draft a release checklist: reuse/PR-0002.md
+          - PR-0003 Compare sources: reuse/PR-0003.md
   - Scenarios:
       - Overview: scenarios/index.md
       - Release: scenarios/release.md

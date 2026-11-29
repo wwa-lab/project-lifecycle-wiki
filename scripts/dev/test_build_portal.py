@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import html
 import re
 import subprocess
 import sys
@@ -212,7 +213,17 @@ class TestBuildPortalRepo(unittest.TestCase):
             for suffix, expected_step in ((".md", scen.steps_en[0]), (".zh.md", scen.steps_zh[0])):
                 txt = (REPO_ROOT / "wiki" / "scenarios" / f"{scen.id}{suffix}").read_text(encoding="utf-8")
                 self.assertIn("portal-steps", txt)
-                self.assertIn(expected_step, txt)
+                m_steps = re.search(r'<ol class="portal-steps__list">(.*?)</ol>', txt, re.DOTALL)
+                self.assertIsNotNone(m_steps)
+                plain_steps = html.unescape(re.sub(r"<[^>]+>", "", m_steps.group(1)))
+                self.assertIn(expected_step, plain_steps)
+                self.assertIn("<code>bash scripts/build.sh</code>", txt)
+                if scen.id == "release":
+                    self.assertIn('<a href="../../reuse/SOP-0001/">SOP-0001</a>', txt)
+                elif scen.id == "incident":
+                    self.assertIn('<a href="../../reuse/SOP-0002/">SOP-0002</a>', txt)
+                elif scen.id == "research":
+                    self.assertIn('<a href="../../reuse/FLOW-0001/">FLOW-0001</a>', txt)
 
         for asset_id in ("SOP-0001", "SOP-0002", "FLOW-0001", "SKILL-0001", "SKILL-0002", "SKILL-0003", "PR-0001", "PR-0002", "PR-0003"):
             for suffix in (".md", ".zh.md"):

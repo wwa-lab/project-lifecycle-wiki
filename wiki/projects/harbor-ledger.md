@@ -30,35 +30,35 @@ hide:
 <ol class="portal-rail" aria-label="Stage rail"><li><span class="portal-rail__step" title="01 Estimation"><span class="portal-rail__num">01</span><span class="portal-rail__name">Estimation</span></span></li><li><span class="portal-rail__step" title="02 Discovery"><span class="portal-rail__num">02</span><span class="portal-rail__name">Discovery</span></span></li><li><span class="portal-rail__step is-cur" aria-current="step" title="03 Build"><span class="portal-rail__num">03</span><span class="portal-rail__name">Build</span></span></li><li><span class="portal-rail__step" title="04 Testing"><span class="portal-rail__num">04</span><span class="portal-rail__name">Testing</span></span></li><li><span class="portal-rail__step" title="05 Deployment"><span class="portal-rail__num">05</span><span class="portal-rail__name">Deployment</span></span></li><li><span class="portal-rail__step" title="06 Implementation"><span class="portal-rail__num">06</span><span class="portal-rail__name">Implementation</span></span></li><li><span class="portal-rail__step" title="07 Maintenance"><span class="portal-rail__num">07</span><span class="portal-rail__name">Maintenance</span></span></li></ol>
 <p class="portal-sec-h">Confirmed outcomes by stage<small>6 in total</small></p>
 <section class="portal-group portal-group--current">
-<h2 class="portal-gh">03 Build<span class="portal-gh__tag">Current</span><span class="portal-gh__count">2 confirmed</span></h2>
+<h2 class="portal-gh">03 Build<span class="portal-gh__tag">Current</span><span class="portal-gh__count">2 confirmed</span><a class="portal-gh__cross" href="../../03-build/">Cross-project stage →</a></h2>
 <ul class="portal-items"><li><a href="TSK-0021/" title="Port reconciliation job"><span class="portal-id">TSK-0021</span>Port reconciliation job</a><span class="portal-ty">Task</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-27</span></li><li><a href="SYS-HLG/" title="Ledger API service"><span class="portal-id">SYS-HLG</span>Ledger API service</a><span class="portal-ty">System</span><span class="portal-st portal-st--in-progress">in-progress</span><span class="portal-dt">2026-11-25</span></li></ul>
 </section>
 <section class="portal-group">
-<h2 class="portal-gh">01 Estimation<span class="portal-gh__count">1 confirmed</span></h2>
+<h2 class="portal-gh">01 Estimation<span class="portal-gh__count">1 confirmed</span><a class="portal-gh__cross" href="../../01-estimation/">Cross-project stage →</a></h2>
 <ul class="portal-items"><li><a href="EST-0001/" title="Effort estimate v1"><span class="portal-id">EST-0001</span>Effort estimate v1</a><span class="portal-ty">Report</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-03</span></li></ul>
 </section>
 <section class="portal-group">
-<h2 class="portal-gh">02 Discovery<span class="portal-gh__count">2 confirmed</span></h2>
+<h2 class="portal-gh">02 Discovery<span class="portal-gh__count">2 confirmed</span><a class="portal-gh__cross" href="../../02-discovery/">Cross-project stage →</a></h2>
 <ul class="portal-items"><li><a href="DSC-0002/" title="Interface map"><span class="portal-id">DSC-0002</span>Interface map</a><span class="portal-ty">Report</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-13</span></li><li><a href="DSC-0001/" title="Legacy batch inventory"><span class="portal-id">DSC-0001</span>Legacy batch inventory</a><span class="portal-ty">Report</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-11-10</span></li></ul>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">04 Testing<span class="portal-gh__count">0 confirmed</span></h2>
+<h2 class="portal-gh">04 Testing<span class="portal-gh__count">0 confirmed</span><a class="portal-gh__cross" href="../../04-testing/">Cross-project stage →</a></h2>
 <p class="portal-empty">No confirmed artifacts yet</p>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">05 Deployment<span class="portal-gh__count">0 confirmed</span></h2>
+<h2 class="portal-gh">05 Deployment<span class="portal-gh__count">0 confirmed</span><a class="portal-gh__cross" href="../../05-deployment/">Cross-project stage →</a></h2>
 <p class="portal-empty">No confirmed artifacts yet</p>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">06 Implementation<span class="portal-gh__count">0 confirmed</span></h2>
+<h2 class="portal-gh">06 Implementation<span class="portal-gh__count">0 confirmed</span><a class="portal-gh__cross" href="../../06-implementation/">Cross-project stage →</a></h2>
 <p class="portal-empty">No confirmed artifacts yet</p>
 </section>
 <section class="portal-group portal-group--empty">
-<h2 class="portal-gh">07 Maintenance<span class="portal-gh__count">0 confirmed</span></h2>
+<h2 class="portal-gh">07 Maintenance<span class="portal-gh__count">0 confirmed</span><a class="portal-gh__cross" href="../../07-maintenance/">Cross-project stage →</a></h2>
 <p class="portal-empty">No confirmed artifacts yet</p>
 </section>
 <section class="portal-group" id="project-level">
-<h2 class="portal-gh">Project-level<span class="portal-gh__count">1 confirmed</span></h2>
+<h2 class="portal-gh">Project-level<span class="portal-gh__count">1 confirmed</span><a class="portal-gh__cross" href="../../project/">Cross-project delivery →</a></h2>
 <ul class="portal-items"><li><a href="MS-0101/" title="Kick-off approved"><span class="portal-id">MS-0101</span>Kick-off approved</a><span class="portal-ty">Milestone</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-10-27</span></li></ul>
 </section>
 </div>

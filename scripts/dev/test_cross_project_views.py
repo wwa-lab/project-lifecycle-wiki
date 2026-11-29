@@ -65,6 +65,15 @@ class TestCrossProjectViews(unittest.TestCase):
         self.assertIn("TSK-0021", mk_txt)
         self.assertIsNotNone(mk_data)
 
+    def test_project_pages_cross_link_stage_and_delivery_views(self) -> None:
+        for proj_id in ("beacon-ops", "harbor-ledger"):
+            for suffix in (".md", ".zh.md"):
+                txt = (REPO_ROOT / "wiki" / "projects" / f"{proj_id}{suffix}").read_text(encoding="utf-8")
+                self.assertIn('class="portal-gh__cross"', txt)
+                self.assertIn("../01-estimation/", txt)
+                self.assertIn("../07-maintenance/", txt)
+                self.assertIn("../project/", txt)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,7 @@ from _frontmatter import (
     sanitize_title_text,
 )
 from _portal_config import DEFAULT_DATA_DIR, PortalConfig, load_all
-from _portal_model import is_published
+from _portal_model import LEARN_TYPES, REUSE_TYPES, STAGES, is_published, type_label
 
 MKDOCS_YML = REPO_ROOT / "mkdocs.yml"
 MAINT_DIR = WIKI_DIR / "07-maintenance"
@@ -96,14 +97,15 @@ def yaml_nav_key(label: str) -> str:
     return cleaned
 
 
-def scan_by_type(
-    doc_type: str,
+def scan_by_types(
+    doc_types: Iterable[str],
     *,
     wiki_dir: Path = WIKI_DIR,
     maint_dir: Path | None = None,
     project_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Scan all published canonical Markdown files of ``doc_type`` across ``wiki_dir``."""
+    """Scan all published canonical Markdown files matching ``doc_types`` across ``wiki_dir``."""
+    allowed_types = frozenset(doc_types)
     target_maint = maint_dir if maint_dir is not None else (wiki_dir / "07-maintenance")
     target_proj = project_dir if project_dir is not None else (wiki_dir / "project")
     items: list[dict[str, Any]] = []
@@ -111,7 +113,7 @@ def scan_by_type(
         meta, _body, err = parse_frontmatter(path)
         if err or meta is None:
             continue
-        if meta.get("type") != doc_type or not is_published(meta):
+        if meta.get("type") not in allowed_types or not is_published(meta):
             continue
         doc_id = str(meta.get("id") or path.stem)
         title = str(meta.get("title") or path.stem)
@@ -124,9 +126,15 @@ def scan_by_type(
                 if not zh_err and zh_meta and isinstance(zh_meta.get("title"), str):
                     nav_title = zh_meta["title"].strip()
 
+        topics = [
+            str(t).strip()
+            for t in (meta.get("topics") or [])
+            if isinstance(t, str) and t.strip()
+        ]
         items.append(
             {
                 "id": doc_id,
+                "type": str(meta.get("type") or ""),
                 "title": title,
                 "nav_title": nav_title,
                 "nav_title_en": nav_title_en,
@@ -141,6 +149,7 @@ def scan_by_type(
                 "actual_date": date_to_str(meta.get("actual_date")),
                 "recurrence": meta.get("recurrence", "-"),
                 "date": date_to_str(meta.get("date")),
+                "topics": topics,
                 "rel_wiki": path.relative_to(wiki_dir).as_posix(),
                 "rel_maint": Path(os.path.relpath(path, target_maint)).as_posix(),
                 "rel_project": Path(os.path.relpath(path, target_proj)).as_posix(),
@@ -149,6 +158,22 @@ def scan_by_type(
         )
     items.sort(key=lambda r: (r["id"], r["filename"]))
     return items
+
+
+def scan_by_type(
+    doc_type: str,
+    *,
+    wiki_dir: Path = WIKI_DIR,
+    maint_dir: Path | None = None,
+    project_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Scan all published canonical Markdown files of ``doc_type`` across ``wiki_dir``."""
+    return scan_by_types(
+        (doc_type,),
+        wiki_dir=wiki_dir,
+        maint_dir=maint_dir,
+        project_dir=project_dir,
+    )
 
 
 def sort_latest_first(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -186,13 +211,11 @@ def build_nav_block_en(
     )
     milestones = scan_by_type("milestone", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
     tasks = scan_by_type("task", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
-    reports = sort_latest_first(
-        [
-            r
-            for r in scan_by_type("report", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
-            if r["id"].startswith("RPT-")
-        ]
-    )
+    all_reports = scan_by_type("report", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    reports = sort_latest_first([r for r in all_reports if r["id"].startswith("RPT-")])
+    stage_reports = [r for r in all_reports if not r["id"].startswith("RPT-")]
+    learn_items = scan_by_types(LEARN_TYPES, wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    reuse_items = scan_by_types(REUSE_TYPES, wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
 
     rb_shown = runbooks[:nav_limit]
     ff_shown = ffs[:nav_limit]
@@ -206,15 +229,22 @@ def build_nav_block_en(
     for proj in portal_cfg.projects:
         lines.append(f"      - {yaml_nav_key(proj.name_en)}: projects/{proj.id}.md")
 
+    lines.append("      - Cross-Project Stages:")
+    for spec in STAGES:
+        if spec.key == "07-maintenance":
+            continue
+        stage_lbl = f"{spec.number} {spec.en}"
+        docs_here = [d for d in stage_reports if d["stage"] == spec.key]
+        if docs_here:
+            lines.append(f"          - {yaml_nav_key(stage_lbl)}:")
+            lines.append(f"              - Overview: {spec.key}/index.md")
+            for d in docs_here:
+                lines.append(f"              - {yaml_nav_key(en_label(d))}: {d['rel_wiki']}")
+        else:
+            lines.append(f"          - {stage_lbl}: {spec.key}/index.md")
+
     lines.extend(
         [
-            "      - Cross-Project Stages:",
-            "          - 01 Estimation: 01-estimation/index.md",
-            "          - 02 Discovery: 02-discovery/index.md",
-            "          - 03 Build: 03-build/index.md",
-            "          - 04 Testing: 04-testing/index.md",
-            "          - 05 Deployment: 05-deployment/index.md",
-            "          - 06 Implementation: 06-implementation/index.md",
             "          - 07 Maintenance:",
             "              - Overview: 07-maintenance/index.md",
             "              - Systems:",
@@ -252,8 +282,40 @@ def build_nav_block_en(
         lines.append(f"              - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
 
     lines.append("          - MI Dashboard: mi/index.md")
-    lines.append("  - Learning & knowledge: learn/index.md")
-    lines.append("  - Reusable assets: reuse/index.md")
+    if learn_items:
+        lines.append("  - Learning & knowledge:")
+        lines.append("      - Overview: learn/index.md")
+        seen_learn: set[str] = set()
+        for topic in portal_cfg.topics:
+            topic_items = [
+                item
+                for item in learn_items
+                if item["id"] not in seen_learn and item["topics"] and item["topics"][0] == topic.id
+            ]
+            if not topic_items:
+                continue
+            lines.append(f"      - {yaml_nav_key(topic.name_en)}:")
+            for item in topic_items:
+                seen_learn.add(item["id"])
+                lines.append(f"          - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+        for item in learn_items:
+            if item["id"] not in seen_learn:
+                lines.append(f"      - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+    else:
+        lines.append("  - Learning & knowledge: learn/index.md")
+
+    if reuse_items:
+        lines.append("  - Reusable assets:")
+        lines.append("      - Overview: reuse/index.md")
+        for asset_type in ("sop", "flow", "skill", "prompt"):
+            group_items = [item for item in reuse_items if item["type"] == asset_type]
+            if not group_items:
+                continue
+            lines.append(f"      - {yaml_nav_key(type_label(asset_type, 'en'))}:")
+            for item in group_items:
+                lines.append(f"          - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+    else:
+        lines.append("  - Reusable assets: reuse/index.md")
     lines.append("  - Scenarios:")
     lines.append("      - Overview: scenarios/index.md")
     for scen in portal_cfg.scenarios:
@@ -282,13 +344,11 @@ def build_nav_block_zh(
     )
     milestones = scan_by_type("milestone", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
     tasks = scan_by_type("task", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
-    reports = sort_latest_first(
-        [
-            r
-            for r in scan_by_type("report", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
-            if r["id"].startswith("RPT-")
-        ]
-    )
+    all_reports = scan_by_type("report", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    reports = sort_latest_first([r for r in all_reports if r["id"].startswith("RPT-")])
+    stage_reports = [r for r in all_reports if not r["id"].startswith("RPT-")]
+    learn_items = scan_by_types(LEARN_TYPES, wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    reuse_items = scan_by_types(REUSE_TYPES, wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
 
     rb_shown = runbooks[:nav_limit]
     ff_shown = ffs[:nav_limit]
@@ -308,15 +368,22 @@ def build_nav_block_zh(
     for proj in portal_cfg.projects:
         lines.append(f"{p2}- {yaml_nav_key(proj.name_zh)}: projects/{proj.id}.md")
 
+    lines.append(f"{p2}- 跨项目阶段视图:")
+    for spec in STAGES:
+        if spec.key == "07-maintenance":
+            continue
+        stage_lbl = f"{spec.number} {spec.zh}"
+        docs_here = [d for d in stage_reports if d["stage"] == spec.key]
+        if docs_here:
+            lines.append(f"{p3}- {yaml_nav_key(stage_lbl)}:")
+            lines.append(f"{p4}- 阶段总览: {spec.key}/index.md")
+            for d in docs_here:
+                lines.append(f"{p4}- {yaml_nav_key(zh_label(d))}: {d['rel_wiki']}")
+        else:
+            lines.append(f"{p3}- {stage_lbl}: {spec.key}/index.md")
+
     lines.extend(
         [
-            f"{p2}- 跨项目阶段视图:",
-            f"{p3}- 01 估算: 01-estimation/index.md",
-            f"{p3}- 02 调研: 02-discovery/index.md",
-            f"{p3}- 03 建设: 03-build/index.md",
-            f"{p3}- 04 测试: 04-testing/index.md",
-            f"{p3}- 05 部署: 05-deployment/index.md",
-            f"{p3}- 06 实施: 06-implementation/index.md",
             f"{p3}- 07 生产维护:",
             f"{p4}- 阶段总览: 07-maintenance/index.md",
             f"{p4}- 系统台账:",
@@ -354,8 +421,40 @@ def build_nav_block_zh(
         lines.append(f"{p4}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
 
     lines.append(f"{p3}- MI 报表: mi/index.md")
-    lines.append(f"{p1}- 学习与知识: learn/index.md")
-    lines.append(f"{p1}- 可复用资产: reuse/index.md")
+    if learn_items:
+        lines.append(f"{p1}- 学习与知识:")
+        lines.append(f"{p2}- 总览: learn/index.md")
+        seen_learn_zh: set[str] = set()
+        for topic in portal_cfg.topics:
+            topic_items = [
+                item
+                for item in learn_items
+                if item["id"] not in seen_learn_zh and item["topics"] and item["topics"][0] == topic.id
+            ]
+            if not topic_items:
+                continue
+            lines.append(f"{p2}- {yaml_nav_key(topic.name_zh)}:")
+            for item in topic_items:
+                seen_learn_zh.add(item["id"])
+                lines.append(f"{p3}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+        for item in learn_items:
+            if item["id"] not in seen_learn_zh:
+                lines.append(f"{p2}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+    else:
+        lines.append(f"{p1}- 学习与知识: learn/index.md")
+
+    if reuse_items:
+        lines.append(f"{p1}- 可复用资产:")
+        lines.append(f"{p2}- 总览: reuse/index.md")
+        for asset_type in ("sop", "flow", "skill", "prompt"):
+            group_items = [item for item in reuse_items if item["type"] == asset_type]
+            if not group_items:
+                continue
+            lines.append(f"{p2}- {yaml_nav_key(type_label(asset_type, 'zh'))}:")
+            for item in group_items:
+                lines.append(f"{p3}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+    else:
+        lines.append(f"{p1}- 可复用资产: reuse/index.md")
     lines.append(f"{p1}- 场景:")
     lines.append(f"{p2}- 场景总览: scenarios/index.md")
     for scen in portal_cfg.scenarios:

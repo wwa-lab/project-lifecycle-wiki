@@ -1390,6 +1390,19 @@ summary:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.md-typeset .portal-gh__cross {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--md-typeset-a-color);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.md-typeset .portal-gh__cross:hover {
+  text-decoration: underline;
+}
+
 .md-typeset .portal-group--empty {
   display: flex;
   flex-wrap: wrap;
@@ -1401,6 +1414,10 @@ summary:focus-visible,
 
 .md-typeset .portal-group--empty h2.portal-gh {
   margin: 0;
+}
+
+.md-typeset .portal-group--empty .portal-gh__cross {
+  margin-left: 4px;
 }
 
 .md-typeset .portal-group--empty .portal-empty {
