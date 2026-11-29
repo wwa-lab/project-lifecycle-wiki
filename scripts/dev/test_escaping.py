@@ -27,6 +27,7 @@ from _frontmatter import (  # noqa: E402
     sanitize_title_text,
     strip_control_chars,
 )
+import build_portal  # noqa: E402
 import close_runbook  # noqa: E402
 import ingest_email  # noqa: E402
 import validate_frontmatter  # noqa: E402
@@ -508,15 +509,102 @@ def test_mkdocs_build_xss_defense() -> None:
             _assert_safe_built_html(html_file, check_no_double_amp=True)
 
 
+def test_build_portal_escaping() -> None:
+    """Verify build_portal.py HTML-escapes hostile project names, artifact titles, and config labels."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        data_dir = tmp / "data"
+        wiki_dir = tmp / "wiki"
+        data_dir.mkdir()
+        (wiki_dir / "reports").mkdir(parents=True)
+
+        (data_dir / "projects.yaml").write_text(
+            """defaults:
+  weekly_report_project: evil-proj
+
+projects:
+  - id: evil-proj
+    name_en: 'Evil <script>alert(1)</script> Project & "Quotes"'
+    name_zh: '恶意 <img src=x onerror=alert(2)> 项目 & "引号"'
+    current_stage: 03-build
+    order: 1
+""",
+            encoding="utf-8",
+        )
+        (data_dir / "topics.yaml").write_text(
+            """topics:
+  - id: sec
+    name_en: 'Topic <svg onload=alert(3)>'
+    name_zh: '主题 <script>alert(4)</script>'
+""",
+            encoding="utf-8",
+        )
+        (data_dir / "scenarios.yaml").write_text(
+            """scenarios:
+  - id: release
+    name_en: 'Scenario <img src=x onerror=alert(5)>'
+    name_zh: '场景 <script>alert(6)</script>'
+    sop: []
+    skills: []
+    prompts: []
+    examples: []
+""",
+            encoding="utf-8",
+        )
+        (data_dir / "evidence.yaml").write_text("window:\n  start: 2026-11-01\n  end: 2026-11-30\n", encoding="utf-8")
+
+        (wiki_dir / "reports" / "RPT-XSS.md").write_text(
+            """---
+id: RPT-XSS
+title: '<script>alert(7)</script><img src="https://evil.example/x.png" onerror="alert(8)"> [click](http://evil.example)'
+project: evil-proj
+stage: 03-build
+type: report
+system: n/a
+date: 2026-11-15
+published: 2026-11-15
+status: done
+tags: [report]
+links: [HUB-ROOT]
+---
+
+# RPT-XSS
+""",
+            encoding="utf-8",
+        )
+
+        build_portal.build_portal(wiki_dir=wiki_dir, data_dir=data_dir)
+        for rel in (
+            "index.md",
+            "index.zh.md",
+            "projects/evil-proj.md",
+            "projects/evil-proj.zh.md",
+        ):
+            md_txt = (wiki_dir / rel).read_text(encoding="utf-8")
+            md_body = md_txt.split("\n---\n", 1)[1]
+            rendered = markdown.markdown(md_body, extensions=MD_EXTENSIONS)
+            checker = _SecurityHTMLChecker()
+            checker.feed(rendered)
+            checker.close()
+            assert not checker.script_bodies, f"Unescaped <script> in {rel}: {checker.script_bodies}"
+            for tag, attrs in checker.tags:
+                assert tag not in {"script", "img", "svg", "iframe"}, f"Forbidden <{tag}> in {rel}: {attrs}"
+                for k in attrs:
+                    assert not k.startswith("on"), f"Inline handler {k} in {rel}: {attrs}"
+            assert "<script>" not in rendered and "<img " not in rendered and "<svg " not in rendered
+            assert "&lt;script&gt;" in rendered or "&lt;img " in rendered
+
+
 def main() -> int:
     test_helpers()
     test_ingest_query_and_ff_escaping()
     test_attr_list_and_extension_escaping()
     test_close_runbook_fence_awareness()
     test_mkdocs_build_xss_defense()
+    test_build_portal_escaping()
     print(
         "PASS: test_escaping.py verified HTML/Markdown escaping, attr_list/fence safety, "
-        "auto-kind classification, and strict MkDocs build XSS defense."
+        "auto-kind classification, portal escaping, and strict MkDocs build XSS defense."
     )
     return 0
 
