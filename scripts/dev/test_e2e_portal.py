@@ -384,6 +384,56 @@ class TestPortalEndToEndFixtures(unittest.TestCase):
             self.assertNotIn("DSC-0003", zh_page)
             self.assertNotIn("NO-SUCH-999", zh_page)
 
+    def test_clean_clone_build_succeeds_without_gitignored_raw_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_repo = _create_temp_repo(tmpdir)
+            ff_path = tmp_repo / "wiki" / "07-maintenance" / "ff" / "FF-2026-0099.md"
+            ff_path.write_text(
+                "---\n"
+                "id: FF-2026-0099\n"
+                'title: "[FF][OPG] Gitignored local raw notice"\n'
+                'nav_title: "本地未追踪通知"\n'
+                "stage: 07-maintenance\n"
+                "type: ff\n"
+                "system: OPG\n"
+                "project: beacon-ops\n"
+                "date: 2026-11-28\n"
+                "received: 2026-11-27\n"
+                "published: 2026-11-28\n"
+                "status: closed\n"
+                "tags: [ff, opg]\n"
+                "links: [SYS-OPG]\n"
+                "severity: P3\n"
+                'root_cause: "Synthetic local-only raw archive test"\n'
+                "time_to_resolve: 1.0\n"
+                "recurrence: 1\n"
+                "source_format: eml\n"
+                'source_file: "raw/2026-11-29-gitignored-notice.eml"\n'
+                "---\n\n# FF-2026-0099: Gitignored local raw notice\n",
+                encoding="utf-8",
+            )
+
+            res = _run_build(tmp_repo)
+            self.assertEqual(res.returncode, 0, msg=res.stdout + "\n" + res.stderr)
+            self.assertIn("REPORT:", res.stdout)
+            self.assertIn("raw/2026-11-29-gitignored-notice.eml", res.stdout)
+            self.assertTrue((tmp_repo / "site" / "07-maintenance" / "ff" / "FF-2026-0099" / "index.html").is_file())
+
+            strict_raw = subprocess.run(
+                [
+                    str(tmp_repo / ".venv" / "bin" / "python"),
+                    "scripts/validate_frontmatter.py",
+                    "--require-raw",
+                ],
+                cwd=tmp_repo,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(strict_raw.returncode, 0)
+            self.assertIn("does not exist on disk", strict_raw.stderr)
+            self.assertIn("2026-11-29-gitignored-notice.eml", strict_raw.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

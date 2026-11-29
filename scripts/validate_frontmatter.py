@@ -106,12 +106,13 @@ def validate_record(
     rel_path: str,
     meta: dict[str, Any],
     allowed_systems: set[str] | None = None,
-    check_source_exists: bool = True,
+    check_source_exists: bool = False,
     *,
     configured_projects: set[str] | None = None,
     configured_topics: set[str] | None = None,
     configured_scenarios: set[str] | None = None,
     repo_root: Path | None = None,
+    missing_sources: list[str] | None = None,
 ) -> list[str]:
     """Validate a single front matter dictionary and return error messages."""
     errors: list[str] = []
@@ -342,15 +343,24 @@ def validate_record(
         if not is_non_empty_str(sf):
             errors.append(f"{rel_label}: 'source_file' must be a non-empty string")
         else:
-            root = (repo_root or REPO_ROOT).resolve()
-            sf_path = (root / sf).resolve()
-            try:
-                sf_path.relative_to(root)
-            except ValueError:
+            sf_clean = sf.strip()
+            if Path(sf_clean).is_absolute():
                 errors.append(f"{rel_label}: 'source_file' escapes repository root ({sf!r})")
             else:
-                if check_source_exists and meta.get("source_format") != "manual" and not sf_path.is_file():
-                    errors.append(f"{rel_label}: 'source_file' does not exist on disk ({sf!r})")
+                root = (repo_root or REPO_ROOT).resolve()
+                sf_path = (root / sf_clean).resolve()
+                try:
+                    sf_rel = sf_path.relative_to(root).as_posix()
+                except ValueError:
+                    errors.append(f"{rel_label}: 'source_file' escapes repository root ({sf!r})")
+                else:
+                    if not sf_rel.startswith("raw/") or sf_rel == "raw":
+                        errors.append(f"{rel_label}: 'source_file' must stay under 'raw/' ({sf!r})")
+                    elif meta.get("source_format") != "manual" and not sf_path.is_file():
+                        if check_source_exists:
+                            errors.append(f"{rel_label}: 'source_file' does not exist on disk ({sf!r})")
+                        elif missing_sources is not None:
+                            missing_sources.append(f"{doc_id} ({sf_rel})")
 
     if "nav_title" in meta and not is_non_empty_str(meta["nav_title"]):
         errors.append(f"{rel_label}: 'nav_title' (optional short nav label) must be a non-empty string")
@@ -388,7 +398,12 @@ def _normalized_parity_value(meta: dict[str, Any], key: str) -> Any:
     return meta.get(key)
 
 
-def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_DIR) -> int:
+def validate_directory(
+    wiki_dir: Path = WIKI_DIR,
+    data_dir: Path = DEFAULT_DATA_DIR,
+    *,
+    require_raw: bool = False,
+) -> int:
     try:
         cfg = load_all(data_dir)
     except PortalConfigError as exc:
@@ -418,6 +433,7 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
     pending_links: list[tuple[str, str, str]] = []
     pending_uses: list[tuple[str, str]] = []
     missing_published_ids: list[str] = []
+    missing_raw_sources: list[str] = []
 
     for path in default_files:
         rel_path = path.relative_to(wiki_dir.parent).as_posix()
@@ -431,10 +447,12 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
                 rel_path,
                 meta,
                 allowed_systems=allowed_systems,
+                check_source_exists=require_raw,
                 configured_projects=configured_projects,
                 configured_topics=configured_topics,
                 configured_scenarios=configured_scenarios,
                 repo_root=repo_root,
+                missing_sources=missing_raw_sources,
             )
         )
 
@@ -529,10 +547,12 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
                 rel_path,
                 effective_meta,
                 allowed_systems=allowed_systems,
+                check_source_exists=require_raw,
                 configured_projects=configured_projects,
                 configured_topics=configured_topics,
                 configured_scenarios=configured_scenarios,
                 repo_root=repo_root,
+                missing_sources=missing_raw_sources,
             )
         )
 
@@ -572,6 +592,13 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
             + ", ".join(missing_published_ids)
         )
 
+    dedup_missing_raw = list(dict.fromkeys(missing_raw_sources))
+    if dedup_missing_raw:
+        print(
+            f"REPORT: Referenced local raw/ source files absent on disk (gitignored / local-only) "
+            f"({len(dedup_missing_raw)}): " + ", ".join(dedup_missing_raw)
+        )
+
     if errors:
         print(f"Front matter validation FAILED ({len(errors)} error(s)):", file=sys.stderr)
         for err in errors:
@@ -604,8 +631,14 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_DATA_DIR,
         help=f"Portal YAML configuration directory (default: {DEFAULT_DATA_DIR})",
     )
+    parser.add_argument(
+        "--require-raw",
+        action="store_true",
+        default=False,
+        help="Fail if any non-manual raw/ source_file is missing on disk (for local ingest machines).",
+    )
     args = parser.parse_args(argv)
-    return validate_directory(wiki_dir=args.wiki, data_dir=args.data)
+    return validate_directory(wiki_dir=args.wiki, data_dir=args.data, require_raw=args.require_raw)
 
 
 if __name__ == "__main__":

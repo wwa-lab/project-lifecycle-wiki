@@ -122,16 +122,23 @@ links: [SYS-OPG]
     return wiki_dir, data_dir
 
 
-def _run_validator(wiki_dir: Path, data_dir: Path) -> subprocess.CompletedProcess[str]:
+def _run_validator(
+    wiki_dir: Path,
+    data_dir: Path,
+    *,
+    extra_args: list[str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    cmd = [
+        sys.executable,
+        str(SCRIPTS_DIR / "validate_frontmatter.py"),
+        "--wiki",
+        str(wiki_dir),
+        "--data",
+        str(data_dir),
+        *(extra_args or []),
+    ]
     return subprocess.run(
-        [
-            sys.executable,
-            str(SCRIPTS_DIR / "validate_frontmatter.py"),
-            "--wiki",
-            str(wiki_dir),
-            "--data",
-            str(data_dir),
-        ],
+        cmd,
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
@@ -708,6 +715,80 @@ links: [SYS-OPG]
             self.assertNotEqual(bad2.returncode, 0)
             self.assertIn("RPT-BASE", bad2.stderr)
             self.assertIn("not a reusable asset", bad2.stderr)
+
+    def test_15_missing_gitignored_raw_source_reports_by_default_and_fails_with_require_raw(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            wiki_dir, data_dir = _write_base_fixture(Path(tmp))
+            (wiki_dir / "reports" / "FF-LOCAL-RAW.md").write_text(
+                """---
+id: FF-LOCAL-RAW
+title: Local Raw Incident
+type: ff
+project: beacon-ops
+stage: 07-maintenance
+system: OPG
+date: 2026-11-28
+received: 2026-11-28
+published: 2026-11-28
+status: closed
+tags: [ff, opg]
+links: [SYS-OPG]
+severity: P3
+root_cause: Synthetic local raw test
+time_to_resolve: 1.0
+recurrence: 1
+source_format: eml
+source_file: "raw/2026-11-29-local-only.eml"
+---
+""",
+                encoding="utf-8",
+            )
+            default_res = _run_validator(wiki_dir, data_dir)
+            self.assertEqual(default_res.returncode, 0, msg=default_res.stderr)
+            self.assertIn("REPORT:", default_res.stdout)
+            self.assertIn("raw/2026-11-29-local-only.eml", default_res.stdout)
+
+            strict_res = _run_validator(wiki_dir, data_dir, extra_args=["--require-raw"])
+            self.assertNotEqual(strict_res.returncode, 0)
+            self.assertIn("does not exist on disk", strict_res.stderr)
+            self.assertIn("raw/2026-11-29-local-only.eml", strict_res.stderr)
+
+    def test_16_source_file_safety_rejects_escape_absolute_and_non_raw_prefix(self) -> None:
+        bad_paths = [
+            ("../../etc/passwd", "escapes repository root"),
+            ("/etc/passwd", "escapes repository root"),
+            ("scripts/build.sh", "must stay under 'raw/'"),
+            ("raw", "must stay under 'raw/'"),
+        ]
+        for bad_sf, expected_msg in bad_paths:
+            with self.subTest(source_file=bad_sf):
+                with tempfile.TemporaryDirectory() as tmp:
+                    wiki_dir, data_dir = _write_base_fixture(Path(tmp))
+                    (wiki_dir / "reports" / "FF-BAD-SF.md").write_text(
+                        f"""---
+id: FF-BAD-SF
+title: Bad Source File Path
+type: ff
+project: beacon-ops
+stage: 07-maintenance
+system: OPG
+date: 2026-11-28
+status: closed
+tags: [ff]
+links: [SYS-OPG]
+severity: P3
+root_cause: Synthetic path test
+time_to_resolve: 0.0
+recurrence: 1
+source_format: manual
+source_file: "{bad_sf}"
+---
+""",
+                        encoding="utf-8",
+                    )
+                    res = _run_validator(wiki_dir, data_dir)
+                    self.assertNotEqual(res.returncode, 0)
+                    self.assertIn(expected_msg, res.stderr)
 
 
 if __name__ == "__main__":

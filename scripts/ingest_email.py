@@ -796,7 +796,7 @@ def process_one(
 
     if no_move:
         try:
-            source_rel = src.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+            src.resolve().relative_to(REPO_ROOT.resolve())
         except ValueError:
             if not dry_run:
                 print(
@@ -804,9 +804,7 @@ def process_one(
                     file=sys.stderr,
                 )
                 return 1
-            source_rel = src.name
-    else:
-        source_rel = f"raw/{src.name}"
+    source_rel = f"raw/{src.name}"
 
     draft_md = render_draft_markdown(
         doc_id=doc_id,
