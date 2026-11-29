@@ -23,7 +23,7 @@ hide:
 <span class="portal-poc">Fictional POC data</span>
 </div>
 <h1 class="portal-title">Evidence for management</h1>
-<p class="portal-gate">Window <b>2026-11-01 – 2026-11-30 (inclusive)</b> (from <code>data/evidence.yaml</code>). Every number below is counted from the confirmed entries listed next to it. AI usage, call counts and tokens are deliberately not shown. Fictional POC data.</p>
+<p class="portal-gate">Everything listed here was produced with agents, <b>reviewed by a person and pushed</b> into the release build. Drafts, open sessions and inbox mail are not shown. Window <b>2026-11-01 – 2026-11-30 (inclusive)</b> (from <code>data/evidence.yaml</code>). Every number below is counted from the confirmed entries listed next to it. AI usage, call counts and tokens are deliberately not shown. Fictional POC data.</p>
 <div class="portal-evgrid">
 <section class="portal-box">
 <p class="portal-sec-h">① Published in window</p>

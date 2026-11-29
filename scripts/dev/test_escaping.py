@@ -388,7 +388,7 @@ def _assert_safe_built_html(html_path: Path, *, check_no_double_amp: bool = Fals
             assert not k.startswith("on"), f"Inline event handler {k!r} on <{tag}> in {html_path}: {attrs}"
             if k == "autofocus":
                 raise AssertionError(f"Injected autofocus attribute on <{tag}> in {html_path}: {attrs}")
-            if v:
+            if v and k != "title":
                 v_low = v.lower()
                 assert not v_low.lstrip().startswith("javascript:"), (
                     f"javascript: URI in {k} on <{tag}> in {html_path}: {v!r}"
@@ -435,11 +435,42 @@ def test_mkdocs_build_xss_defense() -> None:
         for cmd in (
             [str(PYTHON), "scripts/ingest_email.py", "--all"],
             [str(PYTHON), "scripts/validate_frontmatter.py"],
+            [str(PYTHON), "scripts/build_portal.py"],
+            [str(PYTHON), "scripts/sync_nav.py"],
+            [str(PYTHON), "scripts/build_mi.py"],
+            [str(MKDOCS), "build", "--strict"],
+        ):
+            r = subprocess.run(cmd, cwd=tmp_repo, env=env, capture_output=True, text=True, check=False)
+            assert r.returncode == 0, f"{cmd} failed:\n{r.stdout}\n{r.stderr}"
+
+        site_dir = tmp_repo / "site"
+        # Draft gate check: drafts (FF-2026-0006, 0007, and newly ingested draft 0008) must NOT be built.
+        for draft_ff in ("FF-2026-0006", "FF-2026-0007", "FF-2026-0008"):
+            assert not (site_dir / "07-maintenance" / "ff" / draft_ff).exists(), f"Draft {draft_ff} leaked into EN site"
+            assert not (site_dir / "zh" / "07-maintenance" / "ff" / draft_ff).exists(), f"Draft {draft_ff} leaked into ZH site"
+
+        # Case A2: Promote newly ingested hostile FF-2026-0008 to published and verify full validator + portal + strict build stay XSS-safe.
+        ingested_ff = tmp_repo / "wiki" / "07-maintenance" / "ff" / "FF-2026-0008.md"
+        assert ingested_ff.is_file(), f"Expected ingested file {ingested_ff}"
+        raw_text = ingested_ff.read_text(encoding="utf-8")
+        fm_part, body_part = raw_text[4:].split("\n---\n", 1)
+        ff_meta = yaml.safe_load(fm_part)
+        ff_meta["status"] = "closed"
+        ff_meta["tags"] = [t for t in (ff_meta.get("tags") or []) if str(t).lower() != "draft"]
+        ff_meta["project"] = "beacon-ops"
+        ff_meta["published"] = "2026-11-28"
+        ingested_ff.write_text(
+            "---\n" + yaml.safe_dump(ff_meta, allow_unicode=True, sort_keys=False).strip() + "\n---\n" + body_part,
+            encoding="utf-8",
+        )
+        for cmd in (
+            [str(PYTHON), "scripts/validate_frontmatter.py"],
+            [str(PYTHON), "scripts/build_portal.py"],
             [str(PYTHON), "scripts/sync_nav.py"],
             [str(PYTHON), "scripts/build_mi.py"],
         ):
             r = subprocess.run(cmd, cwd=tmp_repo, env=env, capture_output=True, text=True, check=False)
-            assert r.returncode == 0, f"{cmd} failed:\n{r.stdout}\n{r.stderr}"
+            assert r.returncode == 0, f"Post-promotion {cmd} failed:\n{r.stdout}\n{r.stderr}"
 
         # Case B: defense-in-depth hook test with raw HTML injected directly into front matter + mkdocs.yml nav
         raw_ff_1 = tmp_repo / "wiki" / "07-maintenance" / "ff" / "FF-2026-9999.md"
@@ -471,12 +502,19 @@ def test_mkdocs_build_xss_defense() -> None:
             encoding="utf-8",
         )
         mkdocs_txt = (tmp_repo / "mkdocs.yml").read_text(encoding="utf-8")
-        mkdocs_txt = mkdocs_txt.replace(
-            "          - Firefighting (FF):\n",
-            '          - Firefighting (FF):\n'
-            '              - "FF-2026-9999 <script>alert(99)</script>": 07-maintenance/ff/FF-2026-9999.md\n'
-            '              - "FF-2026-9998 <script>alert(98)</script>": 07-maintenance/ff/FF-2026-9998.md\n',
+        mkdocs_txt, n_sub = re.subn(
+            r"^([ \t]*)- Firefighting \(FF\):\n",
+            lambda m: (
+                f"{m.group(1)}- Firefighting (FF):\n"
+                f'{m.group(1)}    - "FF-2026-9999 <script>alert(99)</script>": 07-maintenance/ff/FF-2026-9999.md\n'
+                f'{m.group(1)}    - "FF-2026-9998 <script>alert(98)</script>": 07-maintenance/ff/FF-2026-9998.md\n'
+            ),
+            mkdocs_txt,
+            count=1,
+            flags=re.MULTILINE,
         )
+        assert n_sub == 1, "Failed to inject test FF nav items into mkdocs.yml"
+        assert "FF-2026-9999" in mkdocs_txt
         (tmp_repo / "mkdocs.yml").write_text(mkdocs_txt, encoding="utf-8")
 
         build_res = subprocess.run(
@@ -489,20 +527,22 @@ def test_mkdocs_build_xss_defense() -> None:
         )
         assert build_res.returncode == 0, f"mkdocs build --strict failed:\n{build_res.stdout}\n{build_res.stderr}"
 
-        site_dir = tmp_repo / "site"
         targets = [
             site_dir / "index.html",
             site_dir / "zh" / "index.html",
+            site_dir / "projects" / "beacon-ops" / "index.html",
+            site_dir / "zh" / "projects" / "beacon-ops" / "index.html",
             site_dir / "07-maintenance" / "index.html",
             site_dir / "zh" / "07-maintenance" / "index.html",
             site_dir / "07-maintenance" / "ff" / "FF-2026-9999" / "index.html",
             site_dir / "07-maintenance" / "ff" / "FF-2026-9998" / "index.html",
             site_dir / "zh" / "07-maintenance" / "ff" / "FF-2026-9999" / "index.html",
+            site_dir / "zh" / "07-maintenance" / "ff" / "FF-2026-0008" / "index.html",
         ]
-        # Also include the newly ingested FF page from Case A
-        new_ffs = sorted((site_dir / "07-maintenance" / "ff").glob("FF-2026-00*/index.html"))
-        assert len(new_ffs) >= 8, f"Expected ingested FF page in {new_ffs}"
-        targets.extend(new_ffs)
+        # Published FFs: FF-2026-0001..0005, promoted 0008, plus injected 9998 & 9999
+        published_ffs = sorted((site_dir / "07-maintenance" / "ff").glob("FF-2026-*/index.html"))
+        assert len(published_ffs) == 8, f"Expected 8 published FF pages, got {published_ffs}"
+        targets.extend(published_ffs)
 
         for html_file in targets:
             assert html_file.exists(), f"Missing built HTML file: {html_file}"

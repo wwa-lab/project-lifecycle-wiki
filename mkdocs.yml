@@ -82,54 +82,62 @@ plugins:
                   name: 切换到浅色模式
           # BEGIN GENERATED:ZH_NAV
           nav:
-            - 首页: index.md
-            - SDLC 阶段:
-                - 01 估算: 01-estimation/index.md
-                - 02 Discovery: 02-discovery/index.md
-                - 03 Build: 03-build/index.md
-                - 04 Testing: 04-testing/index.md
-                - 05 Deployment: 05-deployment/index.md
-                - 06 实施: 06-implementation/index.md
-                - 07 生产维护:
-                    - 阶段总览: 07-maintenance/index.md
-                    - 系统台账:
-                        - SYS-ACL ACL 客户总账: 07-maintenance/systems/acl.md
-                        - SYS-NBS NBS 批量调度: 07-maintenance/systems/nbs.md
-                        - SYS-OPG OPG 支付网关: 07-maintenance/systems/opg.md
-                    - 闭环 Runbooks:
-                        - RB-0005 OPG 退款状态查询: 07-maintenance/runbooks/RB-0005.md
-                        - RB-0004 ACL 账单导出延迟: 07-maintenance/runbooks/RB-0004.md
-                        - RB-0003 ACL 副本延迟差异: 07-maintenance/runbooks/RB-0003.md
-                        - RB-0002 NBS 信号量残留锁: 07-maintenance/runbooks/RB-0002.md
-                        - RB-0001 OPG 连接池耗尽: 07-maintenance/runbooks/RB-0001.md
-                        - 全部 Runbooks（5）: /zh/07-maintenance/#runbooks
-                    - FF 知识库:
-                        - FF-2026-0007 OPG DNS 缓存过期: 07-maintenance/ff/FF-2026-0007.md
-                        - FF-2026-0006 NBS 信号量锁复发: 07-maintenance/ff/FF-2026-0006.md
-                        - FF-2026-0005 OPG 早高峰连接池饱和: 07-maintenance/ff/FF-2026-0005.md
-                        - FF-2026-0004 ACL 日间副本延迟: 07-maintenance/ff/FF-2026-0004.md
-                        - FF-2026-0003 NBS 日终批量锁阻塞: 07-maintenance/ff/FF-2026-0003.md
-                        - FF-2026-0002 OPG 重试风暴超时: 07-maintenance/ff/FF-2026-0002.md
-                        - FF-2026-0001 OPG 月末结算连接池耗尽: 07-maintenance/ff/FF-2026-0001.md
-                        - 全部 FF 条目（7）: /zh/07-maintenance/#firefighting
-            - 项目管理:
-                - 项目总览: project/index.md
-                - 里程碑:
-                    - MS-01 OPG 重试限流: project/milestones/MS-01.md
-                    - MS-02 NBS 锁自动过期: project/milestones/MS-02.md
-                    - MS-03 ACL 副本延迟治理: project/milestones/MS-03.md
-                    - MS-04 OPG 连接池扩容: project/milestones/MS-04.md
-                - 任务:
-                    - TSK-001 NBS 信号量 TTL: project/tasks/TSK-001.md
-                    - TSK-002 OPG 重试退避配置: project/tasks/TSK-002.md
-                    - TSK-003 ACL 主库自动回退: project/tasks/TSK-003.md
-                    - TSK-004 ACL 副本容量评审: project/tasks/TSK-004.md
-                    - TSK-005 NBS 端到端干跑: project/tasks/TSK-005.md
-                    - TSK-006 OPG 合成压测: project/tasks/TSK-006.md
-                    - TSK-007 OPG 容灾清单双签: project/tasks/TSK-007.md
-                - 周报:
-                    - RPT-2026-11-27 2026-11-27 周报: project/reports/weekly-2026-11-27.md
-            - MI 报表: mi/index.md
+            - 项目:
+                - 项目一览: index.md
+                - 灯塔运维平台: projects/beacon-ops.md
+                - 港湾账本迁移: projects/harbor-ledger.md
+                - SDLC 阶段:
+                    - 01 估算: 01-estimation/index.md
+                    - 02 调研: 02-discovery/index.md
+                    - 03 建设: 03-build/index.md
+                    - 04 测试: 04-testing/index.md
+                    - 05 部署: 05-deployment/index.md
+                    - 06 实施: 06-implementation/index.md
+                    - 07 生产维护:
+                        - 阶段总览: 07-maintenance/index.md
+                        - 系统台账:
+                            - SYS-ACL ACL 客户总账: 07-maintenance/systems/acl.md
+                            - SYS-NBS NBS 批量调度: 07-maintenance/systems/nbs.md
+                            - SYS-OPG OPG 支付网关: 07-maintenance/systems/opg.md
+                        - 闭环 Runbooks:
+                            - RB-0004 ACL 账单导出延迟: 07-maintenance/runbooks/RB-0004.md
+                            - RB-0003 ACL 副本延迟差异: 07-maintenance/runbooks/RB-0003.md
+                            - RB-0002 NBS 信号量残留锁: 07-maintenance/runbooks/RB-0002.md
+                            - RB-0001 OPG 连接池耗尽: 07-maintenance/runbooks/RB-0001.md
+                            - 全部 Runbooks（4）: /zh/07-maintenance/#runbooks
+                        - FF 知识库:
+                            - FF-2026-0005 OPG 早高峰连接池饱和: 07-maintenance/ff/FF-2026-0005.md
+                            - FF-2026-0004 ACL 日间副本延迟: 07-maintenance/ff/FF-2026-0004.md
+                            - FF-2026-0003 NBS 日终批量锁阻塞: 07-maintenance/ff/FF-2026-0003.md
+                            - FF-2026-0002 OPG 重试风暴超时: 07-maintenance/ff/FF-2026-0002.md
+                            - FF-2026-0001 OPG 月末结算连接池耗尽: 07-maintenance/ff/FF-2026-0001.md
+                            - 全部 FF 条目（5）: /zh/07-maintenance/#firefighting
+                - 项目跟踪与 MI:
+                    - 项目总览: project/index.md
+                    - 里程碑:
+                        - MS-01 OPG 重试限流: project/milestones/MS-01.md
+                        - MS-02 NBS 锁自动过期: project/milestones/MS-02.md
+                        - MS-03 ACL 副本延迟治理: project/milestones/MS-03.md
+                        - MS-04 OPG 连接池扩容: project/milestones/MS-04.md
+                    - 任务:
+                        - TSK-001 NBS 信号量 TTL: project/tasks/TSK-001.md
+                        - TSK-002 OPG 重试退避配置: project/tasks/TSK-002.md
+                        - TSK-003 ACL 主库自动回退: project/tasks/TSK-003.md
+                        - TSK-004 ACL 副本容量评审: project/tasks/TSK-004.md
+                        - TSK-005 NBS 端到端干跑: project/tasks/TSK-005.md
+                        - TSK-006 OPG 合成压测: project/tasks/TSK-006.md
+                        - TSK-007 OPG 容灾清单双签: project/tasks/TSK-007.md
+                    - 周报:
+                        - RPT-2026-11-27 2026-11-27 周报: project/reports/weekly-2026-11-27.md
+                    - MI 报表: mi/index.md
+            - 学习与知识: learn/index.md
+            - 可复用资产: reuse/index.md
+            - 场景:
+                - 场景总览: scenarios/index.md
+                - 发版: scenarios/release.md
+                - 故障: scenarios/incident.md
+                - 调研: scenarios/research.md
+            - 管理层证据: evidence/index.md
           # END GENERATED:ZH_NAV
 
 markdown_extensions:
@@ -143,52 +151,60 @@ markdown_extensions:
   - pymdownx.superfences
 
 nav:
-  # Auto-generated nav block by scripts/sync_nav.py (preserves hub/stage/MI structure)
-  - Home: index.md
-  - SDLC Stages:
-      - 01 Estimation: 01-estimation/index.md
-      - 02 Discovery: 02-discovery/index.md
-      - 03 Build: 03-build/index.md
-      - 04 Testing: 04-testing/index.md
-      - 05 Deployment: 05-deployment/index.md
-      - 06 Implementation: 06-implementation/index.md
-      - 07 Maintenance:
-          - Overview: 07-maintenance/index.md
-          - Systems:
-              - SYS-ACL Atlas Customer Ledger: 07-maintenance/systems/acl.md
-              - SYS-NBS Nimbus Batch Scheduler: 07-maintenance/systems/nbs.md
-              - SYS-OPG Orion Payments Gateway: 07-maintenance/systems/opg.md
-          - Runbooks:
-              - RB-0005 Merchant Refund Batch Status Pending Ch…: 07-maintenance/runbooks/RB-0005.md
-              - RB-0004 Customer Daily Statement Export Delayed: 07-maintenance/runbooks/RB-0004.md
-              - RB-0003 ACL Intraday Balance Mismatch from Repl…: 07-maintenance/runbooks/RB-0003.md
-              - RB-0002 NBS EOD Batch Stuck on Stale Semaphore…: 07-maintenance/runbooks/RB-0002.md
-              - RB-0001 OPG Settlement DB Connection Pool Exhau…: 07-maintenance/runbooks/RB-0001.md
-              - All Runbooks (5): /07-maintenance/#runbooks
-          - Firefighting (FF):
-              - FF-2026-0007 Internal DNS Cache Stale Endpoint Incid…: 07-maintenance/ff/FF-2026-0007.md
-              - FF-2026-0006 EOD-BATCH-09 Semaphore Lock Recurrence: 07-maintenance/ff/FF-2026-0006.md
-              - FF-2026-0005 OPG Morning Payout Wave Connection Pool…: 07-maintenance/ff/FF-2026-0005.md
-              - FF-2026-0004 ACL Read-Replica Lag During Intraday Bu…: 07-maintenance/ff/FF-2026-0004.md
-              - FF-2026-0003 NBS EOD-BATCH-09 Blocked by Stale Lock…: 07-maintenance/ff/FF-2026-0003.md
-              - FF-2026-0002 OPG Settlement Pool Timeout Triggered b…: 07-maintenance/ff/FF-2026-0002.md
-              - FF-2026-0001 OPG Month-End Settlement Pool Exhaustion: 07-maintenance/ff/FF-2026-0001.md
-              - All FF Entries (7): /07-maintenance/#firefighting
-  - Project:
-      - Overview: project/index.md
-      - Milestones:
-          - MS-01 OPG Ingress Retry Throttling Rollout: project/milestones/MS-01.md
-          - MS-02 NBS Semaphore Auto-TTL Hardening: project/milestones/MS-02.md
-          - MS-03 ACL Read-Replica Lag Mitigation: project/milestones/MS-03.md
-          - MS-04 OPG Connection Pool Capacity Upgrade: project/milestones/MS-04.md
-      - Tasks:
-          - TSK-001 Enable NBS Semaphore 15-min TTL: project/tasks/TSK-001.md
-          - TSK-002 Publish OPG Retry Backoff Config Note: project/tasks/TSK-002.md
-          - TSK-003 Add ACL Replica Lag Auto-Fallback Flag: project/tasks/TSK-003.md
-          - TSK-004 Complete ACL Read-Replica Sizing Review: project/tasks/TSK-004.md
-          - TSK-005 Run NBS End-to-End Dry Run Batch: project/tasks/TSK-005.md
-          - TSK-006 Stress-Test OPG Pool via Synthetic Repl…: project/tasks/TSK-006.md
-          - TSK-007 Dual-Approve OPG DR Failover Checklist: project/tasks/TSK-007.md
-      - Reports:
-          - RPT-2026-11-27 Weekly Report 2026-11-27: project/reports/weekly-2026-11-27.md
-  - MI Dashboard: mi/index.md
+  # Auto-generated nav block by scripts/sync_nav.py (preserves portal tabs & published items)
+  - Projects:
+      - Overview: index.md
+      - Beacon Ops Platform: projects/beacon-ops.md
+      - Harbor Ledger Migration: projects/harbor-ledger.md
+      - SDLC Stages:
+          - 01 Estimation: 01-estimation/index.md
+          - 02 Discovery: 02-discovery/index.md
+          - 03 Build: 03-build/index.md
+          - 04 Testing: 04-testing/index.md
+          - 05 Deployment: 05-deployment/index.md
+          - 06 Implementation: 06-implementation/index.md
+          - 07 Maintenance:
+              - Overview: 07-maintenance/index.md
+              - Systems:
+                  - SYS-ACL Atlas Customer Ledger: 07-maintenance/systems/acl.md
+                  - SYS-NBS Nimbus Batch Scheduler: 07-maintenance/systems/nbs.md
+                  - SYS-OPG Orion Payments Gateway: 07-maintenance/systems/opg.md
+              - Runbooks:
+                  - RB-0004 Customer Daily Statement Export Delayed: 07-maintenance/runbooks/RB-0004.md
+                  - RB-0003 ACL Intraday Balance Mismatch from Repl…: 07-maintenance/runbooks/RB-0003.md
+                  - RB-0002 NBS EOD Batch Stuck on Stale Semaphore…: 07-maintenance/runbooks/RB-0002.md
+                  - RB-0001 OPG Settlement DB Connection Pool Exhau…: 07-maintenance/runbooks/RB-0001.md
+                  - All Runbooks (4): /07-maintenance/#runbooks
+              - Firefighting (FF):
+                  - FF-2026-0005 OPG Morning Payout Wave Connection Pool…: 07-maintenance/ff/FF-2026-0005.md
+                  - FF-2026-0004 ACL Read-Replica Lag During Intraday Bu…: 07-maintenance/ff/FF-2026-0004.md
+                  - FF-2026-0003 NBS EOD-BATCH-09 Blocked by Stale Lock…: 07-maintenance/ff/FF-2026-0003.md
+                  - FF-2026-0002 OPG Settlement Pool Timeout Triggered b…: 07-maintenance/ff/FF-2026-0002.md
+                  - FF-2026-0001 OPG Month-End Settlement Pool Exhaustion: 07-maintenance/ff/FF-2026-0001.md
+                  - All FF Entries (5): /07-maintenance/#firefighting
+      - Delivery & MI:
+          - Project Overview: project/index.md
+          - Milestones:
+              - MS-01 OPG Ingress Retry Throttling Rollout: project/milestones/MS-01.md
+              - MS-02 NBS Semaphore Auto-TTL Hardening: project/milestones/MS-02.md
+              - MS-03 ACL Read-Replica Lag Mitigation: project/milestones/MS-03.md
+              - MS-04 OPG Connection Pool Capacity Upgrade: project/milestones/MS-04.md
+          - Tasks:
+              - TSK-001 Enable NBS Semaphore 15-min TTL: project/tasks/TSK-001.md
+              - TSK-002 Publish OPG Retry Backoff Config Note: project/tasks/TSK-002.md
+              - TSK-003 Add ACL Replica Lag Auto-Fallback Flag: project/tasks/TSK-003.md
+              - TSK-004 Complete ACL Read-Replica Sizing Review: project/tasks/TSK-004.md
+              - TSK-005 Run NBS End-to-End Dry Run Batch: project/tasks/TSK-005.md
+              - TSK-006 Stress-Test OPG Pool via Synthetic Repl…: project/tasks/TSK-006.md
+              - TSK-007 Dual-Approve OPG DR Failover Checklist: project/tasks/TSK-007.md
+          - Reports:
+              - RPT-2026-11-27 Weekly Report 2026-11-27: project/reports/weekly-2026-11-27.md
+          - MI Dashboard: mi/index.md
+  - Learning & knowledge: learn/index.md
+  - Reusable assets: reuse/index.md
+  - Scenarios:
+      - Overview: scenarios/index.md
+      - Release: scenarios/release.md
+      - Incident: scenarios/incident.md
+      - Research: scenarios/research.md
+  - Evidence: evidence/index.md

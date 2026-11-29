@@ -12,23 +12,26 @@ elif [[ $# -gt 0 ]]; then
   exit 2
 fi
 
-echo "[1/5] Generating weekly status report..."
+echo "[1/6] Generating weekly status report..."
 .venv/bin/python scripts/weekly_report.py --only-if-empty
 
-echo "[2/5] Syncing navigation and maintenance index..."
-.venv/bin/python scripts/sync_nav.py
-
-echo "[3/5] Validating front matter..."
+echo "[2/6] Validating front matter..."
 .venv/bin/python scripts/validate_frontmatter.py
 
-echo "[4/5] Building MI dashboard..."
+echo "[3/6] Building portal pages..."
+.venv/bin/python scripts/build_portal.py
+
+echo "[4/6] Syncing navigation and maintenance index..."
+.venv/bin/python scripts/sync_nav.py
+
+echo "[5/6] Building MI dashboard..."
 .venv/bin/python scripts/build_mi.py
 
 if [[ $RUN_SITE_BUILD -eq 1 ]]; then
-  echo "[5/5] Building static site (strict)..."
+  echo "[6/6] Building static site (strict)..."
   .venv/bin/mkdocs build --strict
 else
-  echo "[5/5] Skipping standalone mkdocs build (--no-site-build; gh-deploy --strict will build)."
+  echo "[6/6] Skipping standalone mkdocs build (--no-site-build; gh-deploy --strict will build)."
 fi
 
 echo "Build pipeline completed successfully."

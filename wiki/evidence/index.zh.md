@@ -23,7 +23,7 @@ hide:
 <span class="portal-poc">虚构 POC 数据</span>
 </div>
 <h1 class="portal-title">管理层证据</h1>
-<p class="portal-gate">区间 <b>2026-11-01 至 2026-11-30（含首尾）</b>（来自 <code>data/evidence.yaml</code>）。下列每个数字都由旁边列出的已确认条目算出；不展示 AI 使用量、调用次数或 token。当前为虚构 POC 数据。</p>
+<p class="portal-gate">这里列出的都是人与 agent 协作后，<b>经人审通过并已 push</b>、进入发布构建的结果；草稿、进行中的会话和 inbox 原文不在这里。 区间 <b>2026-11-01 至 2026-11-30（含首尾）</b>（来自 <code>data/evidence.yaml</code>）。下列每个数字都由旁边列出的已确认条目算出；不展示 AI 使用量、调用次数或 token。当前为虚构 POC 数据。</p>
 <div class="portal-evgrid">
 <section class="portal-box">
 <p class="portal-sec-h">① 区间内发布的成果</p>

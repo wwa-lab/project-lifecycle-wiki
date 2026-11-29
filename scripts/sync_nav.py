@@ -1,7 +1,7 @@
 """Synchronize mkdocs.yml (EN & ZH nav blocks) and 07-maintenance index tables from disk.
 
-Note: `sync_mkdocs_nav()` rewrites ONLY the `# BEGIN GENERATED:ZH_NAV` block and the
-top-level `nav:` block in `mkdocs.yml`, preserving all other configuration unchanged.
+Uses the shared publishing gate (`_portal_model.is_published`) and portal configs
+(`_portal_config.load_all`) so drafts never appear in nav or generated list pages.
 """
 
 from __future__ import annotations
@@ -23,6 +23,8 @@ from _frontmatter import (
     parse_frontmatter,
     sanitize_title_text,
 )
+from _portal_config import DEFAULT_DATA_DIR, PortalConfig, load_all
+from _portal_model import is_published
 
 MKDOCS_YML = REPO_ROOT / "mkdocs.yml"
 MAINT_DIR = WIKI_DIR / "07-maintenance"
@@ -86,8 +88,8 @@ def yaml_nav_key(label: str) -> str:
     return cleaned
 
 
-def scan_folder(folder: Path) -> list[dict[str, Any]]:
-    """Scan default-language Markdown files in folder and sort deterministically by id."""
+def scan_folder(folder: Path, *, wiki_dir: Path = WIKI_DIR, maint_dir: Path = MAINT_DIR) -> list[dict[str, Any]]:
+    """Scan published canonical Markdown files in folder and sort deterministically by id."""
     items: list[dict[str, Any]] = []
     if not folder.exists():
         return items
@@ -97,6 +99,8 @@ def scan_folder(folder: Path) -> list[dict[str, Any]]:
         meta, _body, err = parse_frontmatter(path)
         if err or meta is None:
             meta = {}
+        if not is_published(meta):
+            continue
         doc_id = str(meta.get("id") or path.stem)
         title = str(meta.get("title") or path.stem)
         nav_title = str(meta.get("nav_title") or "").strip()
@@ -112,10 +116,10 @@ def scan_folder(folder: Path) -> list[dict[str, Any]]:
                 "status": str(meta.get("status") or "-"),
                 "recurrence": meta.get("recurrence", "-"),
                 "date": date_to_str(meta.get("date")),
-                "rel_wiki": path.relative_to(WIKI_DIR).as_posix(),
-                "rel_maint": path.relative_to(MAINT_DIR).as_posix()
-                if MAINT_DIR in path.parents
-                else path.relative_to(WIKI_DIR).as_posix(),
+                "rel_wiki": path.relative_to(wiki_dir).as_posix(),
+                "rel_maint": path.relative_to(maint_dir).as_posix()
+                if maint_dir in path.parents
+                else path.relative_to(wiki_dir).as_posix(),
                 "filename": path.name,
             }
         )
@@ -139,74 +143,108 @@ def zh_label(item: dict[str, Any]) -> str:
     return format_nav_label(item["id"], item["nav_title"] or item["title"], max_title_len=44)
 
 
-def build_nav_block_en(nav_limit: int = DEFAULT_NAV_LIMIT) -> list[str]:
-    systems = scan_folder(MAINT_DIR / "systems")
-    runbooks = sort_latest_first(scan_folder(MAINT_DIR / "runbooks"))
-    ffs = sort_latest_first(scan_folder(MAINT_DIR / "ff"))
-    milestones = scan_folder(PROJECT_DIR / "milestones")
-    tasks = scan_folder(PROJECT_DIR / "tasks")
-    reports = sort_latest_first(scan_folder(PROJECT_DIR / "reports"))
+def build_nav_block_en(
+    nav_limit: int = DEFAULT_NAV_LIMIT,
+    *,
+    cfg: PortalConfig | None = None,
+    wiki_dir: Path = WIKI_DIR,
+) -> list[str]:
+    portal_cfg = cfg if cfg is not None else load_all(DEFAULT_DATA_DIR)
+    maint_dir = wiki_dir / "07-maintenance"
+    project_dir = wiki_dir / "project"
+
+    systems = scan_folder(maint_dir / "systems", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    runbooks = sort_latest_first(scan_folder(maint_dir / "runbooks", wiki_dir=wiki_dir, maint_dir=maint_dir))
+    ffs = sort_latest_first(scan_folder(maint_dir / "ff", wiki_dir=wiki_dir, maint_dir=maint_dir))
+    milestones = scan_folder(project_dir / "milestones", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    tasks = scan_folder(project_dir / "tasks", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    reports = sort_latest_first(scan_folder(project_dir / "reports", wiki_dir=wiki_dir, maint_dir=maint_dir))
 
     rb_shown = runbooks[:nav_limit]
     ff_shown = ffs[:nav_limit]
 
     lines: list[str] = [
         "nav:",
-        "  # Auto-generated nav block by scripts/sync_nav.py (preserves hub/stage/MI structure)",
-        "  - Home: index.md",
-        "  - SDLC Stages:",
-        "      - 01 Estimation: 01-estimation/index.md",
-        "      - 02 Discovery: 02-discovery/index.md",
-        "      - 03 Build: 03-build/index.md",
-        "      - 04 Testing: 04-testing/index.md",
-        "      - 05 Deployment: 05-deployment/index.md",
-        "      - 06 Implementation: 06-implementation/index.md",
-        "      - 07 Maintenance:",
-        "          - Overview: 07-maintenance/index.md",
-        "          - Systems:",
+        "  # Auto-generated nav block by scripts/sync_nav.py (preserves portal tabs & published items)",
+        "  - Projects:",
+        "      - Overview: index.md",
     ]
-    for item in systems:
-        lines.append(f"              - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
-
-    lines.append("          - Runbooks:")
-    for item in rb_shown:
-        lines.append(f"              - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
-    lines.append(f"              - {yaml_nav_key(f'All Runbooks ({len(runbooks)})')}: /07-maintenance/#runbooks")
-
-    lines.append("          - Firefighting (FF):")
-    for item in ff_shown:
-        lines.append(f"              - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
-    lines.append(f"              - {yaml_nav_key(f'All FF Entries ({len(ffs)})')}: /07-maintenance/#firefighting")
+    for proj in portal_cfg.projects:
+        lines.append(f"      - {yaml_nav_key(proj.name_en)}: projects/{proj.id}.md")
 
     lines.extend(
         [
-            "  - Project:",
-            "      - Overview: project/index.md",
-            "      - Milestones:",
+            "      - SDLC Stages:",
+            "          - 01 Estimation: 01-estimation/index.md",
+            "          - 02 Discovery: 02-discovery/index.md",
+            "          - 03 Build: 03-build/index.md",
+            "          - 04 Testing: 04-testing/index.md",
+            "          - 05 Deployment: 05-deployment/index.md",
+            "          - 06 Implementation: 06-implementation/index.md",
+            "          - 07 Maintenance:",
+            "              - Overview: 07-maintenance/index.md",
+            "              - Systems:",
+        ]
+    )
+    for item in systems:
+        lines.append(f"                  - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+
+    lines.append("              - Runbooks:")
+    for item in rb_shown:
+        lines.append(f"                  - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+    lines.append(f"                  - {yaml_nav_key(f'All Runbooks ({len(runbooks)})')}: /07-maintenance/#runbooks")
+
+    lines.append("              - Firefighting (FF):")
+    for item in ff_shown:
+        lines.append(f"                  - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+    lines.append(f"                  - {yaml_nav_key(f'All FF Entries ({len(ffs)})')}: /07-maintenance/#firefighting")
+
+    lines.extend(
+        [
+            "      - Delivery & MI:",
+            "          - Project Overview: project/index.md",
+            "          - Milestones:",
         ]
     )
     for item in milestones:
-        lines.append(f"          - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+        lines.append(f"              - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
 
-    lines.append("      - Tasks:")
+    lines.append("          - Tasks:")
     for item in tasks:
-        lines.append(f"          - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+        lines.append(f"              - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
 
-    lines.append("      - Reports:")
+    lines.append("          - Reports:")
     for item in reports:
-        lines.append(f"          - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
+        lines.append(f"              - {yaml_nav_key(en_label(item))}: {item['rel_wiki']}")
 
-    lines.append("  - MI Dashboard: mi/index.md")
+    lines.append("          - MI Dashboard: mi/index.md")
+    lines.append("  - Learning & knowledge: learn/index.md")
+    lines.append("  - Reusable assets: reuse/index.md")
+    lines.append("  - Scenarios:")
+    lines.append("      - Overview: scenarios/index.md")
+    for scen in portal_cfg.scenarios:
+        lines.append(f"      - {yaml_nav_key(scen.name_en)}: scenarios/{scen.id}.md")
+    lines.append("  - Evidence: evidence/index.md")
     return lines
 
 
-def build_nav_block_zh(nav_limit: int = DEFAULT_NAV_LIMIT, indent: str = "          ") -> list[str]:
-    systems = scan_folder(MAINT_DIR / "systems")
-    runbooks = sort_latest_first(scan_folder(MAINT_DIR / "runbooks"))
-    ffs = sort_latest_first(scan_folder(MAINT_DIR / "ff"))
-    milestones = scan_folder(PROJECT_DIR / "milestones")
-    tasks = scan_folder(PROJECT_DIR / "tasks")
-    reports = sort_latest_first(scan_folder(PROJECT_DIR / "reports"))
+def build_nav_block_zh(
+    nav_limit: int = DEFAULT_NAV_LIMIT,
+    indent: str = "          ",
+    *,
+    cfg: PortalConfig | None = None,
+    wiki_dir: Path = WIKI_DIR,
+) -> list[str]:
+    portal_cfg = cfg if cfg is not None else load_all(DEFAULT_DATA_DIR)
+    maint_dir = wiki_dir / "07-maintenance"
+    project_dir = wiki_dir / "project"
+
+    systems = scan_folder(maint_dir / "systems", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    runbooks = sort_latest_first(scan_folder(maint_dir / "runbooks", wiki_dir=wiki_dir, maint_dir=maint_dir))
+    ffs = sort_latest_first(scan_folder(maint_dir / "ff", wiki_dir=wiki_dir, maint_dir=maint_dir))
+    milestones = scan_folder(project_dir / "milestones", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    tasks = scan_folder(project_dir / "tasks", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    reports = sort_latest_first(scan_folder(project_dir / "reports", wiki_dir=wiki_dir, maint_dir=maint_dir))
 
     rb_shown = runbooks[:nav_limit]
     ff_shown = ffs[:nav_limit]
@@ -216,53 +254,69 @@ def build_nav_block_zh(nav_limit: int = DEFAULT_NAV_LIMIT, indent: str = "      
     p2 = indent + "      "
     p3 = indent + "          "
     p4 = indent + "              "
+    p5 = indent + "                  "
 
     lines: list[str] = [
         f"{p0}nav:",
-        f"{p1}- 首页: index.md",
-        f"{p1}- SDLC 阶段:",
-        f"{p2}- 01 估算: 01-estimation/index.md",
-        f"{p2}- 02 Discovery: 02-discovery/index.md",
-        f"{p2}- 03 Build: 03-build/index.md",
-        f"{p2}- 04 Testing: 04-testing/index.md",
-        f"{p2}- 05 Deployment: 05-deployment/index.md",
-        f"{p2}- 06 实施: 06-implementation/index.md",
-        f"{p2}- 07 生产维护:",
-        f"{p3}- 阶段总览: 07-maintenance/index.md",
-        f"{p3}- 系统台账:",
+        f"{p1}- 项目:",
+        f"{p2}- 项目一览: index.md",
     ]
-    for item in systems:
-        lines.append(f"{p4}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
-
-    lines.append(f"{p3}- 闭环 Runbooks:")
-    for item in rb_shown:
-        lines.append(f"{p4}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
-    lines.append(f"{p4}- {yaml_nav_key(f'全部 Runbooks（{len(runbooks)}）')}: /zh/07-maintenance/#runbooks")
-
-    lines.append(f"{p3}- FF 知识库:")
-    for item in ff_shown:
-        lines.append(f"{p4}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
-    lines.append(f"{p4}- {yaml_nav_key(f'全部 FF 条目（{len(ffs)}）')}: /zh/07-maintenance/#firefighting")
+    for proj in portal_cfg.projects:
+        lines.append(f"{p2}- {yaml_nav_key(proj.name_zh)}: projects/{proj.id}.md")
 
     lines.extend(
         [
-            f"{p1}- 项目管理:",
-            f"{p2}- 项目总览: project/index.md",
-            f"{p2}- 里程碑:",
+            f"{p2}- SDLC 阶段:",
+            f"{p3}- 01 估算: 01-estimation/index.md",
+            f"{p3}- 02 调研: 02-discovery/index.md",
+            f"{p3}- 03 建设: 03-build/index.md",
+            f"{p3}- 04 测试: 04-testing/index.md",
+            f"{p3}- 05 部署: 05-deployment/index.md",
+            f"{p3}- 06 实施: 06-implementation/index.md",
+            f"{p3}- 07 生产维护:",
+            f"{p4}- 阶段总览: 07-maintenance/index.md",
+            f"{p4}- 系统台账:",
+        ]
+    )
+    for item in systems:
+        lines.append(f"{p5}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+
+    lines.append(f"{p4}- 闭环 Runbooks:")
+    for item in rb_shown:
+        lines.append(f"{p5}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+    lines.append(f"{p5}- {yaml_nav_key(f'全部 Runbooks（{len(runbooks)}）')}: /zh/07-maintenance/#runbooks")
+
+    lines.append(f"{p4}- FF 知识库:")
+    for item in ff_shown:
+        lines.append(f"{p5}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+    lines.append(f"{p5}- {yaml_nav_key(f'全部 FF 条目（{len(ffs)}）')}: /zh/07-maintenance/#firefighting")
+
+    lines.extend(
+        [
+            f"{p2}- 项目跟踪与 MI:",
+            f"{p3}- 项目总览: project/index.md",
+            f"{p3}- 里程碑:",
         ]
     )
     for item in milestones:
-        lines.append(f"{p3}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+        lines.append(f"{p4}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
 
-    lines.append(f"{p2}- 任务:")
+    lines.append(f"{p3}- 任务:")
     for item in tasks:
-        lines.append(f"{p3}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+        lines.append(f"{p4}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
 
-    lines.append(f"{p2}- 周报:")
+    lines.append(f"{p3}- 周报:")
     for item in reports:
-        lines.append(f"{p3}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
+        lines.append(f"{p4}- {yaml_nav_key(zh_label(item))}: {item['rel_wiki']}")
 
-    lines.append(f"{p1}- MI 报表: mi/index.md")
+    lines.append(f"{p3}- MI 报表: mi/index.md")
+    lines.append(f"{p1}- 学习与知识: learn/index.md")
+    lines.append(f"{p1}- 可复用资产: reuse/index.md")
+    lines.append(f"{p1}- 场景:")
+    lines.append(f"{p2}- 场景总览: scenarios/index.md")
+    for scen in portal_cfg.scenarios:
+        lines.append(f"{p2}- {yaml_nav_key(scen.name_zh)}: scenarios/{scen.id}.md")
+    lines.append(f"{p1}- 管理层证据: evidence/index.md")
     return lines
 
 
@@ -277,11 +331,17 @@ def replace_marker_block(text: str, begin_marker: str, end_marker: str, content:
     return pattern.sub(lambda _m: replacement, text, count=1)
 
 
-def sync_mkdocs_nav(nav_limit: int = DEFAULT_NAV_LIMIT) -> bool:
+def sync_mkdocs_nav(
+    nav_limit: int = DEFAULT_NAV_LIMIT,
+    *,
+    mkdocs_yml: Path = MKDOCS_YML,
+    wiki_dir: Path = WIKI_DIR,
+    data_dir: Path = DEFAULT_DATA_DIR,
+) -> bool:
     """Rewrite only the generated ZH nav block and top-level `nav:` block in mkdocs.yml."""
-    original = MKDOCS_YML.read_text(encoding="utf-8")
+    cfg = load_all(data_dir)
+    original = mkdocs_yml.read_text(encoding="utf-8")
 
-    # 1. Update indented ZH nav block inside i18n plugin if markers are present
     text = original
     zh_marker_match = re.search(
         r"^([ \t]*)" + re.escape(ZH_NAV_BEGIN) + r".*?" + re.escape(ZH_NAV_END),
@@ -290,16 +350,15 @@ def sync_mkdocs_nav(nav_limit: int = DEFAULT_NAV_LIMIT) -> bool:
     )
     if zh_marker_match:
         indent = zh_marker_match.group(1)
-        zh_block = "\n".join(build_nav_block_zh(nav_limit=nav_limit, indent=indent))
+        zh_block = "\n".join(build_nav_block_zh(nav_limit=nav_limit, indent=indent, cfg=cfg, wiki_dir=wiki_dir))
         text = replace_marker_block(
             text,
             f"{indent}{ZH_NAV_BEGIN}",
             f"{indent}{ZH_NAV_END}",
             zh_block,
-            MKDOCS_YML,
+            mkdocs_yml,
         )
 
-    # 2. Update top-level EN `nav:` block
     raw_lines = text.splitlines()
     nav_start = None
     for idx, line in enumerate(raw_lines):
@@ -307,7 +366,7 @@ def sync_mkdocs_nav(nav_limit: int = DEFAULT_NAV_LIMIT) -> bool:
             nav_start = idx
             break
     if nav_start is None:
-        raise ValueError(f"Could not find top-level 'nav:' key in {MKDOCS_YML}")
+        raise ValueError(f"Could not find top-level 'nav:' key in {mkdocs_yml}")
 
     nav_end = len(raw_lines)
     for idx in range(nav_start + 1, len(raw_lines)):
@@ -316,13 +375,13 @@ def sync_mkdocs_nav(nav_limit: int = DEFAULT_NAV_LIMIT) -> bool:
             nav_end = idx
             break
 
-    new_nav = build_nav_block_en(nav_limit=nav_limit)
+    new_nav = build_nav_block_en(nav_limit=nav_limit, cfg=cfg, wiki_dir=wiki_dir)
     updated_lines = raw_lines[:nav_start] + new_nav + raw_lines[nav_end:]
     updated = "\n".join(updated_lines) + ("\n" if original.endswith("\n") or nav_end == len(raw_lines) else "")
 
     if updated == original:
         return False
-    MKDOCS_YML.write_text(updated, encoding="utf-8")
+    mkdocs_yml.write_text(updated, encoding="utf-8")
     return True
 
 
@@ -397,12 +456,13 @@ def _sync_one_maint_index(path: Path, runbooks: list[dict[str, Any]], ffs: list[
     return True
 
 
-def sync_maintenance_index() -> bool:
-    """Update generated Runbooks and FF tables in 07-maintenance/index.md and index.zh.md."""
-    runbooks = scan_folder(MAINT_DIR / "runbooks")
-    ffs = scan_folder(MAINT_DIR / "ff")
-    en_changed = _sync_one_maint_index(MAINT_INDEX_EN, runbooks, ffs, lang="en")
-    zh_changed = _sync_one_maint_index(MAINT_INDEX_ZH, runbooks, ffs, lang="zh")
+def sync_maintenance_index(*, wiki_dir: Path = WIKI_DIR) -> bool:
+    """Update generated Runbooks and FF tables in 07-maintenance/index.md and index.zh.md (published only)."""
+    maint_dir = wiki_dir / "07-maintenance"
+    runbooks = scan_folder(maint_dir / "runbooks", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    ffs = scan_folder(maint_dir / "ff", wiki_dir=wiki_dir, maint_dir=maint_dir)
+    en_changed = _sync_one_maint_index(maint_dir / "index.md", runbooks, ffs, lang="en")
+    zh_changed = _sync_one_maint_index(maint_dir / "index.zh.md", runbooks, ffs, lang="zh")
     return en_changed or zh_changed
 
 
@@ -427,9 +487,11 @@ def _sync_latest_report_in_file(path: Path, content: str) -> bool:
     return True
 
 
-def sync_latest_report_links() -> bool:
-    """Update Latest Weekly Report links in project index pages (hub pages are generated by build_portal.py)."""
-    reports = sort_latest_first(scan_folder(PROJECT_DIR / "reports"))
+def sync_latest_report_links(*, wiki_dir: Path = WIKI_DIR) -> bool:
+    """Update Latest Weekly Report links in project index pages."""
+    project_dir = wiki_dir / "project"
+    maint_dir = wiki_dir / "07-maintenance"
+    reports = sort_latest_first(scan_folder(project_dir / "reports", wiki_dir=wiki_dir, maint_dir=maint_dir))
     if reports:
         latest = reports[0]
         rpt_date = latest["date"]
@@ -442,8 +504,8 @@ def sync_latest_report_links() -> bool:
 
     changed = False
     for path, content in (
-        (PROJECT_DIR / "index.md", proj_en),
-        (PROJECT_DIR / "index.zh.md", proj_zh),
+        (project_dir / "index.md", proj_en),
+        (project_dir / "index.zh.md", proj_zh),
     ):
         if path.exists() and LATEST_RPT_BEGIN in path.read_text(encoding="utf-8"):
             if _sync_latest_report_in_file(path, content):
@@ -451,14 +513,22 @@ def sync_latest_report_links() -> bool:
     return changed
 
 
-def sync_all(nav_limit: int = DEFAULT_NAV_LIMIT) -> tuple[bool, bool]:
-    nav_changed = sync_mkdocs_nav(nav_limit=nav_limit)
-    maint_changed = sync_maintenance_index()
-    rpt_changed = sync_latest_report_links()
+def sync_all(
+    nav_limit: int = DEFAULT_NAV_LIMIT,
+    *,
+    mkdocs_yml: Path = MKDOCS_YML,
+    wiki_dir: Path = WIKI_DIR,
+    data_dir: Path = DEFAULT_DATA_DIR,
+) -> tuple[bool, bool]:
+    nav_changed = sync_mkdocs_nav(
+        nav_limit=nav_limit, mkdocs_yml=mkdocs_yml, wiki_dir=wiki_dir, data_dir=data_dir
+    )
+    maint_changed = sync_maintenance_index(wiki_dir=wiki_dir)
+    rpt_changed = sync_latest_report_links(wiki_dir=wiki_dir)
     return nav_changed, maint_changed or rpt_changed
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Sync mkdocs.yml nav and 07-maintenance index tables.")
     parser.add_argument(
         "--nav-limit",
@@ -466,12 +536,35 @@ def main() -> int:
         default=DEFAULT_NAV_LIMIT,
         help=f"Maximum number of latest Runbook and FF entries in sidebar nav (default: {DEFAULT_NAV_LIMIT}).",
     )
-    args = parser.parse_args()
+    parser.add_argument(
+        "--data",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help=f"Directory containing portal YAML configs (default: {DEFAULT_DATA_DIR}).",
+    )
+    parser.add_argument(
+        "--wiki",
+        type=Path,
+        default=WIKI_DIR,
+        help=f"Wiki directory (default: {WIKI_DIR}).",
+    )
+    parser.add_argument(
+        "--mkdocs-yml",
+        type=Path,
+        default=MKDOCS_YML,
+        help=f"Path to mkdocs.yml (default: {MKDOCS_YML}).",
+    )
+    args = parser.parse_args(argv)
     if args.nav_limit < 1:
         print("ERROR: --nav-limit must be >= 1", file=sys.stderr)
         return 2
 
-    nav_changed, idx_changed = sync_all(nav_limit=args.nav_limit)
+    nav_changed, idx_changed = sync_all(
+        nav_limit=args.nav_limit,
+        mkdocs_yml=args.mkdocs_yml,
+        wiki_dir=args.wiki,
+        data_dir=args.data,
+    )
     print(
         f"Synced nav (limit={args.nav_limit}) & maintenance index "
         f"(mkdocs.yml changed={nav_changed}, 07-maintenance index changed={idx_changed})."

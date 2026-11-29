@@ -910,7 +910,7 @@ def render_evidence_page(
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
         "</div>",
         f'<h1 class="portal-title">{_loc(lang, "Evidence for management", "管理层证据")}</h1>',
-        f'<p class="portal-gate">{intro_html}</p>',
+        f'<p class="portal-gate">{_gate_html(lang)} {intro_html}</p>',
         '<div class="portal-evgrid">',
         '<section class="portal-box">',
         f'<p class="portal-sec-h">① {_loc(lang, "Published in window", "区间内发布的成果")}</p>',

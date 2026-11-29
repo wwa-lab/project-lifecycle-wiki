@@ -20,6 +20,7 @@ from _frontmatter import (
     normalize_date,
     parse_frontmatter,
 )
+from _portal_model import is_published
 
 KPI_BEGIN = "<!-- KPI:BEGIN -->"
 KPI_END = "<!-- KPI:END -->"
@@ -501,40 +502,23 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
             f"{pill('sev', sev)} | {cnt} | {escape_md_inline(title)} |"
         )
 
-    # 6. Draft / Open Items
+    # 6. Draft / Open Items (count only; Q-B forbids listing draft IDs or linking drafts in site/)
     lines.extend(
         [
             "",
-            "## 待处理草稿与未闭环条目" if is_zh else "## Open & Draft Items",
+            "## 待处理草稿与未闭环条目（门闩隔离计数）" if is_zh else "## Gated Draft & Open Items (Count Only)",
             "",
         ]
     )
-    if not draft_open_items:
-        lines.append("- 当前无待处理草稿或未闭环条目。" if is_zh else "- No open or draft items.")
+    draft_cnt = len(draft_open_items)
+    if draft_cnt == 0:
+        lines.append("- 当前无未过门闩的草稿条目。" if is_zh else "- No gated draft/open items.")
     else:
-        lines.extend(
-            [
-                "| ID | 类型 | 系统 | 状态 | 标签 | 标题 |"
-                if is_zh
-                else "| ID | Type | System | Status | Tags | Title |",
-                "| --- | --- | --- | --- | --- | --- |",
-            ]
+        lines.append(
+            f"- 当前共有 **{draft_cnt}** 条未通过发布门闩的草稿条目（按构建期门闩规则仅显示总数，不列出草稿 ID 或链接）。"
+            if is_zh
+            else f"- **{draft_cnt}** gated draft/open items are excluded at build time (count only; IDs and links are omitted)."
         )
-        for item in draft_open_items:
-            doc_id = str(item["id"])
-            target = rel_link(MI_DIR, item["_path"])
-            tags_str = ", ".join(md_code_span(t) for t in (item.get("tags") or []))
-            raw_title = str(item.get("title") or doc_id)
-            title = (
-                str(item.get("nav_title") or raw_title)
-                if is_zh
-                else str(item.get("nav_title_en") or strip_affixes(raw_title))
-            )
-            lines.append(
-                f"| [{doc_id}]({target}) | {pill('type', item.get('type', '-'))} | "
-                f"`{item.get('system', 'n/a')}` | {pill('status', item.get('status', '-'))} | "
-                f"{tags_str} | {escape_md_inline(title)} |"
-            )
 
     # 7. Breakdown Tables: Stage / Type / Status / Source Format
     lines.extend(
@@ -613,17 +597,18 @@ def collect_metrics() -> dict[str, Any]:
         rec = dict(meta)
         rec["_path"] = path
         records.append(rec)
-        if rec.get("type") == "system" and rec.get("system"):
+        if is_published(rec) and rec.get("type") == "system" and rec.get("system"):
             system_pages[str(rec["system"])] = path
 
     stage_counts = Counter(str(r.get("stage", "hub")) for r in records)
     type_counts = Counter(str(r.get("type", "unknown")) for r in records)
     status_counts = Counter(str(r.get("status", "unknown")) for r in records)
 
-    ff_records = [r for r in records if r.get("type") == "ff"]
-    prod_records = [r for r in records if r.get("type") in {"ff", "runbook"}]
+    published_records = [r for r in records if is_published(r)]
+    ff_records = [r for r in published_records if r.get("type") == "ff"]
+    prod_records = [r for r in published_records if r.get("type") in {"ff", "runbook"}]
     milestone_records = sorted(
-        [r for r in records if r.get("type") == "milestone"],
+        [r for r in published_records if r.get("type") == "milestone"],
         key=lambda r: str(r.get("id", "")),
     )
 
@@ -671,12 +656,7 @@ def collect_metrics() -> dict[str, Any]:
         source_format_counts[sf] += 1
 
     draft_open_items = sorted(
-        [
-            r
-            for r in records
-            if r.get("status") == "open"
-            or "draft" in [str(t) for t in (r.get("tags") or [])]
-        ],
+        [r for r in records if not is_published(r)],
         key=lambda r: (str(r.get("date", "")), str(r.get("id", ""))),
     )
 
@@ -745,14 +725,13 @@ def build_mi() -> list[Path]:
     out_zh = MI_DIR / "index.zh.md"
     out_en.write_text(render_mi_markdown(data, lang="en"), encoding="utf-8")
     out_zh.write_text(render_mi_markdown(data, lang="zh"), encoding="utf-8")
-    update_hub_kpis(data)
     return [out_en, out_zh]
 
 
 def main() -> int:
     outputs = build_mi()
     rels = ", ".join(p.relative_to(WIKI_DIR.parent).as_posix() for p in outputs)
-    print(f"Generated MI dashboards & hub KPIs: {rels}")
+    print(f"Generated MI dashboards (draft IDs excluded): {rels}")
     return 0
 
 
