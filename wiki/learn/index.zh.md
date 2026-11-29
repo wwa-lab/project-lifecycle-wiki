@@ -23,7 +23,7 @@ hide:
 <span class="portal-poc">虚构 POC 数据</span>
 </div>
 <h1 class="portal-title">学习与知识</h1>
-<p class="portal-gate">这里列出的都是人与 agent 协作后，<b>经人审通过并已 push</b>、进入发布构建的结果；草稿、进行中的会话和 inbox 原文不在这里。按主题和场景归档，不按项目阶段归类。</p>
+<p class="portal-gate">这里列出的都是人与 agent 协作后，<b>经人审通过并已 push</b>、进入发布构建的结果；草稿、进行中的会话和 inbox 原文不在这里。 按主题和场景归档，不按项目阶段归类。</p>
 <section class="portal-group">
 <h2 class="portal-gh">批处理<span class="portal-gh__count">1</span></h2>
 <ul class="portal-items"><li><a href="KN-0001/" title="批处理作业模式"><span class="portal-id">KN-0001</span>批处理作业模式</a><span class="portal-ty">学习笔记</span><span class="portal-dt">2026-10-24</span></li></ul>

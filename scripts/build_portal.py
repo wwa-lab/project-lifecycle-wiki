@@ -513,7 +513,7 @@ def render_learn_page(
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
         "</div>",
         f'<h1 class="portal-title">{_loc(lang, "Learning & knowledge", "学习与知识")}</h1>',
-        f'<p class="portal-gate">{_gate_html(lang)}{_esc(extra_gate)}</p>',
+        f'<p class="portal-gate">{_gate_html(lang)} {_esc(extra_gate.lstrip())}</p>',
         *sections_html,
         "</div>",
     ]

@@ -23,7 +23,7 @@ hide:
 <span class="portal-poc">Fictional POC data</span>
 </div>
 <h1 class="portal-title">Learning & knowledge</h1>
-<p class="portal-gate">Everything listed here was produced with agents, <b>reviewed by a person and pushed</b> into the release build. Drafts, open sessions and inbox mail are not shown.Filed by topic and scenario, not by project stage.</p>
+<p class="portal-gate">Everything listed here was produced with agents, <b>reviewed by a person and pushed</b> into the release build. Drafts, open sessions and inbox mail are not shown. Filed by topic and scenario, not by project stage.</p>
 <section class="portal-group">
 <h2 class="portal-gh">Batch<span class="portal-gh__count">1</span></h2>
 <ul class="portal-items"><li><a href="KN-0001/" title="Batch job patterns"><span class="portal-id">KN-0001</span>Batch job patterns</a><span class="portal-ty">Study</span><span class="portal-dt">2026-10-24</span></li></ul>
