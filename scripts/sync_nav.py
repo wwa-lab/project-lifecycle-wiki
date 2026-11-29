@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -20,6 +21,7 @@ from _frontmatter import (
     date_to_str,
     escape_md_inline,
     is_translation_file,
+    iter_wiki_markdown,
     parse_frontmatter,
     sanitize_title_text,
 )
@@ -41,10 +43,16 @@ YAML_SPECIAL_RE = re.compile(r'[:#\[\]{}"\'*&!|>%@`<]')
 ZH_NAV_BEGIN = "# BEGIN GENERATED:ZH_NAV"
 ZH_NAV_END = "# END GENERATED:ZH_NAV"
 
+SYS_BEGIN = "<!-- BEGIN GENERATED:SYSTEMS -->"
+SYS_END = "<!-- END GENERATED:SYSTEMS -->"
 RB_BEGIN = "<!-- BEGIN GENERATED:RUNBOOKS -->"
 RB_END = "<!-- END GENERATED:RUNBOOKS -->"
 FF_BEGIN = "<!-- BEGIN GENERATED:FF -->"
 FF_END = "<!-- END GENERATED:FF -->"
+MS_BEGIN = "<!-- BEGIN GENERATED:MILESTONES -->"
+MS_END = "<!-- END GENERATED:MILESTONES -->"
+TSK_BEGIN = "<!-- BEGIN GENERATED:TASKS -->"
+TSK_END = "<!-- END GENERATED:TASKS -->"
 LATEST_RPT_BEGIN = "<!-- BEGIN GENERATED:LATEST_REPORT -->"
 LATEST_RPT_END = "<!-- END GENERATED:LATEST_REPORT -->"
 
@@ -88,38 +96,54 @@ def yaml_nav_key(label: str) -> str:
     return cleaned
 
 
-def scan_folder(folder: Path, *, wiki_dir: Path = WIKI_DIR, maint_dir: Path = MAINT_DIR) -> list[dict[str, Any]]:
-    """Scan published canonical Markdown files in folder and sort deterministically by id."""
+def scan_by_type(
+    doc_type: str,
+    *,
+    wiki_dir: Path = WIKI_DIR,
+    maint_dir: Path | None = None,
+    project_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Scan all published canonical Markdown files of ``doc_type`` across ``wiki_dir``."""
+    target_maint = maint_dir if maint_dir is not None else (wiki_dir / "07-maintenance")
+    target_proj = project_dir if project_dir is not None else (wiki_dir / "project")
     items: list[dict[str, Any]] = []
-    if not folder.exists():
-        return items
-    for path in sorted(folder.glob("*.md")):
-        if is_translation_file(path):
-            continue
+    for path in iter_wiki_markdown(skip_mi=True, include_translations=False, wiki_dir=wiki_dir):
         meta, _body, err = parse_frontmatter(path)
         if err or meta is None:
-            meta = {}
-        if not is_published(meta):
+            continue
+        if meta.get("type") != doc_type or not is_published(meta):
             continue
         doc_id = str(meta.get("id") or path.stem)
         title = str(meta.get("title") or path.stem)
         nav_title = str(meta.get("nav_title") or "").strip()
         nav_title_en = str(meta.get("nav_title_en") or "").strip()
+        if not nav_title:
+            zh_path = path.with_name(f"{path.stem}.zh.md")
+            if zh_path.exists():
+                zh_meta, _zh_body, zh_err = parse_frontmatter(zh_path)
+                if not zh_err and zh_meta and isinstance(zh_meta.get("title"), str):
+                    nav_title = zh_meta["title"].strip()
+
         items.append(
             {
                 "id": doc_id,
                 "title": title,
                 "nav_title": nav_title,
                 "nav_title_en": nav_title_en,
+                "project": str(meta.get("project") or "-"),
+                "stage": str(meta.get("stage") or "-"),
                 "system": str(meta.get("system") or "n/a"),
                 "severity": str(meta.get("severity") or "-"),
                 "status": str(meta.get("status") or "-"),
+                "rag_status": str(meta.get("rag_status") or "-"),
+                "owner": str(meta.get("owner") or "-"),
+                "planned_date": date_to_str(meta.get("planned_date")),
+                "actual_date": date_to_str(meta.get("actual_date")),
                 "recurrence": meta.get("recurrence", "-"),
                 "date": date_to_str(meta.get("date")),
                 "rel_wiki": path.relative_to(wiki_dir).as_posix(),
-                "rel_maint": path.relative_to(maint_dir).as_posix()
-                if maint_dir in path.parents
-                else path.relative_to(wiki_dir).as_posix(),
+                "rel_maint": Path(os.path.relpath(path, target_maint)).as_posix(),
+                "rel_project": Path(os.path.relpath(path, target_proj)).as_posix(),
                 "filename": path.name,
             }
         )
@@ -153,12 +177,22 @@ def build_nav_block_en(
     maint_dir = wiki_dir / "07-maintenance"
     project_dir = wiki_dir / "project"
 
-    systems = scan_folder(maint_dir / "systems", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    runbooks = sort_latest_first(scan_folder(maint_dir / "runbooks", wiki_dir=wiki_dir, maint_dir=maint_dir))
-    ffs = sort_latest_first(scan_folder(maint_dir / "ff", wiki_dir=wiki_dir, maint_dir=maint_dir))
-    milestones = scan_folder(project_dir / "milestones", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    tasks = scan_folder(project_dir / "tasks", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    reports = sort_latest_first(scan_folder(project_dir / "reports", wiki_dir=wiki_dir, maint_dir=maint_dir))
+    systems = scan_by_type("system", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    runbooks = sort_latest_first(
+        scan_by_type("runbook", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    )
+    ffs = sort_latest_first(
+        scan_by_type("ff", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    )
+    milestones = scan_by_type("milestone", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    tasks = scan_by_type("task", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    reports = sort_latest_first(
+        [
+            r
+            for r in scan_by_type("report", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+            if r["id"].startswith("RPT-")
+        ]
+    )
 
     rb_shown = runbooks[:nav_limit]
     ff_shown = ffs[:nav_limit]
@@ -174,7 +208,7 @@ def build_nav_block_en(
 
     lines.extend(
         [
-            "      - SDLC Stages:",
+            "      - Cross-Project Stages:",
             "          - 01 Estimation: 01-estimation/index.md",
             "          - 02 Discovery: 02-discovery/index.md",
             "          - 03 Build: 03-build/index.md",
@@ -201,8 +235,8 @@ def build_nav_block_en(
 
     lines.extend(
         [
-            "      - Delivery & MI:",
-            "          - Project Overview: project/index.md",
+            "      - Cross-Project Delivery & MI:",
+            "          - Delivery Overview: project/index.md",
             "          - Milestones:",
         ]
     )
@@ -239,12 +273,22 @@ def build_nav_block_zh(
     maint_dir = wiki_dir / "07-maintenance"
     project_dir = wiki_dir / "project"
 
-    systems = scan_folder(maint_dir / "systems", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    runbooks = sort_latest_first(scan_folder(maint_dir / "runbooks", wiki_dir=wiki_dir, maint_dir=maint_dir))
-    ffs = sort_latest_first(scan_folder(maint_dir / "ff", wiki_dir=wiki_dir, maint_dir=maint_dir))
-    milestones = scan_folder(project_dir / "milestones", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    tasks = scan_folder(project_dir / "tasks", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    reports = sort_latest_first(scan_folder(project_dir / "reports", wiki_dir=wiki_dir, maint_dir=maint_dir))
+    systems = scan_by_type("system", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    runbooks = sort_latest_first(
+        scan_by_type("runbook", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    )
+    ffs = sort_latest_first(
+        scan_by_type("ff", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    )
+    milestones = scan_by_type("milestone", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    tasks = scan_by_type("task", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    reports = sort_latest_first(
+        [
+            r
+            for r in scan_by_type("report", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+            if r["id"].startswith("RPT-")
+        ]
+    )
 
     rb_shown = runbooks[:nav_limit]
     ff_shown = ffs[:nav_limit]
@@ -266,7 +310,7 @@ def build_nav_block_zh(
 
     lines.extend(
         [
-            f"{p2}- SDLC 阶段:",
+            f"{p2}- 跨项目阶段视图:",
             f"{p3}- 01 估算: 01-estimation/index.md",
             f"{p3}- 02 调研: 02-discovery/index.md",
             f"{p3}- 03 建设: 03-build/index.md",
@@ -293,8 +337,8 @@ def build_nav_block_zh(
 
     lines.extend(
         [
-            f"{p2}- 项目跟踪与 MI:",
-            f"{p3}- 项目总览: project/index.md",
+            f"{p2}- 跨项目交付与 MI:",
+            f"{p3}- 交付总览: project/index.md",
             f"{p3}- 里程碑:",
         ]
     )
@@ -394,75 +438,169 @@ def pill(kind: str, value: str) -> str:
     return f'<span class="kb-pill kb-{kind}-{slug}">{html.escape(str(value))}</span>'
 
 
-def render_runbooks_table(runbooks: list[dict[str, Any]], lang: str = "en") -> str:
+def _item_display_title(item: dict[str, Any], lang: str) -> str:
+    if lang == "zh":
+        return item["nav_title"] or item["title"]
+    return item["nav_title_en"] or strip_tag_and_id_affixes(item["title"]) or item["title"]
+
+
+def _project_label(project_id: str, cfg: PortalConfig | None, lang: str) -> str:
+    if cfg and project_id in cfg.projects_by_id:
+        return cfg.projects_by_id[project_id].label(lang)
+    return project_id
+
+
+def render_systems_table(
+    systems: list[dict[str, Any]], lang: str = "en", cfg: PortalConfig | None = None
+) -> str:
     if lang == "zh":
         lines = [
-            "| ID | 日期 | 标题 | 系统 | 严重度 | 状态 | 重复次数 | 页面 |",
-            "| --- | ---: | --- | --- | --- | --- | ---: | --- |",
+            "| 项目 | ID | 系统代码 | 系统名称 | 阶段 | 状态 | 页面 |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
         ]
     else:
         lines = [
-            "| ID | Date | Title | System | Severity | Status | Recurrence | Page |",
-            "| --- | ---: | --- | --- | --- | --- | ---: | --- |",
+            "| Project | ID | Code | System Name | Stage | Status | Page |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ]
+    for item in systems:
+        proj_lbl = _project_label(item["project"], cfg, lang)
+        title_text = _item_display_title(item, lang)
+        lines.append(
+            f"| {md_cell(proj_lbl)} | `{item['id']}` | `{item['system']}` | {md_cell(title_text)} | "
+            f"`{item['stage']}` | {pill('status', item['status'])} | [{item['id']}]({item['rel_maint']}) |"
+        )
+    return "\n".join(lines)
+
+
+def render_runbooks_table(
+    runbooks: list[dict[str, Any]], lang: str = "en", cfg: PortalConfig | None = None
+) -> str:
+    if lang == "zh":
+        lines = [
+            "| 项目 | ID | 日期 | 标题 | 系统 | 严重度 | 状态 | 重复次数 | 页面 |",
+            "| --- | --- | ---: | --- | --- | --- | --- | ---: | --- |",
+        ]
+    else:
+        lines = [
+            "| Project | ID | Date | Title | System | Severity | Status | Recurrence | Page |",
+            "| --- | --- | ---: | --- | --- | --- | --- | ---: | --- |",
         ]
     for item in sort_latest_first(runbooks):
-        title_text = (
-            item["nav_title"] or item["title"]
-            if lang == "zh"
-            else (item["nav_title_en"] or strip_tag_and_id_affixes(item["title"]) or item["title"])
-        )
+        proj_lbl = _project_label(item["project"], cfg, lang)
+        title_text = _item_display_title(item, lang)
         lines.append(
-            f"| `{item['id']}` | {item['date']} | {md_cell(title_text)} | `{item['system']}` | "
+            f"| {md_cell(proj_lbl)} | `{item['id']}` | {item['date']} | {md_cell(title_text)} | `{item['system']}` | "
             f"{pill('sev', item['severity'])} | {pill('status', item['status'])} | {item['recurrence']} | "
             f"[{item['id']}]({item['rel_maint']}) |"
         )
     return "\n".join(lines)
 
 
-def render_ff_table(ffs: list[dict[str, Any]], lang: str = "en") -> str:
+def render_ff_table(
+    ffs: list[dict[str, Any]], lang: str = "en", cfg: PortalConfig | None = None
+) -> str:
     if lang == "zh":
         lines = [
-            "| ID | 日期 | 系统 | 严重度 | 状态 | 标题 | 页面 |",
-            "| --- | ---: | --- | --- | --- | --- | --- |",
+            "| 项目 | ID | 日期 | 系统 | 严重度 | 状态 | 标题 | 页面 |",
+            "| --- | --- | ---: | --- | --- | --- | --- | --- |",
         ]
     else:
         lines = [
-            "| ID | Date | System | Severity | Status | Title | Page |",
-            "| --- | ---: | --- | --- | --- | --- | --- |",
+            "| Project | ID | Date | System | Severity | Status | Title | Page |",
+            "| --- | --- | ---: | --- | --- | --- | --- | --- |",
         ]
     for item in sort_latest_first(ffs):
-        title_text = (
-            item["nav_title"] or item["title"]
-            if lang == "zh"
-            else (item["nav_title_en"] or strip_tag_and_id_affixes(item["title"]) or item["title"])
-        )
+        proj_lbl = _project_label(item["project"], cfg, lang)
+        title_text = _item_display_title(item, lang)
         lines.append(
-            f"| `{item['id']}` | {item['date']} | `{item['system']}` | "
+            f"| {md_cell(proj_lbl)} | `{item['id']}` | {item['date']} | `{item['system']}` | "
             f"{pill('sev', item['severity'])} | {pill('status', item['status'])} | {md_cell(title_text)} | "
             f"[{item['id']}]({item['rel_maint']}) |"
         )
     return "\n".join(lines)
 
 
-def _sync_one_maint_index(path: Path, runbooks: list[dict[str, Any]], ffs: list[dict[str, Any]], lang: str) -> bool:
+def render_milestones_table(
+    milestones: list[dict[str, Any]], lang: str = "en", cfg: PortalConfig | None = None
+) -> str:
+    if lang == "zh":
+        lines = [
+            "| 项目 | ID | 名称 | 系统 | 负责人 | 计划日期 | 实际日期 | RAG | 状态 | 页面 |",
+            "| --- | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |",
+        ]
+    else:
+        lines = [
+            "| Project | ID | Milestone | System | Owner | Planned | Actual | RAG | Status | Page |",
+            "| --- | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |",
+        ]
+    for item in milestones:
+        proj_lbl = _project_label(item["project"], cfg, lang)
+        title_text = _item_display_title(item, lang)
+        lines.append(
+            f"| {md_cell(proj_lbl)} | `{item['id']}` | {md_cell(title_text)} | `{item['system']}` | "
+            f"{md_cell(item['owner'])} | {item['planned_date']} | {item['actual_date']} | "
+            f"{pill('rag', item['rag_status'])} | {pill('status', item['status'])} | "
+            f"[{item['id']}]({item['rel_project']}) |"
+        )
+    return "\n".join(lines)
+
+
+def render_tasks_table(
+    tasks: list[dict[str, Any]], lang: str = "en", cfg: PortalConfig | None = None
+) -> str:
+    if lang == "zh":
+        lines = [
+            "| 项目 | ID | 任务 | 系统 | 负责人 | 计划日期 | 实际日期 | RAG | 状态 |",
+            "| --- | --- | --- | --- | --- | ---: | ---: | --- | --- |",
+        ]
+    else:
+        lines = [
+            "| Project | ID | Task | System | Owner | Planned | Actual | RAG | Status |",
+            "| --- | --- | --- | --- | --- | ---: | ---: | --- | --- |",
+        ]
+    for item in tasks:
+        proj_lbl = _project_label(item["project"], cfg, lang)
+        title_text = _item_display_title(item, lang)
+        lines.append(
+            f"| {md_cell(proj_lbl)} | [{item['id']}]({item['rel_project']}) | {md_cell(title_text)} | "
+            f"`{item['system']}` | {md_cell(item['owner'])} | {item['planned_date']} | {item['actual_date']} | "
+            f"{pill('rag', item['rag_status'])} | {pill('status', item['status'])} |"
+        )
+    return "\n".join(lines)
+
+
+def _sync_one_maint_index(
+    path: Path,
+    systems: list[dict[str, Any]],
+    runbooks: list[dict[str, Any]],
+    ffs: list[dict[str, Any]],
+    lang: str,
+    cfg: PortalConfig | None = None,
+) -> bool:
     if not path.exists():
         return False
     original = path.read_text(encoding="utf-8")
-    updated = replace_marker_block(original, RB_BEGIN, RB_END, render_runbooks_table(runbooks, lang=lang), path)
-    updated = replace_marker_block(updated, FF_BEGIN, FF_END, render_ff_table(ffs, lang=lang), path)
+    updated = original
+    if SYS_BEGIN in updated and SYS_END in updated:
+        updated = replace_marker_block(updated, SYS_BEGIN, SYS_END, render_systems_table(systems, lang=lang, cfg=cfg), path)
+    updated = replace_marker_block(updated, RB_BEGIN, RB_END, render_runbooks_table(runbooks, lang=lang, cfg=cfg), path)
+    updated = replace_marker_block(updated, FF_BEGIN, FF_END, render_ff_table(ffs, lang=lang, cfg=cfg), path)
     if updated == original:
         return False
     path.write_text(updated, encoding="utf-8")
     return True
 
 
-def sync_maintenance_index(*, wiki_dir: Path = WIKI_DIR) -> bool:
-    """Update generated Runbooks and FF tables in 07-maintenance/index.md and index.zh.md (published only)."""
+def sync_maintenance_index(*, wiki_dir: Path = WIKI_DIR, cfg: PortalConfig | None = None) -> bool:
+    """Update generated Systems, Runbooks, and FF tables in 07-maintenance/index(.zh).md (published only)."""
     maint_dir = wiki_dir / "07-maintenance"
-    runbooks = scan_folder(maint_dir / "runbooks", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    ffs = scan_folder(maint_dir / "ff", wiki_dir=wiki_dir, maint_dir=maint_dir)
-    en_changed = _sync_one_maint_index(maint_dir / "index.md", runbooks, ffs, lang="en")
-    zh_changed = _sync_one_maint_index(maint_dir / "index.zh.md", runbooks, ffs, lang="zh")
+    project_dir = wiki_dir / "project"
+    systems = scan_by_type("system", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    runbooks = scan_by_type("runbook", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    ffs = scan_by_type("ff", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    en_changed = _sync_one_maint_index(maint_dir / "index.md", systems, runbooks, ffs, lang="en", cfg=cfg)
+    zh_changed = _sync_one_maint_index(maint_dir / "index.zh.md", systems, runbooks, ffs, lang="zh", cfg=cfg)
     return en_changed or zh_changed
 
 
@@ -487,29 +625,58 @@ def _sync_latest_report_in_file(path: Path, content: str) -> bool:
     return True
 
 
-def sync_latest_report_links(*, wiki_dir: Path = WIKI_DIR) -> bool:
-    """Update Latest Weekly Report links in project index pages."""
+def sync_project_overview(
+    *, wiki_dir: Path = WIKI_DIR, cfg: PortalConfig | None = None
+) -> bool:
+    """Update Latest Weekly Reports, Milestones, and Tasks in wiki/project/index(.zh).md."""
     project_dir = wiki_dir / "project"
     maint_dir = wiki_dir / "07-maintenance"
-    reports = sort_latest_first(scan_folder(project_dir / "reports", wiki_dir=wiki_dir, maint_dir=maint_dir))
+    reports = sort_latest_first(
+        [
+            r
+            for r in scan_by_type("report", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+            if r["id"].startswith("RPT-")
+        ]
+    )
+    milestones = scan_by_type("milestone", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+    tasks = scan_by_type("task", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
+
     if reports:
-        latest = reports[0]
-        rpt_date = latest["date"]
-        rel_from_project = f"reports/{latest['filename']}"
-        proj_en = f"- [{rpt_date} Weekly Status Report]({rel_from_project})"
-        proj_zh = f"- [{rpt_date} 周报 (Weekly Status Report)]({rel_from_project})"
+        en_lines = []
+        zh_lines = []
+        for rpt in reports:
+            proj_en = _project_label(rpt["project"], cfg, "en")
+            proj_zh = _project_label(rpt["project"], cfg, "zh")
+            en_title = _item_display_title(rpt, "en")
+            zh_title = _item_display_title(rpt, "zh")
+            en_lines.append(f"- [{md_cell(proj_en)} · {md_cell(en_title)}]({rpt['rel_project']})")
+            zh_lines.append(f"- [{md_cell(proj_zh)} · {md_cell(zh_title)}]({rpt['rel_project']})")
+        proj_en = "\n".join(en_lines)
+        proj_zh = "\n".join(zh_lines)
     else:
         proj_en = "- No weekly reports generated yet."
         proj_zh = "- 暂无已生成周报。"
 
     changed = False
-    for path, content in (
-        (project_dir / "index.md", proj_en),
-        (project_dir / "index.zh.md", proj_zh),
+    for path, content, lang in (
+        (project_dir / "index.md", proj_en, "en"),
+        (project_dir / "index.zh.md", proj_zh, "zh"),
     ):
-        if path.exists() and LATEST_RPT_BEGIN in path.read_text(encoding="utf-8"):
+        if not path.exists():
+            continue
+        txt = path.read_text(encoding="utf-8")
+        if LATEST_RPT_BEGIN in txt:
             if _sync_latest_report_in_file(path, content):
                 changed = True
+                txt = path.read_text(encoding="utf-8")
+        updated = txt
+        if MS_BEGIN in updated and MS_END in updated:
+            updated = replace_marker_block(updated, MS_BEGIN, MS_END, render_milestones_table(milestones, lang=lang, cfg=cfg), path)
+        if TSK_BEGIN in updated and TSK_END in updated:
+            updated = replace_marker_block(updated, TSK_BEGIN, TSK_END, render_tasks_table(tasks, lang=lang, cfg=cfg), path)
+        if updated != txt:
+            path.write_text(updated, encoding="utf-8")
+            changed = True
     return changed
 
 
@@ -520,11 +687,12 @@ def sync_all(
     wiki_dir: Path = WIKI_DIR,
     data_dir: Path = DEFAULT_DATA_DIR,
 ) -> tuple[bool, bool]:
+    cfg = load_all(data_dir)
     nav_changed = sync_mkdocs_nav(
         nav_limit=nav_limit, mkdocs_yml=mkdocs_yml, wiki_dir=wiki_dir, data_dir=data_dir
     )
-    maint_changed = sync_maintenance_index(wiki_dir=wiki_dir)
-    rpt_changed = sync_latest_report_links(wiki_dir=wiki_dir)
+    maint_changed = sync_maintenance_index(wiki_dir=wiki_dir, cfg=cfg)
+    rpt_changed = sync_project_overview(wiki_dir=wiki_dir, cfg=cfg)
     return nav_changed, maint_changed or rpt_changed
 
 

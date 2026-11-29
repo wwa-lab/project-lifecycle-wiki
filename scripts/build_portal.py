@@ -13,6 +13,7 @@ from typing import Any
 from _frontmatter import (
     WIKI_DIR,
     date_to_str,
+    escape_md_inline,
     iter_wiki_markdown,
     normalize_date,
     parse_frontmatter,
@@ -199,6 +200,11 @@ def _render_yaml_front_matter(
     date_str: str,
     tags: list[str],
     links: list[str],
+    doc_type: str = "hub",
+    stage: str | None = None,
+    system: str | None = None,
+    status: str = "in-progress",
+    hide_nav: bool = True,
 ) -> str:
     lines = [
         "---",
@@ -206,19 +212,25 @@ def _render_yaml_front_matter(
         f'title: "{sanitize_title_text(title).replace(chr(34), chr(92) + chr(34))}"',
         f'nav_title: "{sanitize_title_text(nav_title).replace(chr(34), chr(92) + chr(34))}"',
         f'nav_title_en: "{sanitize_title_text(nav_title_en).replace(chr(34), chr(92) + chr(34))}"',
-        "type: hub",
-        f"date: {date_str}",
-        "status: in-progress",
-        "tags:",
-        *[f"  - {t}" for t in tags],
-        "links:",
-        *[f"  - {lid}" for lid in links],
-        "hide:",
-        "  - navigation",
-        "  - toc",
-        "---",
-        AUTO_GEN_COMMENT,
+        f"type: {doc_type}",
     ]
+    if stage is not None:
+        lines.append(f"stage: {stage}")
+    if system is not None:
+        lines.append(f"system: {system}")
+    lines.extend(
+        [
+            f"date: {date_str}",
+            f"status: {status}",
+            "tags:",
+            *[f"  - {t}" for t in tags],
+            "links:",
+            *[f"  - {lid}" for lid in links],
+        ]
+    )
+    if hide_nav:
+        lines.extend(["hide:", "  - navigation", "  - toc"])
+    lines.extend(["---", AUTO_GEN_COMMENT])
     return "\n".join(lines)
 
 
@@ -1098,6 +1110,128 @@ def render_evidence_page(
     return fm + "\n\n" + "\n".join(body_lines) + "\n", metrics
 
 
+def render_stage_index_page(
+    cfg: PortalConfig,
+    stage_spec: Any,
+    published_entries: list[dict[str, Any]],
+    lang: str,
+    page_date: str,
+) -> str:
+    """Render a cross-project aggregated index page for SDLC stages 01..06."""
+    is_zh = lang == "zh"
+    lbl = stage_spec.zh if is_zh else stage_spec.en
+    heading = f"{stage_spec.number} {lbl}"
+    from_dir = PurePosixPath(stage_spec.key)
+
+    def _rel_md(target_wiki_rel: str) -> str:
+        return os.path.relpath(target_wiki_rel, start=from_dir.as_posix()).replace(os.sep, "/")
+
+    active_projects = [p for p in cfg.projects if p.current_stage == stage_spec.key]
+    stage_items = sort_n01(
+        e
+        for e in published_entries
+        if e.get("type") in PROJECT_ARTIFACT_TYPES
+        and e.get("stage") == stage_spec.key
+        and e.get("project") in cfg.projects_by_id
+    )
+
+    body_lines: list[str] = [
+        '<div class="kb-header-band">',
+        '<div class="kb-header-band__top">',
+        f'<h1 class="kb-header-band__title">{_esc(heading)}</h1>',
+        f'<span class="kb-poc-tag">{_loc(lang, "Cross-Project View", "跨项目阶段视图")}</span>',
+        "</div>",
+        f'<p class="kb-header-band__desc">{_gate_html(lang)}</p>',
+        "</div>",
+        "",
+        f"## {_loc(lang, 'Projects currently in this stage', '当前处于本阶段的项目')}",
+        "",
+    ]
+    if active_projects:
+        for proj in active_projects:
+            body_lines.append(
+                f"- [{escape_md_inline(proj.label(lang))}]({_rel_md(f'projects/{proj.id}.md')}) (`{proj.id}`)"
+            )
+    else:
+        body_lines.append(
+            f"- {_loc(lang, 'No project is currently in this stage.', '当前暂无项目停留在本阶段。')}"
+        )
+
+    body_lines.extend(
+        [
+            "",
+            f"## {_loc(lang, 'Confirmed outcomes across all projects', '跨项目已确认成果')}",
+            "",
+        ]
+    )
+    if stage_items:
+        if is_zh:
+            body_lines.extend(
+                [
+                    "| 项目 | ID | 标题 | 类型 | 状态 | 日期 |",
+                    "| --- | --- | --- | --- | --- | ---: |",
+                ]
+            )
+        else:
+            body_lines.extend(
+                [
+                    "| Project | ID | Title | Type | Status | Date |",
+                    "| --- | --- | --- | --- | --- | ---: |",
+                ]
+            )
+        for entry in stage_items:
+            doc_id = str(entry.get("id") or "")
+            pid = str(entry.get("project") or "")
+            proj = cfg.projects_by_id.get(pid)
+            proj_label = proj.label(lang) if proj else pid
+            title = _entry_title(entry, lang)
+            t_lbl = type_label(str(entry["type"]), lang)
+            status_raw = str(entry.get("status") or "-")
+            status_slug = re.sub(r"[^a-z0-9-]+", "-", status_raw.lower()).strip("-") or "unknown"
+            status_pill = f'<span class="kb-pill kb-status-{_esc(status_slug)}">{_esc(status_raw)}</span>'
+            dt_str = date_to_str(entry.get("date"))
+            body_lines.append(
+                f"| [{escape_md_inline(proj_label)}]({_rel_md(f'projects/{pid}.md')}) | "
+                f"[{escape_md_inline(doc_id)}]({_rel_md(str(entry['rel_wiki']))}) | "
+                f"{escape_md_inline(title)} | `{escape_md_inline(t_lbl)}` | {status_pill} | {dt_str} |"
+            )
+    else:
+        body_lines.append(_loc(lang, "No confirmed artifacts yet.", "暂无已确认产出。"))
+
+    stage_nav_links = [
+        f"[{_esc(sp.number + ' ' + (sp.zh if is_zh else sp.en))}]({_rel_md(f'{sp.key}/index.md')})"
+        for sp in STAGES
+    ]
+    body_lines.extend(
+        [
+            "",
+            f"## {_loc(lang, 'All SDLC stages', '全部 SDLC 阶段')}",
+            "",
+            " · ".join(stage_nav_links),
+            "",
+            f"[{_loc(lang, '← Back to Projects Overview', '← 返回项目一览')}]({_rel_md('index.md')})",
+        ]
+    )
+
+    status_val = "in-progress" if (active_projects or stage_items) else "planned"
+    slug_upper = re.sub(r"[^A-Z0-9]+", "-", stage_spec.key.upper()).strip("-")
+    fm = _render_yaml_front_matter(
+        doc_id=f"IDX-{slug_upper}",
+        title=heading,
+        nav_title=f"{stage_spec.number} {stage_spec.zh}",
+        nav_title_en=f"{stage_spec.number} {stage_spec.en}",
+        date_str=page_date,
+        tags=["sdlc", stage_spec.key.split("-", 1)[1], "cross-project"],
+        links=["HUB-ROOT"],
+        doc_type="stage-index",
+        stage=stage_spec.key,
+        system="n/a",
+        status=status_val,
+        hide_nav=False,
+    )
+    return fm + "\n\n" + "\n".join(body_lines) + "\n"
+
+
 def _write_if_changed(path: Path, content: str) -> bool:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_text(encoding="utf-8") == content:
@@ -1176,6 +1310,16 @@ def build_portal(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_DIR) -
         _write_if_changed(ev_path, ev_md)
         written.append(ev_path)
         evidence_metrics = ev_metrics
+
+        for stage_spec in STAGES:
+            if stage_spec.key == "07-maintenance":
+                continue
+            stage_path = wiki_dir / stage_spec.key / f"index{suffix}"
+            _write_if_changed(
+                stage_path,
+                render_stage_index_page(cfg, stage_spec, published_entries, lang=lang, page_date=page_date),
+            )
+            written.append(stage_path)
 
     return {
         "written": written,
