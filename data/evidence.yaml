@@ -1,0 +1,5 @@
+# Management evidence reporting window (inclusive of start and end).
+# Fictional POC data only.
+window:
+  start: 2026-11-01
+  end: 2026-11-30

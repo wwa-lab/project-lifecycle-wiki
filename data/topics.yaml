@@ -1,0 +1,18 @@
+# Learning & knowledge topic registry (Q4).
+# Fictional POC data only.
+topics:
+  - id: batch
+    name_en: Batch
+    name_zh: 批处理
+  - id: ops
+    name_en: Operations
+    name_zh: 运维
+  - id: release
+    name_en: Release
+    name_zh: 发版
+  - id: ledger
+    name_en: Ledger
+    name_zh: 账本
+  - id: ai
+    name_en: AI
+    name_zh: AI

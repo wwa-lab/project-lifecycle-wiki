@@ -1,0 +1,16 @@
+# Project registry — single source of truth for configured projects and defaults.
+# Fictional POC data only.
+defaults:
+  weekly_report_project: beacon-ops
+
+projects:
+  - id: beacon-ops
+    name_en: Beacon Ops Platform
+    name_zh: 灯塔运维平台
+    current_stage: 07-maintenance
+    order: 1
+  - id: harbor-ledger
+    name_en: Harbor Ledger Migration
+    name_zh: 港湾账本迁移
+    current_stage: 03-build
+    order: 2

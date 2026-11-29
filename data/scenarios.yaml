@@ -1,0 +1,40 @@
+# Scenario entry-point registry.
+# Fictional POC data only (wiki entries are populated in H-05).
+scenarios:
+  - id: release
+    name_en: Release
+    name_zh: 发版
+    sop:
+      - SOP-0001
+    skills:
+      - SKILL-0002
+    prompts:
+      - PR-0002
+      - PR-0004
+    examples:
+      - RB-0002
+      - SYS-HLG
+  - id: incident
+    name_en: Incident
+    name_zh: 故障
+    sop:
+      - SOP-0002
+    skills:
+      - SKILL-0001
+    prompts:
+      - PR-0001
+    examples:
+      - FF-2026-0005
+      - RB-0004
+  - id: research
+    name_en: Research
+    name_zh: 调研
+    sop:
+      - FLOW-0001
+    skills:
+      - SKILL-0003
+    prompts:
+      - PR-0003
+    examples:
+      - DSC-0001
+      - SYS-OPG
