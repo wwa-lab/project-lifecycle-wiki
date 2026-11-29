@@ -1,4 +1,4 @@
-site_name: Prod-Support Wiki (FAKE DATA POC)
+site_name: Project Lifecycle Wiki (FAKE DATA POC)
 site_url: https://wwa-lab.github.io/project-lifecycle-wiki/
 docs_dir: wiki
 site_dir: site
@@ -63,7 +63,7 @@ plugins:
         - locale: zh
           name: 简体中文
           build: true
-          site_name: 生产运维知识库（虚构数据 POC）
+          site_name: 项目生命周期协作知识库（虚构数据 POC）
           theme:
             language: zh
             palette:

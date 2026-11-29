@@ -145,7 +145,7 @@ JOB = Job()
 PAGE = """<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>知识库同步 · prod-kb</title>
+<title>知识库同步 · Project Lifecycle Wiki</title>
 <style>
   body{font:15px/1.6 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;margin:0;background:#f6f7f9;color:#1f2933}
   main{max-width:860px;margin:40px auto;padding:0 20px}
@@ -160,7 +160,7 @@ PAGE = """<!doctype html>
   pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:6px;min-height:280px;max-height:60vh;overflow:auto;font:12.5px/1.5 Menlo,monospace;white-space:pre-wrap}
   a{color:#3f51b5}
 </style></head><body><main>
-<h1>知识库同步</h1>
+<h1>项目生命周期协作知识库 · 本地同步</h1>
 <p class="note">默认使用<strong>演练（Dry-run）</strong>：仅预览 <code>inbox/</code>、生成周报与导航、校验字段、构建 MI 与严格构建站点，<strong>不移动文件也不推送远程</strong>。
 只有在仓库已配置远程且已有提交后，才可点击红色「发布」按钮并在二次确认中输入 <code>PUBLISH</code> 推送到 <code>gh-pages</code>。本页面只在本机 127.0.0.1 可访问。</p>
 <div class="row">

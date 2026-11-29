@@ -119,6 +119,32 @@ def _entry_title(entry: dict[str, Any], lang: str) -> str:
     return str(entry.get("title_en") or entry.get("title") or entry.get("id") or "")
 
 
+def _status_badge_html(status: Any, lang: str) -> str:
+    raw = str(status or "").strip()
+    if not raw:
+        return ""
+    slug = re.sub(r"[^a-z0-9-]+", "-", raw.lower()).strip("-") or "unknown"
+    return f'<span class="portal-st portal-st--{_esc(slug)}">{_esc(raw)}</span>'
+
+
+def _render_portal_subnav(from_wiki_rel: str, active_key: str, lang: str) -> str:
+    items = (
+        ("projects", "index.md", _loc(lang, "Projects", "项目")),
+        ("learn", "learn/index.md", _loc(lang, "Learning & knowledge", "学习与知识")),
+        ("reuse", "reuse/index.md", _loc(lang, "Reusable assets", "可复用资产")),
+        ("scenarios", "scenarios/index.md", _loc(lang, "Scenarios", "场景")),
+        ("evidence", "evidence/index.md", _loc(lang, "Evidence", "管理层证据")),
+    )
+    links_html = []
+    for key, target_rel, label in items:
+        href = _page_href(from_wiki_rel, target_rel)
+        is_act = key == active_key
+        cls = ' class="is-active" aria-current="page"' if is_act else ""
+        links_html.append(f'<a href="{_esc(href)}"{cls}>{_esc(label)}</a>')
+    aria = _loc(lang, "Section navigation", "站点一级导航")
+    return f'<div class="portal-subnav" role="navigation" aria-label="{_esc(aria)}">{"".join(links_html)}</div>'
+
+
 def _format_median(median_days: float | None, lang: str) -> str:
     if median_days is None:
         return "—"
@@ -131,7 +157,7 @@ def _format_median(median_days: float | None, lang: str) -> str:
 
 
 def load_wiki_entries(wiki_dir: Path) -> list[dict[str, Any]]:
-    """Scan canonical wiki entries (excluding wiki/mi/ and structural pages) and attach zh titles."""
+    """Scan canonical wiki entries (excluding wiki/mi/ and structural pages) and attach localized titles."""
     entries: list[dict[str, Any]] = []
     for path in iter_wiki_markdown(skip_mi=True, include_translations=False, wiki_dir=wiki_dir):
         meta, _body, err = parse_frontmatter(path)
@@ -142,12 +168,19 @@ def load_wiki_entries(wiki_dir: Path) -> list[dict[str, Any]]:
 
         rel_wiki = path.relative_to(wiki_dir).as_posix()
         zh_path = path.with_name(f"{path.stem}.zh.md")
-        title_en = str(meta.get("title") or path.stem)
-        title_zh = title_en
+        raw_title = str(meta.get("title") or path.stem)
+        nav_title_en = str(meta.get("nav_title_en") or "").strip()
+        nav_title_zh = str(meta.get("nav_title") or "").strip()
+
+        title_en = nav_title_en or raw_title
+        title_zh = nav_title_zh or title_en
         if zh_path.exists():
             zh_meta, _zh_body, zh_err = parse_frontmatter(zh_path)
-            if not zh_err and zh_meta and isinstance(zh_meta.get("title"), str) and zh_meta["title"].strip():
-                title_zh = zh_meta["title"].strip()
+            if not zh_err and zh_meta:
+                if isinstance(zh_meta.get("title"), str) and zh_meta["title"].strip():
+                    title_zh = zh_meta["title"].strip()
+                elif isinstance(zh_meta.get("nav_title"), str) and zh_meta["nav_title"].strip():
+                    title_zh = zh_meta["nav_title"].strip()
 
         rec = dict(meta)
         rec["rel_wiki"] = rel_wiki
@@ -189,11 +222,19 @@ def _render_yaml_front_matter(
     return "\n".join(lines)
 
 
-def _render_item_li(entry: dict[str, Any], from_wiki_rel: str, lang: str, extra_html: str = "") -> str:
+def _render_item_li(
+    entry: dict[str, Any],
+    from_wiki_rel: str,
+    lang: str,
+    extra_html: str = "",
+    *,
+    show_status: bool = False,
+) -> str:
     doc_id = str(entry.get("id") or "")
     title = _entry_title(entry, lang)
     href = _page_href(from_wiki_rel, str(entry["rel_wiki"]))
     t_label = type_label(str(entry["type"]), lang)
+    st_html = _status_badge_html(entry.get("status"), lang) if show_status else ""
     dt_str = date_to_str(entry.get("date"))
     return (
         f'<li>'
@@ -201,6 +242,7 @@ def _render_item_li(entry: dict[str, Any], from_wiki_rel: str, lang: str, extra_
         f'<span class="portal-id">{_esc(doc_id)}</span>{_esc(title)}'
         f"</a>"
         f'<span class="portal-ty">{_esc(t_label)}</span>'
+        f"{st_html}"
         f'<span class="portal-dt">{_esc(dt_str)}</span>'
         f"{extra_html}"
         f"</li>"
@@ -247,6 +289,49 @@ def render_home_page(
             for idx, spec in enumerate(STAGES)
         )
 
+        ms_red = sum(
+            1
+            for a in summary.artifacts
+            if a.get("type") == "milestone" and (a.get("rag_status") == "red" or a.get("status") == "at-risk")
+        )
+        ms_amber = sum(
+            1
+            for a in summary.artifacts
+            if a.get("type") == "milestone" and a.get("rag_status") == "amber" and a.get("status") != "at-risk"
+        )
+        tsk_risk = sum(
+            1
+            for a in summary.artifacts
+            if a.get("type") == "task" and (a.get("rag_status") == "red" or a.get("status") == "at-risk")
+        )
+        risk_badges: list[str] = []
+        if ms_red:
+            risk_badges.append(
+                f'<span class="portal-rag portal-rag--red">'
+                f'{_loc(lang, f"Red {ms_red} milestone", f"红灯 {ms_red} 里程碑")}</span>'
+            )
+        if ms_amber:
+            risk_badges.append(
+                f'<span class="portal-rag portal-rag--amber">'
+                f'{_loc(lang, f"Amber {ms_amber} milestone", f"黄灯 {ms_amber} 里程碑")}</span>'
+            )
+        if tsk_risk:
+            risk_badges.append(
+                f'<span class="portal-rag portal-rag--red">'
+                f'{_loc(lang, f"{tsk_risk} task at-risk", f"{tsk_risk} 风险任务")}</span>'
+            )
+        if not risk_badges:
+            risk_badges.append(
+                f'<span class="portal-rag portal-rag--green">'
+                f'{_loc(lang, "All green (0 at-risk)", "正常（0 风险）")}</span>'
+            )
+        risk_line = (
+            f'<div class="portal-pcard__risk">'
+            f'<span class="portal-pcard__risk-lbl">{_loc(lang, "Risk / RAG:", "风险信号：")}</span>'
+            f'{"".join(risk_badges)}'
+            f"</div>"
+        )
+
         proj_href = _page_href(from_rel, f"projects/{proj.id}.md")
         unit_tail = _loc(lang, "", " 条")
         cards_html.append(
@@ -258,6 +343,7 @@ def render_home_page(
                     f'<span>{_loc(lang, "Current stage:", "当前阶段：")}<span class="portal-chip-cur">{_esc(cur_chip)}</span></span>',
                     f'<span class="portal-count">{_loc(lang, "Confirmed outcomes", "已确认成果")} <b>{summary.artifact_count}</b>{unit_tail}</span>',
                     "</div>",
+                    risk_line,
                     f'<ol class="portal-mini" aria-label="{_loc(lang, "Stages", "阶段")}">{mini_steps}</ol>',
                     '<div class="portal-pcard__foot">',
                     f'<span>{_loc(lang, "Latest:", "最近发布：")} {_esc(latest_date)}</span>',
@@ -290,8 +376,10 @@ def render_home_page(
         else f"Outcomes {out_cnt} · Knowledge {kn_cnt} · Assets {as_cnt}"
     )
 
+    projects_cls = "portal-projects portal-projects--grid" if len(cfg.projects) > 3 else "portal-projects"
     body_lines = [
         '<div class="portal-page">',
+        _render_portal_subnav(from_rel, "projects", lang),
         '<div class="portal-head">',
         f'<h1 class="portal-title">{_loc(lang, "Projects", "项目一览")}</h1>',
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
@@ -299,7 +387,7 @@ def render_home_page(
         f'<p class="portal-gate">{_gate_html(lang)}</p>',
         '<div class="portal-home">',
         f'<section class="portal-main" aria-label="{_loc(lang, "Project overview", "项目一览")}">',
-        '<div class="portal-projects">',
+        f'<div class="{projects_cls}">',
         *cards_html,
         "</div>",
         "</section>",
@@ -332,7 +420,7 @@ def render_home_page(
 
     fm = _render_yaml_front_matter(
         doc_id="HUB-ROOT",
-        title="生产运维与项目知识库 (FAKE DATA POC)" if lang == "zh" else "Prod-Support & Project LLM Wiki (FAKE DATA POC)",
+        title="项目生命周期协作知识库 (FAKE DATA POC)" if lang == "zh" else "Project Lifecycle Wiki (FAKE DATA POC)",
         nav_title="首页",
         nav_title_en="Home",
         date_str=page_date,
@@ -379,12 +467,17 @@ def render_project_page(
         cur_badge = (
             f'<span class="portal-gh__tag">{_loc(lang, "Current", "当前阶段")}</span>' if is_cur else ""
         )
-        cls = "portal-group portal-group--current" if is_cur else "portal-group"
+        if is_cur:
+            cls = "portal-group portal-group--current"
+        elif items:
+            cls = "portal-group"
+        else:
+            cls = "portal-group portal-group--empty"
         cnt_lbl = f"{len(items)} {_loc(lang, 'confirmed', '条已确认')}"
         if items:
             items_ul = (
                 '<ul class="portal-items">'
-                + "".join(_render_item_li(entry, from_rel, lang) for entry in items)
+                + "".join(_render_item_li(entry, from_rel, lang, show_status=True) for entry in items)
                 + "</ul>"
             )
         else:
@@ -406,7 +499,7 @@ def render_project_page(
         pl_cnt = f"{len(project_level_items)} {_loc(lang, 'confirmed', '条已确认')}"
         pl_ul = (
             '<ul class="portal-items">'
-            + "".join(_render_item_li(entry, from_rel, lang) for entry in project_level_items)
+            + "".join(_render_item_li(entry, from_rel, lang, show_status=True) for entry in project_level_items)
             + "</ul>"
         )
         project_level_html = "\n".join(
@@ -420,6 +513,7 @@ def render_project_page(
 
     body_lines = [
         '<div class="portal-page">',
+        _render_portal_subnav(from_rel, "projects", lang),
         '<div class="portal-head">',
         f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_esc(proj.label(lang))}</p>',
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
@@ -508,6 +602,7 @@ def render_learn_page(
     )
     body_lines = [
         '<div class="portal-page">',
+        _render_portal_subnav(from_rel, "learn", lang),
         '<div class="portal-head">',
         f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Learning & knowledge", "学习与知识")}</p>',
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
@@ -574,6 +669,7 @@ def render_reuse_page(
 
     body_lines = [
         '<div class="portal-page">',
+        _render_portal_subnav(from_rel, "reuse", lang),
         '<div class="portal-head">',
         f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Reusable assets", "可复用资产")}</p>',
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
@@ -663,6 +759,7 @@ def render_scenarios_index_page(
     ]
     body_lines = [
         '<div class="portal-page">',
+        _render_portal_subnav(from_rel, "scenarios", lang),
         '<div class="portal-head">',
         f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Scenarios", "场景")}</p>',
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
@@ -748,6 +845,7 @@ def render_scenario_page(
 
     body_lines = [
         '<div class="portal-page">',
+        _render_portal_subnav(from_rel, "scenarios", lang),
         '<div class="portal-head">',
         f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Scenarios:", "场景：")} {tabs}</p>',
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',
@@ -919,6 +1017,7 @@ def render_evidence_page(
 
     body_lines = [
         '<div class="portal-page">',
+        _render_portal_subnav(from_rel, "evidence", lang),
         '<div class="portal-head">',
         f'<p class="portal-crumb"><a href="{_esc(home_href)}">{_loc(lang, "Projects", "项目一览")}</a> / {_loc(lang, "Evidence for management", "管理层证据")}</p>',
         f'<span class="portal-poc">{_loc(lang, "Fictional POC data", "虚构 POC 数据")}</span>',

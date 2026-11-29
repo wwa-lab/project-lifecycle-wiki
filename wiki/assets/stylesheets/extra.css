@@ -7,6 +7,10 @@
   --md-text-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   --md-code-font: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --kb-radius-sm: 4px;
+  --kb-radius-md: 6px;
+  --kb-radius-lg: 8px;
+  --kb-badge-font-size: 0.68rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -356,18 +360,18 @@ summary:focus-visible,
 }
 
 /* --------------------------------------------------------------------------
-   Semantic Status / RAG / Severity Pills
+   Semantic Status / RAG / Severity Pills (Unified with .portal-* badges)
    -------------------------------------------------------------------------- */
 .kb-pill {
   display: inline-block;
-  padding: 0.1rem 0.48rem;
-  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--kb-radius-sm);
   border: 1px solid var(--kb-info-bd);
   background-color: var(--kb-info-bg);
   color: var(--kb-info-fg);
   font-family: var(--md-code-font);
-  font-size: 0.68rem;
-  font-weight: 650;
+  font-size: var(--kb-badge-font-size);
+  font-weight: 600;
   line-height: 1.45;
   white-space: nowrap;
   vertical-align: middle;
@@ -973,15 +977,115 @@ summary:focus-visible,
   gap: 11px;
 }
 
+.md-typeset .portal-projects.portal-projects--grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.md-typeset .portal-subnav {
+  display: none;
+}
+
+@media screen and (max-width: 76.234375em) {
+  .md-typeset .portal-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--kb-border);
+  }
+
+  .md-typeset .portal-subnav a {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: var(--kb-radius-sm);
+    border: 1px solid var(--kb-border);
+    background-color: var(--kb-surface);
+    color: var(--md-default-fg-color--light);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .md-typeset .portal-subnav a:hover {
+    border-color: var(--md-accent-fg-color);
+    color: var(--md-default-fg-color);
+  }
+
+  .md-typeset .portal-subnav a.is-active {
+    background-color: var(--md-accent-fg-color--transparent);
+    border-color: var(--md-accent-fg-color);
+    color: var(--md-accent-fg-color);
+    font-weight: 650;
+  }
+}
+
 .md-typeset .portal-pcard {
   display: block;
   background-color: var(--kb-surface);
   border: 1px solid var(--kb-border-strong);
-  border-radius: 8px;
+  border-radius: var(--kb-radius-lg);
   padding: 13px 16px;
   color: inherit;
   text-decoration: none;
   transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.md-typeset .portal-pcard__risk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+}
+
+.md-typeset .portal-pcard__risk-lbl {
+  color: var(--md-default-fg-color--lighter);
+}
+
+.md-typeset .portal-rag,
+.md-typeset .portal-st {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--kb-radius-sm);
+  border: 1px solid var(--kb-info-bd);
+  background-color: var(--kb-info-bg);
+  color: var(--kb-info-fg);
+  font-family: var(--md-code-font);
+  font-size: var(--kb-badge-font-size);
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.md-typeset .portal-rag--green,
+.md-typeset .portal-st--done,
+.md-typeset .portal-st--closed,
+.md-typeset .portal-st--resolved {
+  background-color: var(--kb-green-bg);
+  color: var(--kb-green-fg);
+  border-color: var(--kb-green-bd);
+}
+
+.md-typeset .portal-rag--amber,
+.md-typeset .portal-st--in-progress {
+  background-color: var(--kb-amber-bg);
+  color: var(--kb-amber-fg);
+  border-color: var(--kb-amber-bd);
+}
+
+.md-typeset .portal-rag--red,
+.md-typeset .portal-st--at-risk {
+  background-color: var(--kb-red-bg);
+  color: var(--kb-red-fg);
+  border-color: var(--kb-red-bd);
+}
+
+.md-typeset .portal-st--planned {
+  background-color: var(--kb-info-bg);
+  color: var(--kb-info-fg);
+  border-color: var(--kb-info-bd);
 }
 
 .md-typeset .portal-pcard:hover {
@@ -1286,6 +1390,23 @@ summary:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.md-typeset .portal-group--empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 6px 0;
+}
+
+.md-typeset .portal-group--empty h2.portal-gh {
+  margin: 0;
+}
+
+.md-typeset .portal-group--empty .portal-empty {
+  margin: 0;
+}
+
 .md-typeset ul.portal-items {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1304,6 +1425,10 @@ summary:focus-visible,
   padding: 4px 0;
   border-bottom: 1px dotted var(--kb-border);
   font-size: 0.78rem;
+}
+
+.md-typeset ul.portal-items li:has(.portal-st) {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
 }
 
 .md-typeset ul.portal-items li a {
@@ -1327,10 +1452,13 @@ summary:focus-visible,
 }
 
 .md-typeset .portal-ty {
-  font-size: 0.68rem;
+  font-family: var(--md-code-font);
+  font-size: var(--kb-badge-font-size);
+  font-weight: 600;
   color: var(--md-accent-fg-color);
   background-color: var(--md-accent-fg-color--transparent);
-  border-radius: 3px;
+  border: 1px solid var(--kb-border);
+  border-radius: var(--kb-radius-sm);
   padding: 1px 6px;
   white-space: nowrap;
 }

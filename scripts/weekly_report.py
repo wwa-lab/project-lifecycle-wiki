@@ -255,7 +255,7 @@ def render_email_txt(
     next_end = (week_ending + dt.timedelta(days=7)).isoformat()
 
     lines = [
-        f"Subject: [Weekly Status][FAKE DATA POC] Example Corp Prod-Support & Project Update ({date_str})",
+        f"Subject: [Weekly Status][FAKE DATA POC] Example Corp Project Lifecycle Update ({date_str})",
         "",
         f"Hi Team,",
         "",
