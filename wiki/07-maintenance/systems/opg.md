@@ -8,6 +8,9 @@ type: system
 system: OPG
 date: 2026-11-27
 published: 2026-11-27
+received: 2026-11-14
+uses:
+  - FLOW-0001
 status: in-progress
 tags:
   - system
