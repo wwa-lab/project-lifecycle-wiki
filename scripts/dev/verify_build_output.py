@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import html
 from html.parser import HTMLParser
 import os
@@ -609,6 +610,87 @@ def _load_repo_entries(wiki_dir: Path) -> tuple[dict[str, Path], list[dict[str, 
     return draft_entries, published_entries
 
 
+
+LEGACY_WEEKLY_REPORT_SLUG = "weekly-2026-11-27"
+LEGACY_WEEKLY_REPORT_REDIRECT_SPECS: tuple[tuple[str, str], ...] = (
+    (
+        f"project/reports/{LEGACY_WEEKLY_REPORT_SLUG}/index.html",
+        f"projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_SLUG}/",
+    ),
+    (
+        f"zh/project/reports/{LEGACY_WEEKLY_REPORT_SLUG}/index.html",
+        f"zh/projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_SLUG}/",
+    ),
+    (
+        f"project/reports/{LEGACY_WEEKLY_REPORT_SLUG}.html",
+        f"projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_SLUG}.html",
+    ),
+)
+LEGACY_WEEKLY_REPORT_TXT = (
+    f"projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_SLUG}.email.txt",
+    f"project/reports/{LEGACY_WEEKLY_REPORT_SLUG}.email.txt",
+)
+_LEGACY_WEEKLY_LOCATION_MARK = "project/reports/" + LEGACY_WEEKLY_REPORT_SLUG
+
+
+def check_legacy_weekly_report_redirects(site_dir: Path, expected_base: str) -> list[str]:
+    """Require post-build stubs for the pre-move weekly report URLs, excluded from sitemap/search."""
+    errors: list[str] = []
+    new_page = site_dir / "projects" / "beacon-ops" / "reports" / LEGACY_WEEKLY_REPORT_SLUG / "index.html"
+    if not new_page.is_file():
+        return errors
+
+    expected_base = (expected_base or "").rstrip("/") + "/"
+    for dest_rel, target_rel in LEGACY_WEEKLY_REPORT_REDIRECT_SPECS:
+        dest = site_dir / dest_rel
+        if not dest.is_file():
+            errors.append(f"Missing legacy weekly report redirect stub: {dest_rel}")
+            continue
+        text = dest.read_text(encoding="utf-8")
+        target_url = expected_base + target_rel.lstrip("/")
+        if "noindex" not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing a noindex robots meta tag")
+        if "http-equiv" not in text or "refresh" not in text or target_rel not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing a meta refresh to {target_url}")
+        if 'rel="canonical"' not in text or target_rel not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing a canonical link to {target_url}")
+        if "location.replace(" not in text or target_rel not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing location.replace to {target_url}")
+
+    src_rel, dest_rel = LEGACY_WEEKLY_REPORT_TXT
+    src = site_dir / src_rel
+    dest = site_dir / dest_rel
+    if src.is_file() and not dest.is_file():
+        errors.append(f"Missing legacy weekly report email copy: {dest_rel}")
+    elif src.is_file() and dest.is_file() and src.read_bytes() != dest.read_bytes():
+        errors.append(f"Legacy weekly report email copy {dest_rel} does not match {src_rel}")
+
+    sitemap = site_dir / "sitemap.xml"
+    if sitemap.is_file():
+        sm_txt = sitemap.read_text(encoding="utf-8")
+        if _LEGACY_WEEKLY_LOCATION_MARK in sm_txt:
+            errors.append("sitemap.xml must not include legacy /project/reports/weekly-2026-11-27 URLs")
+
+    for search_rel in ("search/search_index.json", "zh/search/search_index.json"):
+        search_path = site_dir / search_rel
+        if not search_path.is_file():
+            continue
+        try:
+            payload = json.loads(search_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON in {search_rel}: {exc}")
+            continue
+        docs = payload.get("docs") if isinstance(payload, dict) else None
+        locations = [
+            str(doc.get("location") or "")
+            for doc in (docs or [])
+            if isinstance(doc, dict)
+        ]
+        if any(_LEGACY_WEEKLY_LOCATION_MARK in loc for loc in locations):
+            errors.append(f"{search_rel} must not index legacy /project/reports/weekly-2026-11-27 URLs")
+    return errors
+
+
 def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple[list[str], dict[str, Any]]:
     errors: list[str] = []
     cfg = load_all(data_dir)
@@ -687,6 +769,17 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
         m_zh = draft_re.search(zh_s_txt)
         if m_zh:
             errors.append(f"Draft ID {m_zh.group(0)!r} found in zh/search/search_index.json")
+
+    redirect_base = ""
+    override_url = os.environ.get("PRODKB_SITE_URL", "").strip()
+    if override_url:
+        redirect_base = override_url
+    else:
+        mkdocs_cfg_path = wiki_dir.resolve().parent / "mkdocs.yml"
+        if mkdocs_cfg_path.is_file():
+            mk_cfg = yaml.safe_load(mkdocs_cfg_path.read_text(encoding="utf-8")) or {}
+            redirect_base = str(mk_cfg.get("site_url") or "").strip()
+    errors.extend(check_legacy_weekly_report_redirects(site_dir, redirect_base))
 
     for lang_prefix in ("", "zh"):
         base = site_dir / lang_prefix if lang_prefix else site_dir

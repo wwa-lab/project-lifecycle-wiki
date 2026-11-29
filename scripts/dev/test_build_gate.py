@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -16,6 +18,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import mkdocs_hooks  # noqa: E402
+import verify_build_output  # noqa: E402
 
 
 class TestSiteUrlAndBuildGate(unittest.TestCase):
@@ -63,6 +66,88 @@ class TestSiteUrlAndBuildGate(unittest.TestCase):
             self.assertTrue(loc.startswith(base), msg=f"Unexpected loc {loc!r}")
         for draft_id in ("FF-2026-0006", "FF-2026-0007", "RB-0005", "DSC-0003", "KN-0005", "SKILL-0004", "PR-0004"):
             self.assertFalse(any(draft_id in loc for loc in locs), msg=f"Draft {draft_id} in sitemap.xml")
+
+
+
+    def test_legacy_weekly_report_redirects_are_written_and_excluded(self) -> None:
+        base = "https://wwa-lab.github.io/project-lifecycle-wiki/"
+        slug = "weekly-2026-11-27"
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            new_page = site / "projects" / "beacon-ops" / "reports" / slug / "index.html"
+            new_html = site / "projects" / "beacon-ops" / "reports" / f"{slug}.html"
+            new_txt = site / "projects" / "beacon-ops" / "reports" / f"{slug}.email.txt"
+            new_page.parent.mkdir(parents=True, exist_ok=True)
+            new_page.write_text("<html><body>new en page</body></html>\n", encoding="utf-8")
+            (site / "zh" / "projects" / "beacon-ops" / "reports" / slug).mkdir(parents=True, exist_ok=True)
+            (site / "zh" / "projects" / "beacon-ops" / "reports" / slug / "index.html").write_text(
+                "<html><body>new zh page</body></html>\n", encoding="utf-8"
+            )
+            new_html.write_text("<html><body>attachment</body></html>\n", encoding="utf-8")
+            new_txt.write_text("Subject: weekly\n", encoding="utf-8")
+
+            (site / "search").mkdir(parents=True, exist_ok=True)
+            (site / "zh" / "search").mkdir(parents=True, exist_ok=True)
+            empty_idx = json.dumps({"docs": [{"location": "projects/beacon-ops/reports/weekly-2026-11-27/", "title": "ok"}]})
+            (site / "search" / "search_index.json").write_text(empty_idx, encoding="utf-8")
+            (site / "zh" / "search" / "search_index.json").write_text(empty_idx, encoding="utf-8")
+            (site / "sitemap.xml").write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                f"<url><loc>{base}</loc></url>"
+                f"<url><loc>{base}zh/</loc></url>"
+                f"<url><loc>{base}projects/beacon-ops/reports/{slug}/</loc></url>"
+                "</urlset>\n",
+                encoding="utf-8",
+            )
+
+            written = mkdocs_hooks.write_legacy_weekly_report_redirects(site, base)
+            self.assertGreaterEqual(len(written), 4)
+
+            html = (site / "project" / "reports" / slug / "index.html").read_text(encoding="utf-8")
+            target = f"{base}projects/beacon-ops/reports/{slug}/"
+            self.assertIn("noindex", html)
+            self.assertIn('http-equiv="refresh"', html)
+            self.assertIn(target, html)
+            self.assertIn('rel="canonical"', html)
+            self.assertIn(f"location.replace({json.dumps(target)})", html)
+
+            zh_html = (site / "zh" / "project" / "reports" / slug / "index.html").read_text(encoding="utf-8")
+            self.assertIn("页面已迁移", zh_html)
+            self.assertIn(f"{base}zh/projects/beacon-ops/reports/{slug}/", zh_html)
+
+            copied = (site / "project" / "reports" / f"{slug}.email.txt").read_text(encoding="utf-8")
+            self.assertEqual(copied, "Subject: weekly\n")
+
+            errors = verify_build_output.check_legacy_weekly_report_redirects(site, base)
+            self.assertEqual(errors, [])
+
+            # Sitemap must not advertise the old URL.
+            sm = site / "sitemap.xml"
+            sm.write_text(
+                sm.read_text(encoding="utf-8").replace(
+                    "</urlset>",
+                    f"<url><loc>{base}project/reports/{slug}/</loc></url></urlset>",
+                ),
+                encoding="utf-8",
+            )
+            sm_errors = verify_build_output.check_legacy_weekly_report_redirects(site, base)
+            self.assertTrue(any("sitemap.xml" in err for err in sm_errors))
+
+    def test_built_site_has_legacy_weekly_redirects_outside_sitemap(self) -> None:
+        site = REPO_ROOT / "site"
+        sitemap_path = site / "sitemap.xml"
+        self.assertTrue(sitemap_path.is_file(), f"Missing {sitemap_path}")
+        errors = verify_build_output.check_legacy_weekly_report_redirects(
+            site, "https://wwa-lab.github.io/project-lifecycle-wiki/"
+        )
+        self.assertEqual(errors, [], msg=errors)
+        locs = [
+            (el.text or "").strip()
+            for el in ET.fromstring(sitemap_path.read_text(encoding="utf-8")).iter()
+            if el.tag.endswith("loc") and (el.text or "").strip()
+        ]
+        self.assertFalse(any("project/reports/weekly-2026-11-27" in loc for loc in locs))
 
 
 if __name__ == "__main__":

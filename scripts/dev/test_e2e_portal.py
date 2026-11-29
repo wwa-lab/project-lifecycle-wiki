@@ -110,7 +110,18 @@ class TestPortalEndToEndFixtures(unittest.TestCase):
             for project in ("beacon-ops", "harbor-ledger"):
                 stem = f"weekly-{project}-2026-12-04"
                 for prefix in ("", "zh"):
-                    self.assertFalse((repo / "site" / prefix / "project" / "reports").exists())
+                    legacy_dir = repo / "site" / prefix / "project" / "reports"
+                    if legacy_dir.exists():
+                        leaked = [
+                            item.name
+                            for item in legacy_dir.iterdir()
+                            if item.name == stem or stem in item.name
+                        ]
+                        self.assertEqual(
+                            leaked,
+                            [],
+                            msg=f"New report {stem} leaked into {legacy_dir}",
+                        )
                     index = repo / "site" / prefix / "projects" / project / "reports" / stem / "index.html"
                     self.assertTrue(index.is_file(), f"Missing built report page: {index}")
                     html_txt = index.read_text(encoding="utf-8")

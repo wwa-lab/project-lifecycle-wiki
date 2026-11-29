@@ -1,9 +1,10 @@
-"""MkDocs hooks for build-time draft exclusion, nav anchor normalization, render-time XSS escaping, and page provenance."""
+"""MkDocs hooks for build-time draft exclusion, nav anchor normalization, render-time XSS escaping, page provenance, and legacy redirects."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 import html
+import json
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -463,11 +464,107 @@ def on_page_context(context, page, config, nav):
     return context
 
 
+
+# Legacy weekly-report URLs published before reports moved under wiki/projects/<id>/reports/.
+# Stubs are written in on_post_build so they never enter MkDocs nav, search, or sitemap.xml.
+LEGACY_WEEKLY_REPORT_PAGE = "weekly-2026-11-27"
+LEGACY_WEEKLY_REPORT_REDIRECTS: tuple[tuple[str, str, str], ...] = (
+    # dest relative to site/, target path relative to site_url, html lang
+    (
+        f"project/reports/{LEGACY_WEEKLY_REPORT_PAGE}/index.html",
+        f"projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_PAGE}/",
+        "en",
+    ),
+    (
+        f"zh/project/reports/{LEGACY_WEEKLY_REPORT_PAGE}/index.html",
+        f"zh/projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_PAGE}/",
+        "zh",
+    ),
+    (
+        f"project/reports/{LEGACY_WEEKLY_REPORT_PAGE}.html",
+        f"projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_PAGE}.html",
+        "en",
+    ),
+)
+LEGACY_WEEKLY_REPORT_TXT_COPY = (
+    f"projects/beacon-ops/reports/{LEGACY_WEEKLY_REPORT_PAGE}.email.txt",
+    f"project/reports/{LEGACY_WEEKLY_REPORT_PAGE}.email.txt",
+)
+
+
+def _absolute_site_url(site_url: str, rel_path: str) -> str:
+    base = (site_url or "").strip().rstrip("/") + "/"
+    return base + rel_path.lstrip("/")
+
+
+def render_legacy_redirect_html(target_url: str, *, lang: str = "en") -> str:
+    """Static redirect stub: meta refresh, canonical, and JS location.replace."""
+    safe_attr = html.escape(target_url, quote=True)
+    safe_text = html.escape(target_url)
+    js_url = json.dumps(target_url, ensure_ascii=True)
+    if lang == "zh":
+        title = "页面已迁移"
+        lead = "本页已迁移至"
+    else:
+        title = "This page has moved"
+        lead = "This page has moved to"
+    return (
+        "<!DOCTYPE html>\n"
+        f'<html lang="{html.escape(lang, quote=True)}">\n'
+        "<head>\n"
+        '  <meta charset="utf-8">\n'
+        f"  <title>{html.escape(title)}</title>\n"
+        '  <meta name="robots" content="noindex, nofollow">\n'
+        f'  <meta http-equiv="refresh" content="0; url={safe_attr}">\n'
+        f'  <link rel="canonical" href="{safe_attr}">\n'
+        f"  <script>location.replace({js_url});</script>\n"
+        "</head>\n"
+        f'<body>\n  <p>{lead} <a href="{safe_attr}">{safe_text}</a>.</p>\n</body>\n'
+        "</html>\n"
+    )
+
+
+def write_legacy_weekly_report_redirects(site_dir: Path, site_url: str) -> list[Path]:
+    """Emit post-build redirect stubs and keep a copy of the .email.txt at the old path.
+
+    Only writes a stub when the corresponding new target already exists in site_dir.
+    """
+    written: list[Path] = []
+    site_dir = Path(site_dir)
+    for dest_rel, target_rel, lang in LEGACY_WEEKLY_REPORT_REDIRECTS:
+        if target_rel.endswith("/"):
+            present = (site_dir / target_rel / "index.html").is_file()
+        else:
+            present = (site_dir / target_rel).is_file()
+        if not present:
+            continue
+        dest = site_dir / dest_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(
+            render_legacy_redirect_html(_absolute_site_url(site_url, target_rel), lang=lang),
+            encoding="utf-8",
+        )
+        written.append(dest)
+
+    src_rel, dest_rel = LEGACY_WEEKLY_REPORT_TXT_COPY
+    src = site_dir / src_rel
+    if src.is_file():
+        dest = site_dir / dest_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(src.read_bytes())
+        written.append(dest)
+    return written
+
+
 @event_priority(-100)
 def on_post_build(config):
     """Check the final artifact on strict builds and the gh-deploy rebuild."""
     from mkdocs.exceptions import PluginError
 
-    errors = list(inspect_dlp(_SCRIPTS_DIR.parent, Path(config.site_dir)))
+    site_dir = Path(config.site_dir)
+    site_url = str(config.get("site_url") or "").strip()
+    write_legacy_weekly_report_redirects(site_dir, site_url)
+
+    errors = list(inspect_dlp(_SCRIPTS_DIR.parent, site_dir))
     if errors:
         raise PluginError("\n".join(f"DLP blocked {path}: {reason}" for path, reason in errors))
