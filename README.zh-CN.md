@@ -151,10 +151,10 @@ projects:
      ```bash
      .venv/bin/python scripts/ingest_email.py --all
      ```
-   - 如果是业务咨询 Runbook，待人工在生产执行只读查询并把脱敏结果保存到 `inbox/processing/RB-0005-result.txt` 后，用以下命令闭环：
+   - 如果是业务咨询 Runbook，待人工在生产执行只读查询并把脱敏结果保存到 `inbox/processing/RB-0004-human-result.txt` 后，用以下命令闭环：
      ```bash
      .venv/bin/python scripts/close_runbook.py RB-0005 \
-       --result-file inbox/processing/RB-0005-result.txt \
+       --result-file inbox/processing/RB-0004-human-result.txt \
        --resolution "Confirmed settlement batch cleared after cutoff window." \
        --ttr 1.0 \
        --root-cause "Synthetic cutoff window delay on opg-worker-01.internal.example"

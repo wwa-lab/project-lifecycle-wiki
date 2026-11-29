@@ -151,10 +151,10 @@ You can add a project outcome either **manually** (for discovery reports, estima
      ```bash
      .venv/bin/python scripts/ingest_email.py --all
      ```
-   - To close a draft Query Runbook after a human runs the read-only checks and saves sanitized output (e.g., `inbox/processing/RB-0005-result.txt`):
+   - To close a draft Query Runbook after a human runs the read-only checks and saves sanitized output (e.g., `inbox/processing/RB-0004-human-result.txt`):
      ```bash
      .venv/bin/python scripts/close_runbook.py RB-0005 \
-       --result-file inbox/processing/RB-0005-result.txt \
+       --result-file inbox/processing/RB-0004-human-result.txt \
        --resolution "Confirmed settlement batch cleared after cutoff window." \
        --ttr 1.0 \
        --root-cause "Synthetic cutoff window delay on opg-worker-01.internal.example"
