@@ -1,0 +1,9 @@
+mkdocs-material>=9.5
+mkdocs-static-i18n>=1.2
+PyYAML>=6.0
+extract-msg>=0.48
+pypdf>=4
+jieba>=0.42
+
+# dev/sample generation
+reportlab>=4

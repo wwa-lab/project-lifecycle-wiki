@@ -1,0 +1,34 @@
+From: "Platform Support Review" <platform-ff@example.com>
+To: "Prod Support Team" <prod-support@example.com>
+Subject: [FF Reviewed][P1][OPG] Morning Payout Wave Connection Pool Saturation (INC-DEMO-4190)
+Date: Wed, 18 Nov 2026 11:30:00 +0800
+Message-ID: <20261118113000.ff4190@mail.internal.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+[Platform Support Reviewed Firefighting Summary - FAKE DEMO DATA]
+
+Incident ID: INC-DEMO-4190
+System: Orion Payments Gateway (OPG)
+Severity: P1
+Date: 2026-11-18
+Duration / Time to Resolve: 1.2 hours
+Owner: Alex Example
+Recurrence Note: 3rd occurrence of OPG connection pool saturation (see INC-DEMO-3901, INC-DEMO-4019).
+
+Symptom:
+During the 09:00 peak payout wave, OPG checkout and settlement APIs hit 100%
+pool utilization on opg-db-01.internal.example, impacting synthetic test account
+ACCT-DEMO-1042 and batch TXN-EXAMPLE-92001.
+
+Root Cause:
+OPG connection pool saturation on peak morning payout wave before the scheduled
+pool-tuning change could be stress-tested in vendor sandbox.
+
+Resolution:
+Activated emergency read-routing profile and paused non-urgent batch payouts
+for 20 minutes until queue depth returned to baseline.
+
+Follow-up Action:
+Escalate OPG pool tuning task (TSK-006 / MS-04) via local synthetic replay.

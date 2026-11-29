@@ -1,0 +1,844 @@
+/* ==========================================================================
+   prod-kb Design System — Bank Production-Support & Ops Knowledge Base
+   Offline-safe: system font stacks only, zero external URLs, zero @import.
+   ========================================================================== */
+
+:root {
+  --md-text-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --md-code-font: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+/* --------------------------------------------------------------------------
+   Theme Tokens — Light (Default) & Dark (Slate)
+   -------------------------------------------------------------------------- */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #102a43;
+  --md-primary-fg-color--light: #243b53;
+  --md-primary-fg-color--dark: #0b1f33;
+  --md-primary-bg-color: #f8fafc;
+  --md-primary-bg-color--light: rgba(248, 250, 252, 0.78);
+
+  --md-accent-fg-color: #0e7490;
+  --md-accent-fg-color--transparent: rgba(14, 116, 144, 0.1);
+  --md-accent-bg-color: #ffffff;
+  --md-accent-bg-color--light: rgba(255, 255, 255, 0.7);
+
+  --md-default-bg-color: #f8fafc;
+  --md-default-fg-color: #102a43;
+  --md-default-fg-color--light: #486581;
+  --md-default-fg-color--lighter: #526d88;
+  --md-default-fg-color--lightest: rgba(16, 42, 67, 0.08);
+  --md-typeset-a-color: #0e7490;
+  --md-code-bg-color: #edf2f7;
+  --md-code-fg-color: #102a43;
+
+  --kb-surface: #ffffff;
+  --kb-surface-subtle: #f1f5f9;
+  --kb-surface-hover: #f1f5f9;
+  --kb-border: #d9e2ec;
+  --kb-border-strong: #bcccdc;
+
+  --kb-green-bg: #e6f4ea;
+  --kb-green-fg: #135d34;
+  --kb-green-bd: #b7dfc5;
+  --kb-green-bar: #15803d;
+
+  --kb-amber-bg: #fef3c7;
+  --kb-amber-fg: #854d0e;
+  --kb-amber-bd: #f5d68a;
+  --kb-amber-bar: #b45309;
+
+  --kb-red-bg: #fee2e2;
+  --kb-red-fg: #991b1b;
+  --kb-red-bd: #f5b7b7;
+  --kb-red-bar: #b91c1c;
+
+  --kb-info-bg: #e2e8f0;
+  --kb-info-fg: #334e68;
+  --kb-info-bd: #cbd5e1;
+  --kb-info-bar: #486581;
+
+  --kb-chart-primary: #0e7490;
+  --kb-chart-secondary: #243b53;
+  --kb-chart-grid: #d9e2ec;
+  --kb-chart-track: #e2e8f0;
+  --kb-bar-label-fg: #ffffff;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0b1929;
+  --md-primary-fg-color--light: #162b45;
+  --md-primary-fg-color--dark: #07111c;
+  --md-primary-bg-color: #e2e8f0;
+  --md-primary-bg-color--light: rgba(226, 232, 240, 0.78);
+
+  --md-accent-fg-color: #38bdf8;
+  --md-accent-fg-color--transparent: rgba(56, 189, 248, 0.14);
+  --md-accent-bg-color: #0f172a;
+  --md-accent-bg-color--light: rgba(15, 23, 42, 0.75);
+
+  --md-default-bg-color: #0f172a;
+  --md-default-fg-color: #e2e8f0;
+  --md-default-fg-color--light: #94a3b8;
+  --md-default-fg-color--lighter: #8b9bb0;
+  --md-default-fg-color--lightest: rgba(226, 232, 240, 0.08);
+  --md-typeset-a-color: #38bdf8;
+  --md-code-bg-color: #1e293b;
+  --md-code-fg-color: #e2e8f0;
+  --md-admonition-bg-color: #162235;
+
+  --kb-surface: #162235;
+  --kb-surface-subtle: #1e293b;
+  --kb-surface-hover: #1e293b;
+  --kb-border: #293a52;
+  --kb-border-strong: #3b506e;
+
+  --kb-green-bg: #0d3322;
+  --kb-green-fg: #6ee7b7;
+  --kb-green-bd: #166534;
+  --kb-green-bar: #34d399;
+
+  --kb-amber-bg: #3b2608;
+  --kb-amber-fg: #fcd34d;
+  --kb-amber-bd: #854d0e;
+  --kb-amber-bar: #fbbf24;
+
+  --kb-red-bg: #3e1518;
+  --kb-red-fg: #fca5a5;
+  --kb-red-bd: #991b1b;
+  --kb-red-bar: #f87171;
+
+  --kb-info-bg: #1e2e42;
+  --kb-info-fg: #cbd5e1;
+  --kb-info-bd: #334155;
+  --kb-info-bar: #94a3b8;
+
+  --kb-chart-primary: #38bdf8;
+  --kb-chart-secondary: #64748b;
+  --kb-chart-grid: #293a52;
+  --kb-chart-track: #1e293b;
+  --kb-bar-label-fg: #0f172a;
+}
+
+/* --------------------------------------------------------------------------
+   Typography, Chinese Rules, & Focus States
+   -------------------------------------------------------------------------- */
+.md-typeset {
+  font-size: 0.82rem;
+  line-height: 1.68;
+}
+
+.md-typeset h1 {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--md-default-fg-color);
+  margin: 0 0 0.85rem;
+}
+
+.md-typeset h2 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.32;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--kb-border);
+  margin: 1.65rem 0 0.75rem;
+}
+
+.md-typeset h3 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.md-typeset > p,
+.md-typeset > ul,
+.md-typeset > ol,
+.md-typeset > blockquote {
+  max-width: 72ch;
+}
+
+/* Fluid layout: Material's default .md-grid is max-width: 61rem (~976px) and
+   centered, which leaves large empty gutters on a wide monitor. Use the
+   viewport width with comfortable side padding instead. Running prose stays
+   capped at 72ch above; cards, tables and charts fill the content column. */
+.md-grid {
+  max-width: none;
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: clamp(1rem, 2vw, 2rem);
+  box-sizing: border-box;
+}
+
+.md-content,
+.md-content__inner {
+  max-width: none;
+}
+
+.md-typeset .grid,
+.md-typeset .grid.cards,
+.kb-kpi-strip,
+.kb-header-band,
+.kb-chart,
+.md-typeset .kb-svg,
+.md-typeset__scrollwrap,
+.md-typeset__table,
+.md-typeset table:not([class]) {
+  max-width: none;
+  width: 100%;
+}
+
+/* Material italicizes and narrows figcaptions; keep them full-width and
+   upright (especially Chinese captions, which must not be italic). */
+.md-typeset figcaption,
+.md-typeset .kb-chart figcaption,
+html[lang^="zh"] .md-typeset figcaption,
+html[lang^="zh"] .md-typeset .kb-chart figcaption {
+  max-width: none;
+  margin: 0.35rem 0 0;
+  font-style: normal;
+  text-align: left;
+}
+
+/* Chinese typography overrides: looser line height, zero tracking, no italic
+   (applied to both /zh/ and untranslated fallback pages under /). */
+html[lang^="zh"] .md-typeset {
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+
+html[lang^="zh"] .md-typeset h1,
+html[lang^="zh"] .md-typeset h2,
+html[lang^="zh"] .md-typeset h3,
+html[lang^="zh"] .md-nav,
+html[lang^="zh"] .md-tabs__link,
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  letter-spacing: 0;
+}
+
+html[lang^="zh"] .md-typeset em,
+html[lang^="zh"] .md-typeset i,
+.md-typeset em,
+.md-typeset i {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Visible keyboard focus across interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+.md-nav__link:focus-visible,
+.md-tabs__link:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Header, Tabs, & Sidebar Polish
+   -------------------------------------------------------------------------- */
+.md-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.md-header__title {
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+
+.md-tabs {
+  background-color: var(--md-primary-fg-color--dark);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.md-tabs__link {
+  font-size: 0.74rem;
+  font-weight: 500;
+  opacity: 0.82;
+}
+
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  opacity: 1;
+}
+
+.md-nav {
+  font-size: 0.74rem;
+}
+
+.md-nav__item--section > .md-nav__link,
+.md-nav__title {
+  font-weight: 650;
+}
+
+.md-nav__link--active {
+  font-weight: 650;
+  color: var(--md-accent-fg-color);
+}
+
+.md-main__inner {
+  margin-top: 0.9rem;
+  max-width: none;
+}
+
+/* --------------------------------------------------------------------------
+   Dense Operational Tables
+   -------------------------------------------------------------------------- */
+.md-typeset__scrollwrap {
+  margin: 0.8rem 0 1.2rem;
+}
+
+.md-typeset__table {
+  width: 100%;
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid var(--kb-border);
+  border-radius: 6px;
+  background-color: var(--kb-surface);
+}
+
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--kb-surface);
+}
+
+.md-typeset table:not([class]) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--kb-surface-subtle);
+  color: var(--md-default-fg-color);
+  font-weight: 650;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--kb-border-strong);
+  white-space: nowrap;
+  text-align: left;
+}
+
+.md-typeset table:not([class]) td {
+  padding: 0.44rem 0.65rem;
+  border-top: 1px solid var(--kb-border);
+  vertical-align: middle;
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: var(--kb-surface-hover);
+}
+
+.md-typeset table:not([class]) th[align="right"],
+.md-typeset table:not([class]) td[align="right"],
+.md-typeset table:not([class]) th[style*="text-align: right"],
+.md-typeset table:not([class]) td[style*="text-align: right"],
+.md-typeset table:not([class]) th[style*="text-align:right"],
+.md-typeset table:not([class]) td[style*="text-align:right"] {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset table:not([class]) td:first-child,
+.md-typeset table:not([class]) td code {
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Semantic Status / RAG / Severity Pills
+   -------------------------------------------------------------------------- */
+.kb-pill {
+  display: inline-block;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--kb-info-bd);
+  background-color: var(--kb-info-bg);
+  color: var(--kb-info-fg);
+  font-family: var(--md-code-font);
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* RAG */
+.kb-rag-green {
+  background-color: var(--kb-green-bg);
+  color: var(--kb-green-fg);
+  border-color: var(--kb-green-bd);
+}
+
+.kb-rag-amber {
+  background-color: var(--kb-amber-bg);
+  color: var(--kb-amber-fg);
+  border-color: var(--kb-amber-bd);
+}
+
+.kb-rag-red {
+  background-color: var(--kb-red-bg);
+  color: var(--kb-red-fg);
+  border-color: var(--kb-red-bd);
+}
+
+/* Severity P1 - P4 */
+.kb-sev-p1 {
+  background-color: var(--kb-red-bg);
+  color: var(--kb-red-fg);
+  border-color: var(--kb-red-bd);
+}
+
+.kb-sev-p2 {
+  background-color: var(--kb-amber-bg);
+  color: var(--kb-amber-fg);
+  border-color: var(--kb-amber-bd);
+}
+
+.kb-sev-p3,
+.kb-sev-p4 {
+  background-color: var(--kb-info-bg);
+  color: var(--kb-info-fg);
+  border-color: var(--kb-info-bd);
+}
+
+/* Workflow Status */
+.kb-status-done,
+.kb-status-closed,
+.kb-status-resolved {
+  background-color: var(--kb-green-bg);
+  color: var(--kb-green-fg);
+  border-color: var(--kb-green-bd);
+}
+
+.kb-status-open,
+.kb-status-in-progress {
+  background-color: var(--kb-amber-bg);
+  color: var(--kb-amber-fg);
+  border-color: var(--kb-amber-bd);
+}
+
+.kb-status-at-risk {
+  background-color: var(--kb-red-bg);
+  color: var(--kb-red-fg);
+  border-color: var(--kb-red-bd);
+}
+
+.kb-status-planned {
+  background-color: var(--kb-info-bg);
+  color: var(--kb-info-fg);
+  border-color: var(--kb-info-bd);
+}
+
+.kb-type-ff,
+.kb-type-runbook,
+.kb-type-system,
+.kb-type-milestone,
+.kb-type-task,
+.kb-type-report,
+.kb-type-stage-index,
+.kb-type-hub {
+  background-color: var(--kb-surface-subtle);
+  color: var(--md-default-fg-color);
+  border-color: var(--kb-border-strong);
+}
+
+/* --------------------------------------------------------------------------
+   Hub Header Band & KPI Strip
+   -------------------------------------------------------------------------- */
+.kb-header-band {
+  background-color: var(--kb-surface);
+  border: 1px solid var(--kb-border);
+  border-left: 4px solid var(--md-accent-fg-color);
+  border-radius: 6px;
+  padding: 0.95rem 1.15rem;
+  margin: 0 0 1rem;
+}
+
+.kb-header-band__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.kb-header-band__title {
+  margin: 0 !important;
+  font-size: 1.45rem !important;
+  line-height: 1.25 !important;
+}
+
+.kb-header-band__desc {
+  margin: 0.35rem 0 0 !important;
+  max-width: none !important;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.8rem;
+}
+
+.kb-poc-tag {
+  display: inline-block;
+  padding: 0.14rem 0.55rem;
+  border-radius: 4px;
+  background-color: var(--kb-amber-bg);
+  color: var(--kb-amber-fg);
+  border: 1px solid var(--kb-amber-bd);
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.kb-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0 0 1.25rem;
+}
+
+.kb-kpi {
+  background-color: var(--kb-surface);
+  border: 1px solid var(--kb-border);
+  border-radius: 6px;
+  padding: 0.72rem 0.85rem;
+}
+
+.kb-kpi__value {
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--md-default-fg-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.kb-kpi__label {
+  margin-top: 0.25rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--md-default-fg-color);
+}
+
+.kb-kpi__sub {
+  margin-top: 0.12rem;
+  font-size: 0.66rem;
+  color: var(--md-default-fg-color--light);
+  font-variant-numeric: tabular-nums;
+}
+
+.kb-kpi--warn {
+  border-color: var(--kb-amber-bd);
+}
+
+.kb-kpi--warn .kb-kpi__value {
+  color: var(--kb-amber-fg);
+}
+
+.kb-kpi--alert {
+  border-color: var(--kb-red-bd);
+}
+
+.kb-kpi--alert .kb-kpi__value {
+  color: var(--kb-red-fg);
+}
+
+@media (max-width: 960px) {
+  .kb-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .kb-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hub Material Grid Cards (SDLC 7 Stages + Project/MI)
+   -------------------------------------------------------------------------- */
+.md-typeset .grid.cards {
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.65rem;
+  max-width: none;
+}
+
+.md-typeset .grid.cards > ul > li {
+  background-color: var(--kb-surface);
+  border: 1px solid var(--kb-border);
+  border-radius: 6px;
+  padding: 0.78rem 0.9rem;
+  box-shadow: none;
+  transition: border-color 140ms ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--kb-border-strong);
+  box-shadow: none;
+}
+
+.md-typeset .grid.cards > ul > li > p:first-child {
+  margin-top: 0;
+  font-size: 0.82rem;
+}
+
+.md-typeset .grid.cards > ul > li > p:last-child {
+  margin-bottom: 0;
+}
+
+.md-typeset .grid.cards > ul > li.kb-stage-active,
+.md-typeset .grid.cards > ul > li:has(.kb-stage-active) {
+  border-color: var(--md-accent-fg-color);
+  border-left-width: 4px;
+  background-color: var(--kb-surface);
+}
+
+.kb-badge-active {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  background-color: var(--kb-green-bg);
+  color: var(--kb-green-fg);
+  border: 1px solid var(--kb-green-bd);
+  font-size: 0.64rem;
+  font-weight: 650;
+  vertical-align: middle;
+}
+
+/* --------------------------------------------------------------------------
+   MI Inline Bars & Static Inline SVG Charts
+   -------------------------------------------------------------------------- */
+.kb-bar {
+  display: inline-block;
+  width: 112px;
+  height: 9px;
+  border-radius: 3px;
+  background-color: var(--kb-chart-track);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.kb-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background-color: var(--kb-chart-primary);
+}
+
+.kb-bar__fill--primary {
+  background-color: var(--kb-chart-primary);
+}
+
+.kb-bar__fill--secondary {
+  background-color: var(--kb-chart-secondary);
+}
+
+.kb-bar__fill--green {
+  background-color: var(--kb-green-bar);
+}
+
+.kb-bar__fill--amber {
+  background-color: var(--kb-amber-bar);
+}
+
+.kb-bar__fill--red {
+  background-color: var(--kb-red-bar);
+}
+
+.kb-chart {
+  margin: 0.65rem 0 0.85rem;
+  padding: 0.75rem 0.9rem 0.6rem;
+  background-color: var(--kb-surface);
+  border: 1px solid var(--kb-border);
+  border-radius: 6px;
+}
+
+.kb-chart .kb-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  color: var(--md-default-fg-color);
+  font-family: var(--md-text-font);
+}
+
+.kb-chart .kb-svg-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.kb-chart figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* --------------------------------------------------------------------------
+   Code Blocks & Admonitions (Light/Dark)
+   -------------------------------------------------------------------------- */
+.md-typeset .admonition,
+.md-typeset details {
+  border-radius: 6px;
+  box-shadow: none;
+  border-width: 1px;
+  border-left-width: 4px;
+  font-size: 0.78rem;
+}
+
+.md-typeset pre > code {
+  border: 1px solid var(--kb-border);
+  border-radius: 6px;
+  font-size: 0.74rem;
+}
+
+/* --------------------------------------------------------------------------
+   Print-Friendly Layout (MI Dashboard & Runbooks)
+   -------------------------------------------------------------------------- */
+@media print {
+  .md-header,
+  .md-tabs,
+  .md-sidebar,
+  .md-footer,
+  .md-top,
+  .md-search {
+    display: none !important;
+  }
+
+  .md-main__inner {
+    margin: 0 !important;
+  }
+
+  .md-content {
+    max-width: 100% !important;
+  }
+
+  .md-typeset__table {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .kb-chart,
+  .kb-kpi-strip,
+  .kb-header-band,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  [data-md-color-scheme="slate"],
+  [data-md-color-scheme="default"] {
+    --md-default-bg-color: #ffffff;
+    --md-default-fg-color: #000000;
+    --md-default-fg-color--light: #334e68;
+    --md-default-fg-color--lighter: #486581;
+    --md-typeset-a-color: #0e7490;
+    --md-code-bg-color: #f1f5f9;
+    --md-code-fg-color: #0f172a;
+    --md-admonition-bg-color: #ffffff;
+    --kb-surface: #ffffff;
+    --kb-surface-subtle: #f1f5f9;
+    --kb-surface-hover: #f1f5f9;
+    --kb-border: #cbd5e1;
+    --kb-border-strong: #94a3b8;
+    --kb-green-bg: #e6f4ea;
+    --kb-green-fg: #135d34;
+    --kb-green-bd: #b7dfc5;
+    --kb-green-bar: #15803d;
+    --kb-amber-bg: #fef3c7;
+    --kb-amber-fg: #854d0e;
+    --kb-amber-bd: #f5d68a;
+    --kb-amber-bar: #b45309;
+    --kb-red-bg: #fee2e2;
+    --kb-red-fg: #991b1b;
+    --kb-red-bd: #f5b7b7;
+    --kb-red-bar: #b91c1c;
+    --kb-info-bg: #e2e8f0;
+    --kb-info-fg: #334e68;
+    --kb-info-bd: #cbd5e1;
+    --kb-info-bar: #486581;
+    --kb-chart-primary: #0e7490;
+    --kb-chart-secondary: #243b53;
+    --kb-chart-grid: #cbd5e1;
+    --kb-chart-track: #e2e8f0;
+    --kb-bar-label-fg: #ffffff;
+  }
+
+  body,
+  .md-typeset {
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Ultra-wide / 4K tuning (office 4K monitors)
+   Material already scales the root font: 125% base, 137.5% >= 100em (1600px),
+   150% >= 125em (2000px). Breakpoints below are in px of CSS viewport width.
+   -------------------------------------------------------------------------- */
+
+/* >= 2400px (4K at 150% scaling = 2560 CSS px) */
+@media screen and (min-width: 2400px) {
+  /* Root grows gently with the viewport: 24px at 2560 → capped at 28px (3840). */
+  html {
+    font-size: clamp(150%, calc(0.5vw + 11px), 175%);
+  }
+
+  .md-grid {
+    padding-inline: clamp(1.5rem, 2.5vw, 3rem);
+  }
+
+  /* Stage cards: 4 per row (Material puts the grid on .grid, ul is display:contents) */
+  .md-typeset .grid.cards.kb-stage-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* MI: each chart sits beside its table instead of a full-width strip */
+  .md-typeset .kb-chart {
+    float: left;
+    clear: left;
+    width: min(48%, 60rem);
+    margin: 0.4rem 1.5rem 1.2rem 0;
+  }
+
+  .md-typeset h2,
+  .md-typeset h3 {
+    clear: both;
+  }
+
+  /* Tables size to their content (compact number columns) instead of
+     stretching across 3000px; they still scroll if wider than the column. */
+  .md-typeset table:not([class]) {
+    width: auto;
+    min-width: min(100%, 36rem);
+    max-width: 100%;
+  }
+
+  .md-typeset .kb-chart + .md-typeset__scrollwrap,
+  .md-typeset .kb-chart + table {
+    display: flow-root;
+  }
+
+  .md-typeset .md-typeset__table,
+  .md-typeset__scrollwrap {
+    width: auto;
+  }
+}
+
+/* >= 3200px (4K at 100% = 3840 CSS px) */
+@media screen and (min-width: 3200px) {
+  /* All seven stages on one row */
+  .md-typeset .grid.cards.kb-stage-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .md-typeset .kb-chart {
+    width: min(45%, 64rem);
+  }
+}

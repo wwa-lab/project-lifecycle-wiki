@@ -1,0 +1,27 @@
+Source: inbox/2026-11-24-ff-nbs-semaphore-recurrence.msg
+Format: msg
+Subject: [FF Reviewed][P2][NBS] EOD-BATCH-09 Semaphore Lock Recurrence (INC-DEMO-4210)
+From: Sam Sample <sam.sample@example.com>
+Date: 2026-11-24
+Attachments: none
+
+---
+
+[FAKE DATA POC - Platform Support Reviewed Firefighting Summary]
+
+Incident ID: INC-DEMO-4210
+System: Nimbus Batch Scheduler (NBS)
+Severity: P2
+Date: 2026-11-24
+TTR: 45 min
+Owner: Sam Sample (sam.sample@example.com)
+
+Symptom:
+Batch job EOD-BATCH-09 stalled in WAITING_LOCK on nbs-ctrl-02.internal.example
+after EOD-PREP-04 terminated early during overnight run.
+
+Root cause: NBS EOD job chain blocked by stale semaphore lock token
+
+Resolution:
+1. Verified via nbs_ctrl.semaphore_locks_ro that owner process had exited.
+2. Released stale lock LOCK_NBS_EOD_LEDGER_09 per RB-0002 and re-triggered batch.

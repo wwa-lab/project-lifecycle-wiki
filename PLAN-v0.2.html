@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目与生产支持知识库 · 方案说明 v0.2.1</title>
+<style>
+  :root {
+    --ink: #1c1917;
+    --muted: #57534e;
+    --faint: #78716c;
+    --line: #e7e5e4;
+    --line-strong: #d6d3d1;
+    --paper: #fffefb;
+    --bg: #f5f4f0;
+    --soft: #f3f1ec;
+    --accent: #0f4c5c;
+    --accent-2: #1a6b7a;
+    --accent-soft: #e6f1f3;
+    --warn-ink: #6b4f1d;
+    --code-bg: #f4f2ed;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 1.5rem 1.15rem 2.25rem;
+  }
+  header.doc-head {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.95rem;
+  }
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.7rem;
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0 0 0.35rem;
+  }
+  .badge {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 0.72rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid #c5d5da;
+    border-radius: 999px;
+    padding: 0.08rem 0.5rem;
+  }
+  h1 {
+    font-size: 1.55rem;
+    line-height: 1.28;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.25rem;
+  }
+  .subhead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  nav.toc {
+    margin: 0.85rem 0 0;
+    padding: 0.55rem 0.75rem;
+    background: var(--soft);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  h2 {
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0.7rem 0 0.4rem;
+    padding-top: 0.7rem;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  h3 {
+    font-size: 0.95rem;
+    font-weight: 650;
+    margin: 0.75rem 0 0.3rem;
+  }
+  p { margin: 0.3rem 0; }
+  ul, ol { margin: 0.25rem 0 0.4rem; padding-left: 1.2rem; }
+  li { margin: 0.15rem 0; }
+  li ul { margin: 0.1rem 0 0.15rem; }
+  a { color: var(--accent-2); text-underline-offset: 2px; }
+  a:hover { color: var(--accent); }
+  strong { font-weight: 650; }
+  .lead {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 0.7rem 0.9rem;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 0.2rem;
+  }
+  .lead p { margin: 0.3rem 0; }
+  .lead p:first-child { margin-top: 0; }
+  .lead p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted); font-size: 0.92rem; }
+  .nowrap { white-space: nowrap; }
+  /* stages */
+  .stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0.55rem 0 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .stages li {
+    flex: 1 1 92px;
+    margin: 0;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.38rem 0.4rem 0.42rem;
+    min-width: 88px;
+    text-align: center;
+  }
+  .stages li.now {
+    background: var(--accent-soft);
+    border-color: #b7d0d6;
+  }
+  .stages .n {
+    display: block;
+    font-size: 0.66rem;
+    font-weight: 650;
+    color: var(--accent);
+  }
+  .stages .t {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 650;
+    line-height: 1.3;
+    margin-top: 0.08rem;
+  }
+  .stages .tag {
+    display: block;
+    font-size: 0.66rem;
+    color: var(--accent);
+    margin-top: 0.12rem;
+  }
+  /* scenarios */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    margin: 0.55rem 0 0.2rem;
+  }
+  @media (min-width: 680px) {
+    .cards { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.6rem 0.7rem 0.7rem;
+    background: var(--paper);
+  }
+  .card h3 { margin: 0 0 0.28rem; font-size: 0.9rem; }
+  .card p { margin: 0; font-size: 0.86rem; line-height: 1.58; color: var(--ink); }
+  .card .who {
+    font-size: 0.72rem;
+    font-weight: 650;
+    color: var(--accent);
+    margin-bottom: 0.15rem;
+  }
+  /* flow */
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.3rem 0.2rem;
+    margin: 0.6rem 0 0.3rem;
+  }
+  .flow-box {
+    flex: 1 1 114px;
+    max-width: 158px;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 0.42rem 0.4rem 0.48rem;
+    text-align: center;
+    font-size: 0.84rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  .flow-box small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+    line-height: 1.35;
+  }
+  .flow-box.agent {
+    background: var(--accent-soft);
+    border-color: #b7d0d6;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0 0.02rem;
+    flex: 0 0 auto;
+  }
+  .flow-note {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin: 0.15rem 0 0.2rem;
+    text-align: center;
+  }
+  @media (max-width: 639px) {
+    .flow { flex-direction: column; align-items: stretch; }
+    .flow-box { max-width: none; }
+    .flow-arrow { justify-content: center; transform: rotate(90deg); height: 0.85rem; }
+  }
+  /* code */
+  pre {
+    margin: 0.4rem 0 0.35rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    -webkit-overflow-scrolling: touch;
+  }
+  code, pre {
+    font-family: "SF Mono", "Segoe UI Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  p code, li code, td code {
+    font-size: 0.86em;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.02em 0.28em;
+  }
+  /* tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0.4rem 0 0.35rem;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    line-height: 1.42;
+    min-width: 500px;
+  }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.32rem 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    background: var(--soft);
+    font-weight: 650;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) td { background: #fafaf7; }
+  td.cat { font-weight: 650; white-space: nowrap; width: 4.2em; }
+  table.impl { min-width: 560px; }
+  table.impl col.m { width: 8.4em; }
+  table.impl col.s { width: 20%; }
+  table.impl td:first-child { font-weight: 650; color: var(--accent); white-space: nowrap; }
+  ol.q li { margin: 0.28rem 0; }
+  footer {
+    margin-top: 1.35rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 0.8rem;
+  }
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0; max-width: none; }
+    a { color: inherit; text-decoration: none; }
+    .card, .lead, .flow-box, pre, .table-wrap, nav.toc { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="doc-head">
+      <p class="kicker">内部方案说明 <span class="badge">v0.2.1 草案</span></p>
+      <h1>项目与生产支持知识库</h1>
+      <p class="subhead">由 agent 维护的 LLM Wiki · 覆盖 SDLC 七阶段 · 内部 Pages 静态站展示</p>
+      <nav class="toc" aria-label="目录">
+        <a href="#position">定位</a> ·
+        <a href="#pain">痛点</a> ·
+        <a href="#stages">七阶段</a> ·
+        <a href="#scenarios">场景</a> ·
+        <a href="#mail">邮件输入</a> ·
+        <a href="#arch">架构</a> ·
+        <a href="#tree">目录</a> ·
+        <a href="#fields">字段</a> ·
+        <a href="#mi">MI 报表</a> ·
+        <a href="#tools">工具</a> ·
+        <a href="#security">安全</a> ·
+        <a href="#reuse">可复用拼图</a> ·
+        <a href="#plan">实施计划</a> ·
+        <a href="#open">已定决策</a>
+      </nav>
+    </header>
+
+    <h2 id="position">1. 结论与定位</h2>
+    <div class="lead">
+      <p>做一个<strong>由 agent 维护的项目与生产支持知识库</strong>：按 Karpathy 的 LLM Wiki 模式，用互相链接的 Markdown 沉淀知识，覆盖项目 SDLC 七个阶段，在公司企业版 GitHub 的内部 Pages 上以静态站统一展示，并带浏览器本地搜索和简单 MI 报表。</p>
+      <p>这是一个<strong>独立的新项目</strong>。第一版只给 Leo 一个人用；跑顺后再向部门推广，并逐步做成更通用的方式。家里只用虚构/示例数据搭框架，真实内容只在公司内网处理。</p>
+    </div>
+
+    <h2 id="pain">2. 背景与痛点</h2>
+    <p>Leo 同时承担生产支持和项目交付。日常会收到业务侧的 production query / issue 邮件，以及每日经平台支持团队审核的权威 firefighting（FF）邮件；做项目时还要写里程碑计划、给老板的进度表和 weekly status report。这些经验目前散落在邮件和一次性处理里，缺少沉淀，同类问题容易重复劳动。</p>
+
+    <h2 id="stages">3. SDLC 七阶段</h2>
+    <p>整个项目从预算到维护共用一个知识库、同一个站点。每个阶段一个板块，阶段之间互相链接——例如一条生产 issue 可以追溯到当初的需求、设计和测试用例。框架一次搭好：七段目录、字段规范和 MI 报表位置都预留。内容按阶段逐步填，第一版先把第 7 阶段跑通——日常输入最多、反馈最快。</p>
+    <ol class="stages">
+      <li><span class="n">01</span><span class="t">预算</span></li>
+      <li><span class="n">02</span><span class="t">Discovery</span><span class="tag">Study</span></li>
+      <li><span class="n">03</span><span class="t">Build</span></li>
+      <li><span class="n">04</span><span class="t">Testing</span><span class="tag">SIT / UAT 等</span></li>
+      <li><span class="n">05</span><span class="t">Deployment</span></li>
+      <li><span class="n">06</span><span class="t">Implementation</span><span class="tag">实施</span></li>
+      <li class="now"><span class="n">07</span><span class="t">生产维护</span><span class="tag">第一版先跑通</span></li>
+    </ol>
+
+    <h2 id="scenarios">4. 核心场景</h2>
+    <p>场景 A 与 B 第一版一起做，并与场景 C 共用同一个知识库。场景 C 的看板与导出在实施计划的 M2 完成。</p>
+    <div class="cards">
+      <article class="card">
+        <div class="who">场景 A</div>
+        <h3>生产 query / issue 闭环</h3>
+        <p>业务邮件进来 → agent 查代码库，给出排查思路和查询建议 → Leo 在生产执行（<strong>人执行，agent 不碰生产</strong>）→ 把结果喂回 agent → agent 总结，写成闭环处理手册（runbook），沉淀为可复用条目。</p>
+      </article>
+      <article class="card">
+        <div class="who">场景 B</div>
+        <h3>FF 知识库</h3>
+        <p>Leo 把经审核的 FF 邮件导出为 PDF 或 <code>.msg</code> / <code>.eml</code>，放入 <code>inbox/</code> → agent 解析并整理成 FF 条目，同时关联已有 runbook 和系统页。</p>
+      </article>
+      <article class="card">
+        <div class="who">场景 C</div>
+        <h3>项目进度汇报</h3>
+        <p>里程碑和任务写成带字段的 Markdown。agent 每周根据本周改动和 Leo 的输入更新字段，生成 weekly status report 页面、进度看板和里程碑时间线；另出一版可直接复制进 Outlook 的汇报正文，以及可单独打开的 HTML 报告或简单 slides，作附件用。<strong class="nowrap">不接邮件接口。</strong></p>
+      </article>
+    </div>
+
+    <h2 id="mail">5. 邮件输入方式</h2>
+    <ul>
+      <li><strong>第一版：手动，最稳。</strong>在 Outlook 里另存 <code>.msg</code>，或导出 PDF，放入 <code>inbox/</code>。agent 解析正文和附件后，把原件归档到 <code>raw/</code>（只保留、不改）。</li>
+      <li><strong>后续可选：</strong>用 Outlook 规则或 Power Automate 把指定邮件自动存到该文件夹——前提是公司允许。后面的整理流程不用改。</li>
+      <li><strong>暂不考虑：</strong>通过 Microsoft Graph API 或 MCP 直连邮箱。需要 IT 授权，现阶段不纳入范围。</li>
+    </ul>
+
+    <h2 id="arch">6. 架构</h2>
+    <div class="flow" role="img" aria-label="数据流：raw 原件到 agent，再到 wiki，经静态站生成器发布到内部 Pages">
+      <div class="flow-box">raw/<small>原件，不可改</small></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-box agent">agent<small>按 AGENTS.md<br>ingest / query / lint</small></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-box">wiki/<small>互链 Markdown<br>每篇带 front matter</small></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-box">MkDocs Material<small>静态站生成器<br>pip 安装</small></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-box">内部 Pages<small>阅读 · 本地搜索<br>MI 报表</small></div>
+    </div>
+    <p class="flow-note">站点生成器已定为 MkDocs Material（v0.2 确认），用项目内 Python venv 安装，自带浏览器本地搜索。MI 报表由 Python 脚本在构建时从各篇 front matter 汇总生成，不需要后端。</p>
+
+    <h2 id="tree">7. 建议目录结构</h2>
+<pre><code>AGENTS.md
+.github/
+  copilot-instructions.md
+  prompts/
+    ingest-ff-mail.prompt.md
+    new-query-case.prompt.md
+    weekly-report.prompt.md
+inbox/
+raw/
+wiki/
+  01-budget/
+  02-discovery/
+  03-build/
+  04-testing/
+  05-deployment/
+  06-implementation/
+  07-maintenance/
+    runbooks/
+    ff/
+    systems/
+  project/
+    milestones/
+    tasks/
+    reports/
+mkdocs.yml     # MkDocs Material 配置，docs_dir 指向 wiki/
+scripts/       # 邮件 / PDF 解析、front matter 校验、MI 与周报生成
+site/          # mkdocs build 输出，不入库
+</code></pre>
+
+    <h2 id="fields">8. Front matter 字段规范</h2>
+    <p>字段是 MI 报表和跨阶段追溯的基础，写入 <code>AGENTS.md</code> 作为硬规则，并由校验脚本检查。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>类别</th>
+            <th>字段</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cat">通用</td>
+            <td><code>id</code>, <code>title</code>, <code>stage</code>, <code>type</code>, <code>system</code>, <code>date</code>, <code>status</code>, <code>tags</code>, <code>links</code> / <code>related</code></td>
+            <td>每篇必填。用 <code>id</code> 和 <code>links</code> 做跨阶段互链。</td>
+          </tr>
+          <tr>
+            <td class="cat">生产类</td>
+            <td><code>severity</code>, <code>root_cause</code>, <code>time_to_resolve</code>, <code>recurrence</code></td>
+            <td>用于 query / issue 手册和 FF 条目；支撑处理时长和重复问题统计。</td>
+          </tr>
+          <tr>
+            <td class="cat">项目类</td>
+            <td><code>owner</code>, <code>planned_date</code>, <code>actual_date</code>, <code>rag_status</code>, <code>risk</code></td>
+            <td>用于里程碑与任务；支撑进度看板、时间线和周报。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="mi">9. MI 报表（第一版）</h2>
+    <p>构建时自动汇总，全部在 Pages 上运行，不需要后端。第一版包含：每月 FF 数量、按系统分布、重复问题 Top 10、平均处理时长、里程碑完成情况 / RAG。</p>
+
+    <h2 id="tools">10. 工具兼容</h2>
+    <p>公司内日常使用 VS Code 的 GitHub Copilot 和 OpenCode。规则主体写在 <code>AGENTS.md</code>（OpenCode 会读取；Copilot 官方也支持仓库级 <code>AGENTS.md</code>）。另加 <code>.github/copilot-instructions.md</code> 指向它，避免两套规则打架。常用操作（录入 FF 邮件、整理 query case、出周报）做成 <code>.github/prompts/*.prompt.md</code>，在 Copilot 里调用。</p>
+    <p>站点用 <strong>MkDocs Material</strong>：公司内网 pip 可用，在项目内 <code>python3 -m venv .venv</code> 后安装，不做全局安装；<code>mkdocs build --strict</code> 作为发布前检查，输出发布到公司内部 GitHub Pages。MI 报表和周报由 <code>scripts/</code> 下的 Python 脚本在构建前生成 Markdown 页面。</p>
+    <p class="muted">后续风险：Material for MkDocs 官方已公告于 2027-05-05 停止维护（此前仍提供关键修复和安全更新），继任者是同一团队的 Zensical，可直接读取现有 <code>mkdocs.yml</code>。v1 继续用 MkDocs Material；2027 年 Q1 前评估迁移到 Zensical。内容是纯 Markdown 加 front matter，MI 和周报脚本不依赖生成器，迁移成本主要在配置和主题。</p>
+    <p class="muted">说明：Copilot 对 <code>AGENTS.md</code> 的支持需在公司环境里验证后再定最终写法。</p>
+
+    <h2 id="security">11. 安全与边界</h2>
+    <ul>
+      <li>家里搭建只用虚构 / 示例数据。</li>
+      <li>真实邮件、代码和生产数据只在公司内网、用公司批准的工具处理，不进入 Antigravity 或任何外部服务。</li>
+      <li>发布到内部 Pages 的内容不含客户敏感数据。</li>
+      <li>agent 不执行生产操作，只给建议；真正的查询和变更由 Leo 执行。</li>
+      <li>不 push、不发布，除非 Leo 批准。</li>
+    </ul>
+
+    <h2 id="reuse">12. 可复用的开源拼图</h2>
+    <p>对照公开方案后的结论：<strong>没有现成成品，按拼图自己组装。</strong>没有找到已经按 SDLC 七段铺好、又能从生产问题点回需求、设计和测试的方案。可以借用的部分如下（不列星标）。</p>
+    <ul>
+      <li><strong>写法与维护规则：</strong><a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">Karpathy LLM Wiki gist</a> 讲清了 raw / wiki / <code>AGENTS.md</code> 三层和 ingest、提问、定期 lint。<a href="https://github.com/TrueHOOHA/LLM-Wiki">TrueHOOHA/LLM-Wiki</a> 与 <a href="https://github.com/Pratiyush/llm-wiki">Pratiyush/llm-wiki</a> 提供可参考的 <code>AGENTS.md</code> 以及 ingest / query / lint 思路（后者还打出带本地搜索的静态站）。</li>
+      <li><strong>展示层（已选 MkDocs Material）：</strong><a href="https://github.com/squidfunk/mkdocs-material">MkDocs Material</a> 自带浏览器本地搜索，可发布到 Pages；<a href="https://github.com/vuejs/vitepress">VitePress</a> 作为备选未采用。MI 要在构建时自己汇总 front matter，没有现成的「按月 FF / 系统分布 / Top N / 平均处理时长」插件。</li>
+      <li><strong>追溯与模板（思路借用，不直接采用其发布栈）：</strong><a href="https://github.com/useblocks/sphinx-needs">Sphinx-Needs</a>、<a href="https://github.com/strictdoc-project/strictdoc">StrictDoc</a>、<a href="https://github.com/doorstop-dev/doorstop">Doorstop</a> 适合需求–设计–测试的 ID 链接思路；设计阶段可用 <a href="https://github.com/arc42/arc42-template">arc42</a> 与 <a href="https://github.com/adr/madr">MADR</a> 模板；生产 runbook 的信息架构可参考 <a href="https://github.com/PagerDuty/incident-response-docs">PagerDuty/incident-response-docs</a>。</li>
+      <li><strong>邮件 / PDF 入库：</strong>现成方案不成熟。<a href="https://github.com/lennartduerr/second-brain-pipeline">second-brain-pipeline</a> 能解析 EML/MSG/PDF，但项目很新；<a href="https://github.com/Sixian-Li/knowledge-base-kit">knowledge-base-kit</a> 对 PDF 更熟，许可是 AGPL，且不主打邮件。建议自写解析脚本，保留「原件进 raw、再整理进 wiki」这一层。</li>
+    </ul>
+
+    <h2 id="plan">13. 实施计划</h2>
+    <p>在 Leo 的 Mac 上，由 Antigravity（Orchestrator Neon）用示例数据搭建 → Leo-bot 验收 → Leo 搬到公司企业版 GitHub。之后再按阶段补第 1–6 段内容。</p>
+    <div class="table-wrap">
+      <table class="impl">
+        <colgroup>
+          <col class="m">
+          <col class="s">
+          <col>
+        </colgroup>
+        <thead>
+          <tr>
+            <th>里程碑</th>
+            <th>范围</th>
+            <th>验收标准</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>M0 框架</td>
+            <td><span class="nowrap">框架、规则、示例与本地预览</span></td>
+            <td>1）<code>AGENTS.md</code>、<code>copilot-instructions.md</code> 和常用 prompt 齐备，七段目录与字段规范就位；2）含一套虚构示例数据；3）本地可预览静态站，浏览器搜索可用。</td>
+          </tr>
+          <tr>
+            <td>M1 场景 A + B</td>
+            <td><span class="nowrap">生产闭环、FF 入库与 MI 页</span></td>
+            <td>1）场景 A 可从示例邮件走到一篇闭环 runbook（各 3–5 条示例）；2）场景 B 可从 <code>inbox/</code> 解析 PDF / <code>.msg</code> / <code>.eml</code> 入库并关联已有页，原件进入 <code>raw/</code>；3）MI 页能汇总每月 FF 数量、按系统分布、重复问题 Top 10、平均处理时长。</td>
+          </tr>
+          <tr>
+            <td>M2 场景 C</td>
+            <td><span class="nowrap">周报、看板与导出</span></td>
+            <td>1）里程碑 / 任务字段可更新，站点上有进度看板和里程碑时间线；2）能生成 weekly status report 页面；3）能导出可复制进 Outlook 的汇报正文，以及可单独打开的 HTML 报告或简单 slides。</td>
+          </tr>
+          <tr>
+            <td>M3 迁入公司</td>
+            <td><span class="nowrap">企业版试用 2–4 周</span></td>
+            <td>1）仓库落在公司企业版 GitHub，内部 Pages 可访问；2）用已脱敏的真实输入跑通 A / B / C，发布内容不含客户敏感数据；3）Leo 独立使用 2–4 周，并记录规则修订。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="open">14. 已定决策（v0.2，2026-11-29 确认）</h2>
+    <ol class="q">
+      <li><strong>站点生成器：MkDocs Material。</strong>已定（Leo 委托 Leo-bot 选定）。纯 Markdown 加 <code>mkdocs.yml</code>，自带离线搜索；MI 报表用 Python 在构建时汇总 front matter，与生成器同一语言。</li>
+      <li><strong>构建与发布环境：</strong>已定。公司内网 pip 可用，内部 GitHub Pages 已开通。</li>
+      <li><strong>周报格式：</strong>已定。三段式——本周完成、下周计划、风险阻塞；同时输出可复制进 Outlook 的正文和可单独打开的 HTML 附件。</li>
+      <li><strong>M0 示例数据范围：</strong>已定。场景 A、B、C 各做几条虚构数据（虚构系统名与人名，不含任何真实公司数据），先把整条流程跑通。</li>
+    </ol>
+
+    <footer>
+      版本 v0.2.1 草案 · 2026-11-29 · Leo-bot 整理
+    </footer>
+  </div>
+</body>
+</html>

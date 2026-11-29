@@ -1,0 +1,32 @@
+Subject: [Weekly Status][FAKE DATA POC] Example Corp Prod-Support & Project Update (2026-11-27)
+
+Hi Team,
+
+以下为 2026-11-21 至 2026-11-27 的项目与生产支持周报摘要（虚构 POC 示例数据）：
+
+一、本周完成
+- [MS-02] NBS Semaphore Auto-TTL Hardening (NBS, Sam Sample, 实际完成: 2026-11-25)
+- [TSK-001] Enable NBS Semaphore 15-min TTL (NBS, Sam Sample, 实际完成: 2026-11-24)
+- [TSK-002] Publish OPG Retry Backoff Config Note (OPG, Alex Example, 实际完成: 2026-11-25)
+- [TSK-003] Add ACL Replica Lag Auto-Fallback Flag (ACL, Taylor Test, 实际完成: 2026-11-26)
+
+二、下周计划 (2026-11-28 ~ 2026-12-04)
+- [MS-03] ACL Read-Replica Lag Mitigation (ACL, Pat Placeholder, 计划: 2026-12-04, RAG: AMBER)
+- [TSK-004] Complete ACL Read-Replica Sizing Review (ACL, Pat Placeholder, 计划: 2026-12-01, RAG: GREEN)
+- [TSK-005] Run NBS End-to-End Dry Run Batch (NBS, Sam Sample, 计划: 2026-12-03, RAG: AMBER)
+- [TSK-006] Stress-Test OPG Pool via Synthetic Replay (OPG, Alex Example, 计划: 2026-12-04, RAG: RED)
+
+三、风险阻塞
+- [MS-03] (AMBER, Pat Placeholder) ACL Read-Replica Lag Mitigation — ACL read-replica sizing sign-off pending capacity review
+- [MS-04] (RED, Alex Example) OPG Connection Pool Capacity Upgrade — OPG connection pool tuning blocked by upstream vendor test window delay
+- [TSK-005] (AMBER, Sam Sample) Run NBS End-to-End Dry Run Batch — Waiting on test batch schedule slot for NBS dry run
+- [TSK-006] (RED, Alex Example) Stress-Test OPG Pool via Synthetic Replay — Vendor sandbox unavailable for OPG connection pool stress test; mitigation: local synthetic replay
+- [TSK-007] (AMBER, Jordan Demo) Dual-Approve OPG DR Failover Checklist — DR failover checklist needs dual-approval from Platform Ops
+
+四、里程碑 RAG 概览
+- MS-01 OPG Ingress Retry Throttling Rollout: RAG=GREEN, Status=done, Planned=2026-10-30, Actual=2026-10-28
+- MS-02 NBS Semaphore Auto-TTL Hardening: RAG=GREEN, Status=done, Planned=2026-11-26, Actual=2026-11-25
+- MS-03 ACL Read-Replica Lag Mitigation: RAG=AMBER, Status=in-progress, Planned=2026-12-04, Actual=-
+- MS-04 OPG Connection Pool Capacity Upgrade: RAG=RED, Status=at-risk, Planned=2026-12-11, Actual=-
+
+附件：weekly-2026-11-27.html

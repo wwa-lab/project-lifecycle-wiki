@@ -1,0 +1,27 @@
+From: "Jordan Demo" <jordan.demo@example.com>
+To: "Sam Sample" <sam.sample@example.com>
+Cc: "Batch Ops" <batch-ops@example.com>
+Subject: [Business Query] NBS EOD-BATCH-09 Stuck in WAITING_LOCK State (INC-DEMO-4088)
+Date: Wed, 28 Oct 2026 22:15:00 +0800
+Message-ID: <20261028221500.demo4088@mail.internal.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi Sam,
+
+Our nightly batch chain EOD-BATCH-09 on Nimbus Batch Scheduler (NBS) has been
+sitting in WAITING_LOCK for over 40 minutes after upstream job EOD-PREP-04 aborted.
+
+Details:
+- Ticket: INC-DEMO-4088
+- System: NBS (nbs-ctrl-02.internal.example)
+- Job ID: EOD-BATCH-09
+- Lock Key: LOCK_NBS_EOD_LEDGER_09
+
+Before we clear anything manually, please advise which read-only checks we should
+run in NBS to confirm no active worker still holds LOCK_NBS_EOD_LEDGER_09.
+
+Regards,
+Jordan Demo
+Nightly Operations, Example Corp

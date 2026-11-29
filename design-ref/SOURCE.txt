@@ -1,0 +1,9 @@
+Upstream: https://github.com/anthropics/skills/tree/main/skills/frontend-design
+Installed: 2026-11-13
+License: Apache-2.0 (see LICENSE.txt)
+
+The unmodified upstream skill is available at the upstream URL above (not bundled locally).
+SKILL.md is that official text plus a Local additions section for internal
+systems, table/form density, and Chinese typography. The description in
+the front matter was extended accordingly. Per Apache-2.0, this is a
+modified file and carries a change notice at the top of SKILL.md.

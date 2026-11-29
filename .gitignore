@@ -1,0 +1,10 @@
+.venv/
+site/
+__pycache__/
+*.py[cod]
+*.bak*
+.DS_Store
+.publish.lock/
+.tmp-samples/
+
+.env

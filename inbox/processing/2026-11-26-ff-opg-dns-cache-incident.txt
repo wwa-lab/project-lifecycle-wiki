@@ -1,0 +1,21 @@
+Source: inbox/2026-11-26-ff-opg-dns-cache-incident.pdf
+Format: pdf
+Subject: [FF Reviewed][P3][OPG] Internal DNS Cache Stale Endpoint Incident (INC-DEMO-4235)
+From: Alex Example <alex.example@example.com>
+Date: 2026-11-26
+Attachments: none
+
+---
+
+[FAKE DATA POC - Firefighting Summary PDF]
+Incident ID: INC-DEMO-4235
+System: Orion Payments Gateway (OPG)
+Severity: P3
+Duration / Time to Resolve: 1.5 hours
+Symptom:
+opg-worker-01.internal.example routed webhook callbacks to retired sandbox IP
+after scheduled internal endpoint rotation, causing 12 minutes of HTTP 502 alerts.
+Root cause: Stale internal DNS cache TTL on opg-worker-01.internal.example after endpoint rotation
+中文摘要：OPG 节点本地 DNS 缓存未及时刷新，人工确认后重启本地解析缓存并恢复回调（虚构演示数据）。
+Resolution:
+Flushed worker DNS cache and verified synthetic probe TXN-EXAMPLE-93102.

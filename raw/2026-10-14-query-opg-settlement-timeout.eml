@@ -1,0 +1,28 @@
+From: "Taylor Test" <taylor.test@example.com>
+To: "Alex Example" <alex.example@example.com>
+Cc: "Ops Support" <ops-support@example.com>
+Subject: [Business Query] OPG Settlement Batch Delays for ACCT-DEMO-1042 (INC-DEMO-4012)
+Date: Wed, 14 Oct 2026 09:42:15 +0800
+Message-ID: <20261014094215.demo4012@mail.internal.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi Alex,
+
+Settlement Ops noticed that several merchant payout batches routed through
+Orion Payments Gateway (OPG) timed out between 09:10 and 09:35 today.
+
+Example affected synthetic batch:
+- Ticket: INC-DEMO-4012
+- System: OPG (opg-worker-01.internal.example)
+- Account: ACCT-DEMO-1042
+- Sample Txn: TXN-EXAMPLE-88210
+- Observed error: "HTTP 504 Gateway Timeout - upstream DB connection acquire timed out after 5000ms"
+
+Could you suggest read-only diagnostic queries we can run to check whether OPG
+settlement workers are hitting connection pool limits or slow locks?
+
+Thanks,
+Taylor Test
+Settlement Operations, Example Corp

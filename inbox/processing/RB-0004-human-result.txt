@@ -1,0 +1,10 @@
+[FAKE DATA POC - Human Operator Read-Only Query Feedback for RB-0004]
+
+1. acl_meta.replica_lag_ro (acl-read-02.internal.example):
+   lag_seconds = 195s at 10:12 UTC; dropped to 6s by 10:34 UTC after bulk posting wave finished.
+
+2. acl_meta.statement_export_ro (ACCT-DEMO-2098):
+   watermark_ts caught up to 10:30 UTC; export_status transitioned from WAITING_WATERMARK to COMPLETED.
+
+3. acl-cli ledger queue-depth --read-only:
+   queue_depth = 0 (back to normal baseline).

@@ -1,0 +1,28 @@
+From: "Taylor Test" <taylor.test@example.com>
+To: "Pat Placeholder" <pat.placeholder@example.com>
+Cc: "Ledger Ops" <ledger-ops@example.com>
+Subject: [Business Query] ACL Intraday Balance View Differs from Posting Report (INC-DEMO-4155)
+Date: Thu, 12 Nov 2026 14:20:30 +0800
+Message-ID: <20261112142030.demo4155@mail.internal.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Hi Pat,
+
+Finance Operations reported a temporary discrepancy on Atlas Customer Ledger (ACL)
+for synthetic demo account ACCT-DEMO-3099 after the 13:30 bulk posting run.
+
+Details:
+- Ticket: INC-DEMO-4155
+- System: ACL (acl-read-02.internal.example vs acl-primary-01.internal.example)
+- Account: ACCT-DEMO-3099
+- Sample Txn: TXN-EXAMPLE-91044
+- Symptom: Portal query showed balance 12,400.00 DEMO while posting export showed 15,400.00 DEMO for ~12 minutes.
+
+Could you share read-only queries to verify whether read-replica replication lag
+caused the temporary mismatch?
+
+Best,
+Taylor Test
+Finance Operations, Example Corp

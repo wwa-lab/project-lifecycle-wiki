@@ -1,0 +1,34 @@
+From: "Platform Support Review" <platform-ff@example.com>
+To: "Prod Support Team" <prod-support@example.com>
+Subject: [FF Reviewed][P2][OPG] Settlement Pool Timeout Triggered by Retry Storm (INC-DEMO-4019)
+Date: Thu, 15 Oct 2026 18:05:00 +0800
+Message-ID: <20261015180500.ff4019@mail.internal.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+[Platform Support Reviewed Firefighting Summary - FAKE DEMO DATA]
+
+Incident ID: INC-DEMO-4019
+System: Orion Payments Gateway (OPG)
+Severity: P2
+Date: 2026-10-15
+Duration / Time to Resolve: 1.8 hours
+Owner: Alex Example
+
+Symptom:
+OPG settlement workers threw HTTP 504 timeouts when downstream merchant callback
+endpoints slowed down, causing aggressive client retries that exhausted the
+gateway DB connection pool on opg-db-01.internal.example.
+
+Root Cause:
+Retry storm from upstream batch caller multiplied concurrent checkout queries,
+saturating the 60-connection OPG pool (pool_wait_ms > 5000).
+
+Resolution:
+1. Throttled retry concurrency at OPG ingress profile.
+2. Drained stuck worker threads on opg-worker-01.internal.example.
+3. Verified synthetic health check TXN-EXAMPLE-88299 succeeded.
+
+Follow-up Action:
+Track permanent pool sizing and circuit breaker fix in OPG backlog.
