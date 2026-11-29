@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,6 +99,21 @@ def _scan_site_for_ids(site_dir: Path, forbidden_ids: tuple[str, ...]) -> list[t
 
 
 class TestPortalEndToEndFixtures(unittest.TestCase):
+    def test_new_weekly_bundles_build_for_both_projects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = _create_temp_repo(tmp)
+            for project in ("beacon-ops", "harbor-ledger"):
+                subprocess.run([sys.executable, "scripts/weekly_report.py", "--project", project,
+                                "--week-ending", "2026-12-04"], cwd=repo, check=True)
+            result = _run_build(repo)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            for project in ("beacon-ops", "harbor-ledger"):
+                stem = f"weekly-{project}-2026-12-04"
+                for prefix in ("", "zh"):
+                    index = repo / "site" / prefix / "project/reports" / stem / "index.html"
+                    self.assertIn(stem + ".email.txt", index.read_text())
+                    self.assertIn(stem + ".html", index.read_text())
+
     def test_ac16_current_stage_change_isolated_to_project_x(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_repo = _create_temp_repo(tmpdir)

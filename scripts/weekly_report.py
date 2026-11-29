@@ -108,6 +108,7 @@ def render_markdown(
     *,
     project_id: str,
     report_id: str,
+    stem: str,
 ) -> str:
     date_str = week_ending.isoformat()
     week_start = (week_ending - dt.timedelta(days=6)).isoformat()
@@ -151,8 +152,8 @@ def render_markdown(
             "",
             f"> 报告周期：`{week_start}` 至 `{date_str}`（虚构 POC 数据 / Example Corp）。",
             "",
-            f"- Outlook 邮件正文：[weekly-{date_str}.email.txt](weekly-{date_str}.email.txt)",
-            f"- 独立 HTML 附件：[weekly-{date_str}.html](weekly-{date_str}.html)",
+            f"- Outlook 邮件正文：[{stem}.email.txt]({stem}.email.txt)",
+            f"- 独立 HTML 附件：[{stem}.html]({stem}.html)",
             "",
             "## 本周完成",
             "",
@@ -489,7 +490,7 @@ def main() -> int:
     html_path = REPORTS_DIR / f"{stem}.html"
 
     md_path.write_text(
-        render_markdown(week_ending, completed, next_plan, risks, milestones, project_id=project_id, report_id=report_id),
+        render_markdown(week_ending, completed, next_plan, risks, milestones, project_id=project_id, report_id=report_id, stem=stem),
         encoding="utf-8",
     )
     txt_path.write_text(
