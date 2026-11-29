@@ -406,6 +406,21 @@ links: [HUB-ROOT]
             with self.subTest(field=expected_field):
                 with tempfile.TemporaryDirectory() as tmp:
                     wiki_dir, data_dir = _write_base_fixture(Path(tmp))
+                    (wiki_dir / "reuse").mkdir(exist_ok=True)
+                    for asset_id in ("SOP-0001", "SOP-0002"):
+                        (wiki_dir / "reuse" / f"{asset_id}.md").write_text(
+                            f"""---
+id: {asset_id}
+title: Reuse Asset {asset_id}
+type: sop
+date: 2026-11-01
+published: 2026-11-01
+status: done
+tags: [reuse, sop]
+---
+""",
+                            encoding="utf-8",
+                        )
                     (wiki_dir / "reports" / "RPT-ZH-PARITY.md").write_text(base_doc, encoding="utf-8")
                     zh_doc = base_doc.replace("title: EN Title", "title: 中文标题")
                     for line in base_doc.splitlines():
@@ -578,6 +593,121 @@ scenarios: [no-such-scenario]
             self.assertNotEqual(res.returncode, 0)
             self.assertIn("no-such-scenario", res.stderr)
             self.assertIn("SOP-BAD-SCEN", res.stderr)
+
+    def test_13_translation_metadata_inheritance(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            wiki_dir, data_dir = _write_base_fixture(Path(tmp))
+            (wiki_dir / "reuse").mkdir()
+            (wiki_dir / "reuse" / "SOP-0001.md").write_text(
+                """---
+id: SOP-0001
+title: Standard Release SOP
+type: sop
+date: 2026-11-01
+published: 2026-11-01
+status: done
+tags: [reuse, sop]
+---
+""",
+                encoding="utf-8",
+            )
+            (wiki_dir / "reports" / "RPT-MIN.md").write_text(
+                """---
+id: RPT-MIN
+title: Minimal Inheritance Base
+type: report
+project: harbor-ledger
+stage: 03-build
+system: n/a
+date: 2026-11-10
+received: 2026-11-06
+published: 2026-11-10
+uses: [SOP-0001]
+status: done
+tags: [report]
+links: [HUB-ROOT]
+---
+""",
+                encoding="utf-8",
+            )
+            # Minimal .zh.md defining only id, title, and nav_title inherits the rest
+            (wiki_dir / "reports" / "RPT-MIN.zh.md").write_text(
+                """---
+id: RPT-MIN
+title: 极简继承中文标题
+nav_title: "极简继承"
+---
+
+# RPT-MIN: 极简继承中文标题
+""",
+                encoding="utf-8",
+            )
+            res = _run_validator(wiki_dir, data_dir)
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+            # Explicit mismatch must still fail
+            (wiki_dir / "reports" / "RPT-MIN.zh.md").write_text(
+                """---
+id: RPT-MIN
+title: 冲突日期中文标题
+published: 2026-11-15
+---
+""",
+                encoding="utf-8",
+            )
+            bad_res = _run_validator(wiki_dir, data_dir)
+            self.assertNotEqual(bad_res.returncode, 0)
+            self.assertIn("published", bad_res.stderr)
+
+    def test_14_uses_target_id_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            wiki_dir, data_dir = _write_base_fixture(Path(tmp))
+            # Unknown asset ID in uses -> fails
+            (wiki_dir / "reports" / "RPT-BAD-USE.md").write_text(
+                """---
+id: RPT-BAD-USE
+title: Unknown Reuse Ref
+type: report
+project: beacon-ops
+stage: 07-maintenance
+system: OPG
+date: 2026-11-15
+published: 2026-11-15
+uses: [SOP-9999]
+status: done
+tags: [report]
+links: [SYS-OPG]
+---
+""",
+                encoding="utf-8",
+            )
+            bad1 = _run_validator(wiki_dir, data_dir)
+            self.assertNotEqual(bad1.returncode, 0)
+            self.assertIn("SOP-9999", bad1.stderr)
+
+            # Known non-reuse ID (RPT-BASE) in uses -> fails
+            (wiki_dir / "reports" / "RPT-BAD-USE.md").write_text(
+                """---
+id: RPT-BAD-USE
+title: Non-Reuse Target Ref
+type: report
+project: beacon-ops
+stage: 07-maintenance
+system: OPG
+date: 2026-11-15
+published: 2026-11-15
+uses: [RPT-BASE]
+status: done
+tags: [report]
+links: [SYS-OPG]
+---
+""",
+                encoding="utf-8",
+            )
+            bad2 = _run_validator(wiki_dir, data_dir)
+            self.assertNotEqual(bad2.returncode, 0)
+            self.assertIn("RPT-BASE", bad2.stderr)
+            self.assertIn("not a reusable asset", bad2.stderr)
 
 
 if __name__ == "__main__":

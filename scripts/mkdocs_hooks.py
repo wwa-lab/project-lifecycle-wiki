@@ -23,6 +23,7 @@ from _frontmatter import (  # noqa: E402
     default_counterpart,
     is_translation_file,
     normalize_date,
+    parse_effective_frontmatter,
     parse_frontmatter,
     strip_control_chars,
 )
@@ -164,7 +165,7 @@ def _is_source_file_published(abs_src_path: str) -> bool:
     if not src_path.is_file():
         return True
 
-    meta, _body, err = parse_frontmatter(src_path)
+    meta, _body, err = parse_effective_frontmatter(src_path)
     if err is None and meta is not None and not is_published(meta):
         return False
 
@@ -354,7 +355,7 @@ def on_page_markdown(markdown: str, page, config, files):
     if not src_path.is_file():
         return markdown
 
-    meta, _body, err = parse_frontmatter(src_path)
+    meta, _body, err = parse_effective_frontmatter(src_path)
     if err is not None or meta is None:
         return markdown
     if meta.get("type") not in PUBLIC_CONTENT_TYPES or not is_published(meta):

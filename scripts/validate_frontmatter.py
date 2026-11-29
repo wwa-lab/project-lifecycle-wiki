@@ -15,6 +15,7 @@ from _frontmatter import (
     default_counterpart,
     is_translation_file,
     iter_wiki_markdown,
+    merge_translation_meta,
     normalize_date,
     parse_frontmatter,
 )
@@ -411,9 +412,11 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
 
     errors: list[str] = []
     seen_ids: dict[str, str] = {}
+    reuse_ids: set[str] = set()
     default_path_ids: dict[Path, str] = {}
     default_path_meta: dict[Path, dict[str, Any]] = {}
     pending_links: list[tuple[str, str, str]] = []
+    pending_uses: list[tuple[str, str]] = []
     missing_published_ids: list[str] = []
 
     for path in default_files:
@@ -446,6 +449,8 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
                 seen_ids[doc_id] = rel_path
                 default_path_ids[path] = doc_id
                 default_path_meta[path] = meta
+                if meta.get("type") in REUSE_TYPES and path.is_relative_to(wiki_dir / "reuse"):
+                    reuse_ids.add(doc_id)
 
         if (
             meta.get("type") in PUBLIC_CONTENT_TYPES
@@ -460,6 +465,12 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
                 for target in link_list:
                     if is_non_empty_str(target):
                         pending_links.append((rel_path, link_key, target.strip()))
+
+        uses_list = meta.get("uses")
+        if isinstance(uses_list, list):
+            for target in uses_list:
+                if is_non_empty_str(target):
+                    pending_uses.append((rel_path, target.strip()))
 
     parity_keys = ("type", "stage", "system", "project", "date", "received", "published", "uses")
     for path in translation_files:
@@ -477,17 +488,11 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
             errors.append(f"{rel_path}: {parse_err}")
             continue
 
-        errors.extend(
-            validate_record(
-                rel_path,
-                meta,
-                allowed_systems=allowed_systems,
-                configured_projects=configured_projects,
-                configured_topics=configured_topics,
-                configured_scenarios=configured_scenarios,
-                repo_root=repo_root,
-            )
-        )
+        for req_trans_key in ("id", "title"):
+            if req_trans_key not in meta or not is_non_empty_str(meta.get(req_trans_key)):
+                errors.append(
+                    f"{rel_path}: translation missing required '{req_trans_key}' field"
+                )
 
         doc_id = meta.get("id")
         if counterpart in default_path_meta:
@@ -498,6 +503,8 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
                     f"{rel_path}: translation 'id' ({doc_id!r}) must match default page '{expected_id}'"
                 )
             for parity_key in parity_keys:
+                if parity_key not in meta:
+                    continue
                 trans_val = _normalized_parity_value(meta, parity_key)
                 base_val = _normalized_parity_value(base_meta, parity_key)
                 if trans_val != base_val:
@@ -505,26 +512,58 @@ def validate_directory(wiki_dir: Path = WIKI_DIR, data_dir: Path = DEFAULT_DATA_
                         f"{rel_path}: translation '{parity_key}' ({trans_val!r}) "
                         f"must match default page ({base_val!r})"
                     )
-        elif is_non_empty_str(doc_id):
-            doc_id = doc_id.strip()
-            if doc_id in seen_ids:
-                errors.append(
-                    f"{rel_path}: duplicate id '{doc_id}' (already defined in {seen_ids[doc_id]})"
-                )
-            else:
-                seen_ids[doc_id] = rel_path
+            effective_meta = merge_translation_meta(base_meta, meta)
+        else:
+            effective_meta = meta
+            if is_non_empty_str(doc_id):
+                doc_id = doc_id.strip()
+                if doc_id in seen_ids:
+                    errors.append(
+                        f"{rel_path}: duplicate id '{doc_id}' (already defined in {seen_ids[doc_id]})"
+                    )
+                else:
+                    seen_ids[doc_id] = rel_path
+
+        errors.extend(
+            validate_record(
+                rel_path,
+                effective_meta,
+                allowed_systems=allowed_systems,
+                configured_projects=configured_projects,
+                configured_topics=configured_topics,
+                configured_scenarios=configured_scenarios,
+                repo_root=repo_root,
+            )
+        )
 
         for link_key in ("links", "related"):
-            link_list = meta.get(link_key)
+            link_list = effective_meta.get(link_key)
             if isinstance(link_list, list):
                 for target in link_list:
                     if is_non_empty_str(target):
                         pending_links.append((rel_path, link_key, target.strip()))
 
+        uses_list = effective_meta.get("uses")
+        if isinstance(uses_list, list):
+            for target in uses_list:
+                if is_non_empty_str(target):
+                    pending_uses.append((rel_path, target.strip()))
+
     for rel_path, link_key, target_id in pending_links:
         if target_id not in seen_ids:
             errors.append(
                 f"{rel_path}: '{link_key}' points to unknown id '{target_id}'"
+            )
+
+    for rel_path, target_id in pending_uses:
+        if target_id not in seen_ids:
+            errors.append(
+                f"{rel_path}: 'uses' points to unknown id '{target_id}'"
+            )
+        elif target_id not in reuse_ids:
+            errors.append(
+                f"{rel_path}: 'uses' target '{target_id}' is not a reusable asset "
+                f"(type must be in {sorted(REUSE_TYPES)})"
             )
 
     if missing_published_ids:

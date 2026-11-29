@@ -25,6 +25,36 @@ RAW_HTML_TAG_RE = re.compile(
 )
 
 
+INHERITABLE_TRANSLATION_KEYS: tuple[str, ...] = (
+    "type",
+    "stage",
+    "system",
+    "project",
+    "date",
+    "received",
+    "published",
+    "uses",
+    "status",
+    "tags",
+    "topics",
+    "scenarios",
+    "links",
+    "related",
+    "severity",
+    "root_cause",
+    "time_to_resolve",
+    "recurrence",
+    "owner",
+    "planned_date",
+    "actual_date",
+    "rag_status",
+    "risk",
+    "source_format",
+    "source_file",
+    "draft",
+)
+
+
 def is_translation_file(path: Path) -> bool:
     """Return True if path has a locale suffix such as '.zh.md'."""
     return bool(LOCALE_SUFFIX_RE.search(path.name))
@@ -35,6 +65,32 @@ def default_counterpart(path: Path) -> Path | None:
     if not is_translation_file(path):
         return None
     return path.with_name(LOCALE_SUFFIX_RE.sub(".md", path.name))
+
+
+def merge_translation_meta(
+    base_meta: dict[str, Any],
+    trans_meta: dict[str, Any],
+) -> dict[str, Any]:
+    """Return effective metadata for a translation file by inheriting omitted keys from base_meta."""
+    merged: dict[str, Any] = {
+        k: base_meta[k] for k in INHERITABLE_TRANSLATION_KEYS if k in base_meta
+    }
+    merged.update(trans_meta)
+    return merged
+
+
+def parse_effective_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
+    """Parse front matter and apply default-sibling metadata inheritance for translations."""
+    meta, body, err = parse_frontmatter(path)
+    if err is not None or meta is None:
+        return meta, body, err
+    if is_translation_file(path):
+        counterpart = default_counterpart(path)
+        if counterpart is not None and counterpart.is_file():
+            base_meta, _base_body, base_err = parse_frontmatter(counterpart)
+            if base_err is None and base_meta is not None:
+                return merge_translation_meta(base_meta, meta), body, None
+    return meta, body, None
 
 
 def parse_frontmatter(path: Path) -> tuple[dict[str, Any] | None, str, str | None]:
