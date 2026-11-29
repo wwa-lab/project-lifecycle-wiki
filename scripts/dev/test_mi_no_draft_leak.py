@@ -47,6 +47,9 @@ class TestMINoDraftLeak(unittest.TestCase):
                 self.assertNotIn(did, md)
             self.assertIsNone(DRAFT_COUNT_LEAK_RE.search(md), msg=f"Draft leak wording in {lang} MI markdown")
             self.assertNotIn("kb-status-open", md)
+            self.assertIn("Beacon Ops Platform" if lang == "en" else "灯塔运维平台", md)
+            self.assertIn("Harbor Ledger Migration" if lang == "en" else "港湾账本迁移", md)
+            self.assertIn("Counts by Project" if lang == "en" else "按项目分布", md)
 
     def test_built_site_mi_has_zero_draft_count_and_zero_draft_ids(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

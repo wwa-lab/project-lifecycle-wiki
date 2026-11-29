@@ -71,6 +71,13 @@
 | [RB-0003](../07-maintenance/runbooks/RB-0003.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | ACL 副本延迟差异 |
 | [RB-0004](../07-maintenance/runbooks/RB-0004.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | ACL 账单导出延迟 |
 
+## 按项目分布
+
+| 项目 | 已确认成果 | 系统 | Runbook | FF | 里程碑 | 任务 | 风险项 | 占比条 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [灯塔运维平台](../projects/beacon-ops.md) | 24 | 3 | 4 | 5 | 4 | 7 | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
+| [港湾账本迁移](../projects/harbor-ledger.md) | 6 | 1 | 0 | 0 | 1 | 1 | 0 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:25%"></span></span> |
+
 ## 按阶段分布
 
 | 阶段 | 页面数 | 占比条 |

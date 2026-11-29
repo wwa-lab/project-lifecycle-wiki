@@ -71,6 +71,13 @@ Confirmed resolved/closed average TTR: **2.03h** (`n=9`, confirmed `resolved`/`c
 | [RB-0003](../07-maintenance/runbooks/RB-0003.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | ACL Intraday Balance Mismatch from Replica Lag |
 | [RB-0004](../07-maintenance/runbooks/RB-0004.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | Customer Daily Statement Export Delayed |
 
+## Counts by Project
+
+| Project | Outcomes | Systems | Runbooks | FF | Milestones | Tasks | At-Risk | Distribution |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Beacon Ops Platform](../projects/beacon-ops.md) | 24 | 3 | 4 | 5 | 4 | 7 | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
+| [Harbor Ledger Migration](../projects/harbor-ledger.md) | 6 | 1 | 0 | 0 | 1 | 1 | 0 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:25%"></span></span> |
+
 ## Counts by SDLC Stage
 
 | Stage | Pages | Distribution |

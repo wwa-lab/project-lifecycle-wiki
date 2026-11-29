@@ -20,7 +20,8 @@ from _frontmatter import (
     normalize_date,
     parse_frontmatter,
 )
-from _portal_model import is_published
+from _portal_config import PortalConfigError, load_projects
+from _portal_model import PROJECT_ARTIFACT_TYPES, is_published
 
 KPI_BEGIN = "<!-- KPI:BEGIN -->"
 KPI_END = "<!-- KPI:END -->"
@@ -501,6 +502,32 @@ def render_mi_markdown(data: dict[str, Any], lang: str, mi_dir: Path = MI_DIR) -
         )
 
     # 6. Breakdown Tables (Confirmed / Published items only; AC-20 forbids draft counts on public pages)
+    project_breakdown = data.get("project_breakdown", [])
+    if project_breakdown:
+        lines.extend(
+            [
+                "",
+                "## 按项目分布" if is_zh else "## Counts by Project",
+                "",
+                "| 项目 | 已确认成果 | 系统 | Runbook | FF | 里程碑 | 任务 | 风险项 | 占比条 |"
+                if is_zh
+                else "| Project | Outcomes | Systems | Runbooks | FF | Milestones | Tasks | At-Risk | Distribution |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+            ]
+        )
+        max_proj = max((row["total"] for row in project_breakdown), default=1)
+        for row in project_breakdown:
+            label = row["name_zh"] if is_zh else row["name_en"]
+            proj_page = row.get("page_path")
+            if proj_page is not None:
+                proj_cell = f"[{escape_md_inline(label)}]({rel_link(mi_dir, proj_page)})"
+            else:
+                proj_cell = escape_md_inline(label)
+            lines.append(
+                f"| {proj_cell} | {row['total']} | {row['system']} | {row['runbook']} | {row['ff']} | "
+                f"{row['milestone']} | {row['task']} | {row['at_risk']} | {css_bar(row['total'], max_proj, 'primary')} |"
+            )
+
     lines.extend(
         [
             "",
@@ -566,7 +593,7 @@ def render_mi_markdown(data: dict[str, Any], lang: str, mi_dir: Path = MI_DIR) -
     return "\n".join(lines)
 
 
-def collect_metrics(wiki_dir: Path = WIKI_DIR) -> dict[str, Any]:
+def collect_metrics(wiki_dir: Path = WIKI_DIR, data_dir: Path | None = None) -> dict[str, Any]:
     records: list[dict[str, Any]] = []
     system_pages: dict[str, Path] = {}
 
@@ -581,6 +608,60 @@ def collect_metrics(wiki_dir: Path = WIKI_DIR) -> dict[str, Any]:
         records.append(rec)
         if rec.get("type") == "system" and rec.get("system"):
             system_pages[str(rec["system"])] = path
+
+    resolved_data = data_dir if data_dir is not None else (wiki_dir.parent / "data")
+    proj_names: dict[str, tuple[str, str]] = {}
+    ordered_pids: list[str] = []
+    proj_yaml = resolved_data / "projects.yaml"
+    if proj_yaml.is_file():
+        try:
+            proj_cfg = load_projects(proj_yaml)
+            for p in proj_cfg.projects:
+                ordered_pids.append(p.id)
+                proj_names[p.id] = (p.name_en, p.name_zh)
+        except PortalConfigError:
+            pass
+
+    by_proj_records: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in records:
+        if r.get("type") not in PROJECT_ARTIFACT_TYPES:
+            continue
+        pid = str(r.get("project") or "").strip()
+        if not pid:
+            continue
+        by_proj_records[pid].append(r)
+        if pid not in proj_names:
+            ordered_pids.append(pid)
+            proj_names[pid] = (pid, pid)
+
+    project_breakdown: list[dict[str, Any]] = []
+    for pid in ordered_pids:
+        items_p = by_proj_records.get(pid, [])
+        t_counts = Counter(str(r.get("type", "")) for r in items_p)
+        at_risk_cnt = sum(
+            1
+            for r in items_p
+            if r.get("type") in {"milestone", "task"}
+            and (r.get("rag_status") in {"amber", "red"} or r.get("status") == "at-risk")
+        )
+        proj_page = wiki_dir / "projects" / f"{pid}.md"
+        name_en, name_zh = proj_names[pid]
+        project_breakdown.append(
+            {
+                "project_id": pid,
+                "name_en": name_en,
+                "name_zh": name_zh,
+                "total": len(items_p),
+                "system": t_counts.get("system", 0),
+                "runbook": t_counts.get("runbook", 0),
+                "ff": t_counts.get("ff", 0),
+                "milestone": t_counts.get("milestone", 0),
+                "task": t_counts.get("task", 0),
+                "report": t_counts.get("report", 0),
+                "at_risk": at_risk_cnt,
+                "page_path": proj_page if proj_page.is_file() else None,
+            }
+        )
 
     stage_counts = Counter(str(r.get("stage", "hub")) for r in records)
     type_counts = Counter(str(r.get("type", "unknown")) for r in records)
@@ -660,6 +741,7 @@ def collect_metrics(wiki_dir: Path = WIKI_DIR) -> dict[str, Any]:
         "rag_counts": rag_counts,
         "milestones_at_risk": milestones_at_risk,
         "latest_month": latest_month,
+        "project_breakdown": project_breakdown,
     }
 
 
@@ -690,9 +772,13 @@ def update_hub_kpis(data: dict[str, Any]) -> list[Path]:
     return updated_paths
 
 
-def build_mi(wiki_dir: Path = WIKI_DIR, mi_dir: Path | None = None) -> list[Path]:
+def build_mi(
+    wiki_dir: Path = WIKI_DIR,
+    mi_dir: Path | None = None,
+    data_dir: Path | None = None,
+) -> list[Path]:
     target_mi_dir = mi_dir if mi_dir is not None else (wiki_dir / "mi")
-    data = collect_metrics(wiki_dir=wiki_dir)
+    data = collect_metrics(wiki_dir=wiki_dir, data_dir=data_dir)
     target_mi_dir.mkdir(parents=True, exist_ok=True)
     out_en = target_mi_dir / "index.md"
     out_zh = target_mi_dir / "index.zh.md"

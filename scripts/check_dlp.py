@@ -21,6 +21,36 @@ ADDRESSED = re.compile(rf"(?:[\w.+-]+@|https?://)({HOST})\b", re.I)
 BARE = re.compile(r"\b((?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|cloud|internal|local|corp|biz|cn|co|gov|edu|bank|uk|de|jp|info|xyz|lan|intranet))\b(?!\.[a-z])", re.I)
 V4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
 V6 = re.compile(r"(?<![\w:])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])", re.I)
+VERSION_QUAD = re.compile(r"(?i)\b(?:v|ver|version|release|build)[.\s:/=-]*(?:\d{1,3}\.){3}\d{1,3}\b")
+_MATERIAL_VENDOR_RES = (
+    re.compile(r"^assets/javascripts/lunr/.+\.js$"),
+    re.compile(r"^assets/javascripts/bundle\.[0-9a-f]+\.min\.js$"),
+    re.compile(r"^assets/javascripts/workers/search\.[0-9a-f]+\.min\.js$"),
+    re.compile(r"^assets/stylesheets/main\.[0-9a-f]+\.min\.css$"),
+    re.compile(r"^assets/stylesheets/palette\.[0-9a-f]+\.min\.css$"),
+)
+
+
+def _strip_allowed_urls(text: str) -> str:
+    for prefix in (
+        "http://www.w3.org/2000/svg",
+        "http://www.sitemaps.org/schemas/",
+        "http://www.w3.org/1999/xhtml",
+        "https://squidfunk.github.io/mkdocs-material/",
+        "https://wwa-lab.github.io/project-lifecycle-wiki/",
+        "https://wwa-lab.github.io/project-lifecycle-wiki",
+    ):
+        text = text.replace(prefix, "/")
+    deploy_url = os.environ.get("PRODKB_SITE_URL", "").strip().rstrip("/")
+    if deploy_url:
+        text = text.replace(deploy_url + "/", "/")
+        text = text.replace(deploy_url, "/")
+    return text
+
+
+def _is_material_vendor_asset(rel: Path) -> bool:
+    rel_posix = rel.as_posix()
+    return any(pat.match(rel_posix) for pat in _MATERIAL_VENDOR_RES)
 
 
 def findings(text):
@@ -34,8 +64,9 @@ def findings(text):
             if host != "example.com" and not host.endswith((".example", ".example.com", ".invalid", ".test")):
                 yield "non-fictional hostname"
                 break
+    ip_text = VERSION_QUAD.sub("", text)
     for pattern in (V4, V6):
-        for match in pattern.finditer(text):
+        for match in pattern.finditer(ip_text):
             try:
                 ip = ipaddress.ip_address(match[0])
             except ValueError:
@@ -71,16 +102,17 @@ def inspect(root, site=None):
                     content = p.read_text(encoding="utf-8")
                     # Packed SVG path coordinates can resemble dotted IPv4 addresses.
                     content = re.sub(r'\bd="[Mm][0-9MmZzLlHhVvCcSsQqTtAaEe., +\-]*"', '', content)
-                    for prefix in ("http://www.w3.org/2000/svg", "http://www.sitemaps.org/schemas/",
-                                   "http://www.w3.org/1999/xhtml",
-                                   "https://squidfunk.github.io/mkdocs-material/",
-                                   "https://wwa-lab.github.io/project-lifecycle-wiki/"):
-                        content = content.replace(prefix, "/")
-                    deploy_url = os.environ.get("PRODKB_SITE_URL", "").strip().rstrip("/")
-                    if deploy_url:
-                        content = content.replace(deploy_url + "/", "/")
+                    content = _strip_allowed_urls(content)
                     for reason in findings(content):
                         yield rel, reason
+                elif site and p.suffix.lower() in {".js", ".css"}:
+                    content = p.read_text(encoding="utf-8", errors="ignore")
+                    if _is_material_vendor_asset(rel):
+                        if KEY.search(content) or ASSIGNED_SECRET.search(content):
+                            yield rel, "credential signature"
+                    else:
+                        for reason in findings(_strip_allowed_urls(content)):
+                            yield rel, reason
                 elif not site:
                     if p.suffix.lower() not in TEXT_FORMATS:
                         yield rel, "unsupported author input"
@@ -88,6 +120,20 @@ def inspect(root, site=None):
                         for reason in findings(p.name + "\n" + p.read_text(encoding="utf-8")):
                             yield rel, reason
     if not site:
+        root_docs = [root / "mkdocs.yml", *sorted(root.glob("*.md"))]
+        for p in root_docs:
+            if not p.is_file():
+                continue
+            if p.is_symlink():
+                yield p.relative_to(root), "private path or symlink"
+                continue
+            if digest(p) in private_hashes:
+                yield p.relative_to(root), "original or processing file"
+                continue
+            content = _strip_allowed_urls(p.name + "\n" + p.read_text(encoding="utf-8"))
+            for reason in findings(content):
+                yield p.relative_to(root), reason
+
         from ingest_email import extract_source
         for p in private_files:
             content = p.read_bytes().decode("utf-8", errors="ignore")
