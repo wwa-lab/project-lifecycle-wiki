@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# publish.sh — one-shot "sync": ingest inbox/ → weekly_report → sync_nav → validate_frontmatter
-#              → build_mi → mkdocs build --strict → (explicit --publish only) mkdocs gh-deploy.
+# publish.sh — one-shot "sync": ingest inbox/ → weekly_report → validate_frontmatter → build_portal
+#              → sync_nav → build_mi → mkdocs build --strict → verify_build_output → (explicit --publish only) mkdocs gh-deploy.
 #
 # Usage:
 #   bash scripts/publish.sh               # dry-run by default (never pushes or moves inbox/)
@@ -93,13 +93,8 @@ else
   fi
 fi
 
-step "2/3 weekly_report → sync_nav → validate_frontmatter → build_mi → mkdocs build --strict (scripts/build.sh)"
-if [[ $DRY_RUN -eq 1 ]]; then
-  NO_MKDOCS_2_WARNING=1 bash scripts/build.sh || fail "build.sh (validation or strict build)"
-else
-  # Skip standalone mkdocs build here because gh-deploy --clean --strict runs the single strict build right below.
-  NO_MKDOCS_2_WARNING=1 bash scripts/build.sh --no-site-build || fail "build.sh --no-site-build (validation)"
-fi
+step "2/3 Full build & mandatory output verification gate (scripts/build.sh)"
+NO_MKDOCS_2_WARNING=1 bash scripts/build.sh || fail "build.sh (validation, strict build, or output verification gate)"
 
 step "3/3 Publish"
 if [[ $DRY_RUN -eq 1 ]]; then

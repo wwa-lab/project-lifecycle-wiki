@@ -1,4 +1,5 @@
 site_name: Prod-Support Wiki (FAKE DATA POC)
+site_url: https://wwa-lab.github.io/project-lifecycle-wiki/
 docs_dir: wiki
 site_dir: site
 

@@ -17,12 +17,16 @@ import argparse
 import datetime as dt
 import html
 from html.parser import HTMLParser
+import os
 from pathlib import Path
 import re
 import statistics
 import sys
 from typing import Any
 from urllib.parse import unquote
+import xml.etree.ElementTree as ET
+
+import yaml
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(SCRIPTS_DIR) not in sys.path:
@@ -552,6 +556,42 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
     ):
         if not required_meta_file.is_file():
             errors.append(f"Missing expected site file: {required_meta_file}")
+
+    # Validate sitemap.xml structure and absolute site_url prefix
+    sitemap_file = site_dir / "sitemap.xml"
+    if sitemap_file.is_file():
+        expected_site_url = os.environ.get("PRODKB_SITE_URL", "").strip()
+        if not expected_site_url:
+            mkdocs_cfg_path = wiki_dir.resolve().parent / "mkdocs.yml"
+            if mkdocs_cfg_path.is_file():
+                mk_cfg = yaml.safe_load(mkdocs_cfg_path.read_text(encoding="utf-8")) or {}
+                expected_site_url = str(mk_cfg.get("site_url") or "").strip()
+        if not expected_site_url:
+            errors.append("mkdocs.yml is missing 'site_url' (causes live sitemap 404)")
+        else:
+            expected_base = expected_site_url.rstrip("/") + "/"
+            try:
+                sm_root = ET.fromstring(sitemap_file.read_text(encoding="utf-8"))
+            except ET.ParseError as exc:
+                errors.append(f"Invalid XML in sitemap.xml: {exc}")
+            else:
+                locs = [
+                    (el.text or "").strip()
+                    for el in sm_root.iter()
+                    if el.tag.endswith("loc") and (el.text or "").strip()
+                ]
+                if not locs:
+                    errors.append("sitemap.xml contains zero <loc> URLs")
+                else:
+                    bad_locs = [loc for loc in locs if not loc.startswith(expected_base)]
+                    if bad_locs:
+                        errors.append(
+                            f"sitemap.xml <loc> URLs do not start with {expected_base!r}: {bad_locs[:3]}"
+                        )
+                    if expected_base not in locs:
+                        errors.append(f"sitemap.xml missing EN root URL {expected_base!r}")
+                    if f"{expected_base}zh/" not in locs:
+                        errors.append(f"sitemap.xml missing ZH root URL {expected_base + 'zh/'!r}")
     search_idx_file = site_dir / "search" / "search_index.json"
     if search_idx_file.is_file():
         search_txt = search_idx_file.read_text(encoding="utf-8")

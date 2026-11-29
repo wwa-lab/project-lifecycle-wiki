@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -38,6 +39,15 @@ def _is_source_file_published(abs_src_path: str) -> bool:
                 return False
 
     return True
+
+
+@event_priority(100)
+def on_config(config):
+    """Allow intranet/CI environments to override site_url via PRODKB_SITE_URL."""
+    override_url = os.environ.get("PRODKB_SITE_URL", "").strip()
+    if override_url:
+        config["site_url"] = override_url.rstrip("/") + "/"
+    return config
 
 
 @event_priority(100)
