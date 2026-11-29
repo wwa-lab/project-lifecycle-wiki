@@ -27,12 +27,13 @@ from _frontmatter import (
     WIKI_DIR,
     escape_md_inline,
     fenced_code_block,
-    is_translation_file,
+    iter_wiki_markdown,
     md_code_span,
     parse_frontmatter,
     sanitize_title_text,
     strip_control_chars,
 )
+from _portal_config import load_projects
 import sync_nav
 import validate_frontmatter
 
@@ -42,7 +43,6 @@ RAW_DIR = REPO_ROOT / "raw"
 MAINTENANCE_DIR = WIKI_DIR / "07-maintenance"
 DEFAULT_FF_DIR = MAINTENANCE_DIR / "ff"
 DEFAULT_RB_DIR = MAINTENANCE_DIR / "runbooks"
-SYSTEMS_DIR = MAINTENANCE_DIR / "systems"
 
 FF_ID_RE = re.compile(r"^FF-(\d{4})-(\d{4})\.md$")
 RB_ID_RE = re.compile(r"^RB-(\d{4})\.md$")
@@ -370,27 +370,6 @@ def write_normalised_txt(extracted: ExtractedEmail) -> Path:
     return out_path
 
 
-def load_systems() -> list[dict[str, Any]]:
-    systems: list[dict[str, Any]] = []
-    if not SYSTEMS_DIR.exists():
-        return systems
-    for path in sorted(SYSTEMS_DIR.glob("*.md")):
-        if is_translation_file(path):
-            continue
-        meta, _body, err = parse_frontmatter(path)
-        if err or not meta:
-            continue
-        systems.append(
-            {
-                "id": str(meta.get("id", "")),
-                "system": str(meta.get("system", "")),
-                "title": str(meta.get("title", "")),
-                "path": path,
-            }
-        )
-    return systems
-
-
 def infer_system(text: str, systems: list[dict[str, Any]]) -> tuple[str, str]:
     for sys_rec in systems:
         code = sys_rec["system"]
@@ -464,25 +443,10 @@ def jaccard(a: set[str], b: set[str]) -> float:
 
 def load_existing_maintenance_pages() -> list[dict[str, Any]]:
     pages: list[dict[str, Any]] = []
-    for folder in (DEFAULT_FF_DIR, DEFAULT_RB_DIR, SYSTEMS_DIR):
-        if not folder.exists():
-            continue
-        for path in sorted(folder.glob("*.md")):
-            if is_translation_file(path):
-                continue
-            meta, _body, err = parse_frontmatter(path)
-            if err or not meta:
-                continue
-            rec = dict(meta)
-            rec["_path"] = path
-            pages.append(rec)
-    idx_page = MAINTENANCE_DIR / "index.md"
-    if idx_page.exists():
-        meta, _body, err = parse_frontmatter(idx_page)
+    for path in iter_wiki_markdown():
+        meta, _body, err = parse_frontmatter(path)
         if not err and meta:
-            rec = dict(meta)
-            rec["_path"] = idx_page
-            pages.append(rec)
+            pages.append({**meta, "_path": path})
     return pages
 
 
@@ -623,6 +587,7 @@ def render_draft_markdown(
     recurrence: int,
     links: list[str],
     existing_pages: list[dict[str, Any]],
+    project: str,
     source_rel: str | None = None,
 ) -> str:
     raw_rel = source_rel or f"raw/{extracted.source_path.name}"
@@ -648,6 +613,8 @@ def render_draft_markdown(
         f"type: {'ff' if kind == 'ff' else 'runbook'}",
         f"system: {system_code}",
         f"date: {extracted.date_str}",
+        f"received: {extracted.date_str}",
+        f"project: {project}",
         "status: open",
         "tags:",
         *[f"  - {t}" for t in tags],
@@ -746,6 +713,7 @@ def process_one(
     explicit_id: str | None = None,
     out_dir_override: Path | None = None,
     reserved_ids: set[str] | None = None,
+    project: str | None = None,
 ) -> int:
     if not src.exists() or not src.is_file():
         print(f"ERROR: Input file not found: {src}", file=sys.stderr)
@@ -773,12 +741,20 @@ def process_one(
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    systems = load_systems()
     existing_pages = load_existing_maintenance_pages()
 
+    cfg = load_projects()
+    systems = [p for p in existing_pages if p.get("type") == "system"
+               and (not project or p.get("project") == project)]
     combined = f"{extracted.subject}\n{extracted.body}"
     kind = infer_kind(kind_arg, extracted.subject, extracted.body)
     system_code, sys_link = infer_system(combined, systems)
+    if project is None:
+        project = next((p.get("project") for p in systems if p["id"] == sys_link), None)
+        project = project or cfg.weekly_report_project
+    if project not in cfg.by_id:
+        print("ERROR: Choose a configured --project", file=sys.stderr)
+        return 1
     severity = infer_severity(combined)
     root_cause = infer_root_cause(extracted.body)
     ttr = infer_ttr(combined)
@@ -799,12 +775,16 @@ def process_one(
     else:
         out_dir = DEFAULT_FF_DIR if kind == "ff" else DEFAULT_RB_DIR
 
+    occupied = {p["id"] for p in existing_pages} | (reserved_ids or set())
+    if explicit_id in occupied:
+        print("ERROR: ID already exists", file=sys.stderr)
+        return 1
     if explicit_id:
         doc_id = explicit_id
     elif kind == "ff":
-        doc_id = next_ff_id(out_dir, year, reserved_ids=reserved_ids)
+        doc_id = next_ff_id(out_dir, year, reserved_ids=occupied)
     else:
-        doc_id = next_rb_id(out_dir, reserved_ids=reserved_ids)
+        doc_id = next_rb_id(out_dir, reserved_ids=occupied)
 
     if reserved_ids is not None:
         reserved_ids.add(doc_id)
@@ -841,6 +821,7 @@ def process_one(
         links=links,
         existing_pages=existing_pages,
         source_rel=source_rel,
+        project=project,
     )
 
     # Validate generated YAML front matter before printing dry-run output or writing/moving files.
@@ -939,6 +920,7 @@ def main() -> int:
         help="Write processing text and wiki page without moving original to raw/",
     )
     parser.add_argument("--id", dest="explicit_id", help="Explicit ID (single-file mode only)")
+    parser.add_argument("--project", help="Configured project ID (default: infer from system)")
     parser.add_argument("--out-dir", type=Path, help="Override output directory (single-file mode only)")
     args = parser.parse_args()
 
@@ -974,6 +956,7 @@ def main() -> int:
                 dry_run=args.dry_run,
                 no_move=args.no_move,
                 reserved_ids=reserved_ids,
+                project=args.project,
             )
             if res != 0:
                 rc = res
@@ -990,6 +973,7 @@ def main() -> int:
         no_move=args.no_move,
         explicit_id=args.explicit_id,
         out_dir_override=args.out_dir,
+        project=args.project,
     )
     if not args.dry_run and res == 0:
         sync_nav.sync_all()
