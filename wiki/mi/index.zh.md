@@ -1,11 +1,11 @@
 # MI 统计看板 (Build-Time Management Information)
 
-!!! info "构建时自动生成（纯离线静态报表）"
-    本页面由 `scripts/build_mi.py` 在构建时聚合 `wiki/`（不含 `wiki/mi/`）的 YAML front matter 生成，包含静态内联 SVG 图表与明细表，无需后端数据库或外部脚本。
+!!! info "构建时自动生成（仅统计已确认条目）"
+    本页面由 `scripts/build_mi.py` 在构建时聚合 `wiki/`（不含 `wiki/mi/`）中**已确认并发布**的 YAML front matter 生成（草稿及未闭环条目已在构建期过滤，不输出任何草稿计数），包含静态内联 SVG 图表与明细表，无需后端数据库或外部脚本。
 
-<div class="kb-kpi-strip" role="region" aria-label="核心运维与项目 KPI 摘要"><div class="kb-kpi"><div class="kb-kpi__value">5</div><div class="kb-kpi__label">累计 FF 事件</div><div class="kb-kpi__sub">全部已归档与跟踪事件</div></div><div class="kb-kpi kb-kpi--warn"><div class="kb-kpi__value">7</div><div class="kb-kpi__label">待处理 / 草稿</div><div class="kb-kpi__sub">status=open 或 draft 标签</div></div><div class="kb-kpi"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">本月新增 FF</div><div class="kb-kpi__sub">统计月份 2026-11</div></div><div class="kb-kpi"><div class="kb-kpi__value">2.03h</div><div class="kb-kpi__label">平均处置时长</div><div class="kb-kpi__sub">已闭环样本均值 (n=9)</div></div><div class="kb-kpi kb-kpi--alert"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">风险里程碑</div><div class="kb-kpi__sub">Red 1 / Amber 1</div></div></div>
+<div class="kb-kpi-strip" role="region" aria-label="核心运维与项目 KPI 摘要"><div class="kb-kpi"><div class="kb-kpi__value">5</div><div class="kb-kpi__label">累计 FF 事件</div><div class="kb-kpi__sub">已确认并归档的 FF 事件</div></div><div class="kb-kpi"><div class="kb-kpi__value">4</div><div class="kb-kpi__label">已闭环 Runbook</div><div class="kb-kpi__sub">已确认并发布</div></div><div class="kb-kpi"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">本月新增 FF</div><div class="kb-kpi__sub">统计月份 2026-11</div></div><div class="kb-kpi"><div class="kb-kpi__value">2.03h</div><div class="kb-kpi__label">平均处置时长</div><div class="kb-kpi__sub">已闭环样本均值 (n=9)</div></div><div class="kb-kpi kb-kpi--alert"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">风险里程碑</div><div class="kb-kpi__sub">Red 1 / Amber 1</div></div></div>
 
-- **知识库页面总数（不含 MI）：** 68 | **闭环 Runbook：** 5 | **项目里程碑：** 5 | **项目任务：** 8
+- **已确认页面总数（不含 MI）：** 61 | **闭环 Runbook：** 4 | **项目里程碑：** 5 | **项目任务：** 8
 
 ## 每月 FF 事件数量
 
@@ -29,9 +29,9 @@
 
 ## 按系统平均处理时长
 
-全库已闭环样本平均处置时长：**2.03h**（`n=9`，不含 `open`、`draft` 或 `TTR <= 0` 条目）。
+已确认且已闭环样本平均处置时长：**2.03h**（`n=9`，仅统计 `resolved`/`closed` 且 `TTR > 0` 的已确认条目）。
 
-<figure class="kb-chart"><svg class="kb-svg" viewBox="0 0 640 126" width="100%" role="img" aria-label="按系统平均处置时长（小时）" xmlns="http://www.w3.org/2000/svg"><title>按系统平均处置时长（小时）</title><text x="64" y="35.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">ACL</text><rect x="76" y="23.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="23.0" width="476.0" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="35.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">2.58h (n=3)</text><text x="64" y="69.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">OPG</text><rect x="76" y="57.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="57.0" width="345.5" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="69.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.88h (n=4)</text><text x="64" y="103.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">NBS</text><rect x="76" y="91.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="91.0" width="276.4" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="103.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.50h (n=2)</text></svg><figcaption>图 3：各系统已闭环 Runbook 与 FF 平均处理耗时（不含 open/draft/0h）</figcaption></figure>
+<figure class="kb-chart"><svg class="kb-svg" viewBox="0 0 640 126" width="100%" role="img" aria-label="按系统平均处置时长（小时）" xmlns="http://www.w3.org/2000/svg"><title>按系统平均处置时长（小时）</title><text x="64" y="35.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">ACL</text><rect x="76" y="23.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="23.0" width="476.0" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="35.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">2.58h (n=3)</text><text x="64" y="69.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">OPG</text><rect x="76" y="57.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="57.0" width="345.5" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="69.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.88h (n=4)</text><text x="64" y="103.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">NBS</text><rect x="76" y="91.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="91.0" width="276.4" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="103.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.50h (n=2)</text></svg><figcaption>图 3：各系统已闭环 Runbook 与 FF 平均处理耗时（仅含已确认且 TTR &gt; 0 条目）</figcaption></figure>
 
 | 系统 | 样本数 (已闭环) | 平均耗时 (小时) | 对比 |
 | --- | ---: | ---: | --- |
@@ -71,38 +71,34 @@
 | [RB-0003](../07-maintenance/runbooks/RB-0003.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | ACL 副本延迟差异 |
 | [RB-0004](../07-maintenance/runbooks/RB-0004.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | ACL 账单导出延迟 |
 
-## 待处理草稿与未闭环条目（门闩隔离计数）
-
-- 当前共有 **7** 条未通过发布门闩的草稿条目（按构建期门闩规则仅显示总数，不列出草稿 ID 或链接）。
-
 ## 按阶段分布
 
 | 阶段 | 页面数 | 占比条 |
 | --- | ---: | --- |
-| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:8%"></span></span> |
-| `02-discovery` | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:15%"></span></span> |
-| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:12%"></span></span> |
+| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:9%"></span></span> |
+| `02-discovery` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
+| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
 | `04-testing` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `05-deployment` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `06-implementation` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
-| `07-maintenance` | 16 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:62%"></span></span> |
-| `hub` | 26 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
-| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:54%"></span></span> |
+| `07-maintenance` | 13 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:57%"></span></span> |
+| `hub` | 23 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
+| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:61%"></span></span> |
 
 ## 按类型分布
 
 | 类型 | 页面数 | 占比条 |
 | --- | ---: | --- |
-| <span class="kb-pill kb-type-ff">ff</span> | 7 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:70%"></span></span> |
+| <span class="kb-pill kb-type-ff">ff</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
 | <span class="kb-pill kb-type-flow">flow</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
 | <span class="kb-pill kb-type-hub">hub</span> | 10 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:100%"></span></span> |
 | <span class="kb-pill kb-type-milestone">milestone</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-prompt">prompt</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-prompt">prompt</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
 | <span class="kb-pill kb-type-reference">reference</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-report">report</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-research-note">research-note</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
-| <span class="kb-pill kb-type-runbook">runbook</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-skill">skill</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-report">report</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-research-note">research-note</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
+| <span class="kb-pill kb-type-runbook">runbook</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-skill">skill</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
 | <span class="kb-pill kb-type-sop">sop</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
 | <span class="kb-pill kb-type-stage-index">stage-index</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:80%"></span></span> |
 | <span class="kb-pill kb-type-study">study</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
@@ -117,7 +113,6 @@
 | <span class="kb-pill kb-status-closed">closed</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:17%"></span></span> |
 | <span class="kb-pill kb-status-done">done</span> | 24 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
 | <span class="kb-pill kb-status-in-progress">in-progress</span> | 19 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:79%"></span></span> |
-| <span class="kb-pill kb-status-open">open</span> | 7 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:29%"></span></span> |
 | <span class="kb-pill kb-status-planned">planned</span> | 7 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:29%"></span></span> |
 | <span class="kb-pill kb-status-resolved">resolved</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:21%"></span></span> |
 

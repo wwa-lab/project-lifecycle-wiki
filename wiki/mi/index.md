@@ -1,11 +1,11 @@
 # Management Information (MI) Dashboard
 
-!!! info "Generated at build time (offline static report)"
-    This page is generated during `scripts/build_mi.py` from YAML front matter across `wiki/` (excluding `wiki/mi/`), using inline SVG charts and dense tables with zero external dependencies.
+!!! info "Generated at build time (confirmed entries only)"
+    This page is generated during `scripts/build_mi.py` from **confirmed & published** YAML front matter across `wiki/` (excluding `wiki/mi/`). Unpublished drafts and open items are excluded at build time with zero draft inventory or counts emitted.
 
-<div class="kb-kpi-strip" role="region" aria-label="Key Operational and Project KPIs"><div class="kb-kpi"><div class="kb-kpi__value">5</div><div class="kb-kpi__label">Total FF Incidents</div><div class="kb-kpi__sub">All tracked firefighting cases</div></div><div class="kb-kpi kb-kpi--warn"><div class="kb-kpi__value">7</div><div class="kb-kpi__label">Open Drafts / Items</div><div class="kb-kpi__sub">status=open or tagged draft</div></div><div class="kb-kpi"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">FF This Month</div><div class="kb-kpi__sub">Latest month 2026-11</div></div><div class="kb-kpi"><div class="kb-kpi__value">2.03h</div><div class="kb-kpi__label">Average TTR</div><div class="kb-kpi__sub">Resolved/closed (n=9)</div></div><div class="kb-kpi kb-kpi--alert"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">Milestones at Risk</div><div class="kb-kpi__sub">Red 1 / Amber 1</div></div></div>
+<div class="kb-kpi-strip" role="region" aria-label="Key Operational and Project KPIs"><div class="kb-kpi"><div class="kb-kpi__value">5</div><div class="kb-kpi__label">Confirmed FF Incidents</div><div class="kb-kpi__sub">Published firefighting cases</div></div><div class="kb-kpi"><div class="kb-kpi__value">4</div><div class="kb-kpi__label">Confirmed Runbooks</div><div class="kb-kpi__sub">Published &amp; closed/resolved</div></div><div class="kb-kpi"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">FF This Month</div><div class="kb-kpi__sub">Latest month 2026-11</div></div><div class="kb-kpi"><div class="kb-kpi__value">2.03h</div><div class="kb-kpi__label">Average TTR</div><div class="kb-kpi__sub">Resolved/closed (n=9)</div></div><div class="kb-kpi kb-kpi--alert"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">Milestones at Risk</div><div class="kb-kpi__sub">Red 1 / Amber 1</div></div></div>
 
-- **Total Wiki Pages (excl. MI):** 68 | **Runbooks:** 5 | **Milestones:** 5 | **Tasks:** 8
+- **Confirmed Wiki Pages (excl. MI):** 61 | **Runbooks:** 4 | **Milestones:** 5 | **Tasks:** 8
 
 ## Firefighting Incidents per Month
 
@@ -29,9 +29,9 @@
 
 ## Average Time to Resolve (TTR) by System
 
-Overall resolved/closed average TTR: **2.03h** (`n=9`, excluding `open`, `draft`, and `TTR <= 0` items).
+Confirmed resolved/closed average TTR: **2.03h** (`n=9`, confirmed `resolved`/`closed` items with `TTR > 0`).
 
-<figure class="kb-chart"><svg class="kb-svg" viewBox="0 0 640 126" width="100%" role="img" aria-label="Average TTR by System (Hours)" xmlns="http://www.w3.org/2000/svg"><title>Average TTR by System (Hours)</title><text x="64" y="35.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">ACL</text><rect x="76" y="23.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="23.0" width="476.0" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="35.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">2.58h (n=3)</text><text x="64" y="69.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">OPG</text><rect x="76" y="57.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="57.0" width="345.5" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="69.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.88h (n=4)</text><text x="64" y="103.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">NBS</text><rect x="76" y="91.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="91.0" width="276.4" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="103.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.50h (n=2)</text></svg><figcaption>Chart 3: Mean hours to resolve for resolved/closed Runbooks and FF entries (excl. open/draft/0h)</figcaption></figure>
+<figure class="kb-chart"><svg class="kb-svg" viewBox="0 0 640 126" width="100%" role="img" aria-label="Average TTR by System (Hours)" xmlns="http://www.w3.org/2000/svg"><title>Average TTR by System (Hours)</title><text x="64" y="35.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">ACL</text><rect x="76" y="23.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="23.0" width="476.0" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="35.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">2.58h (n=3)</text><text x="64" y="69.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">OPG</text><rect x="76" y="57.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="57.0" width="345.5" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="69.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.88h (n=4)</text><text x="64" y="103.0" text-anchor="end" fill="currentColor" font-size="12" font-weight="600" class="kb-svg-num">NBS</text><rect x="76" y="91.0" width="476" height="16" rx="3" fill="var(--kb-chart-track)" /><rect x="76" y="91.0" width="276.4" height="16" rx="3" fill="var(--kb-chart-secondary)" /><text x="562" y="103.0" text-anchor="start" fill="currentColor" font-size="12" class="kb-svg-num">1.50h (n=2)</text></svg><figcaption>Chart 3: Mean hours to resolve for confirmed resolved/closed Runbooks and FF entries (TTR &gt; 0)</figcaption></figure>
 
 | System | Samples (Resolved/Closed) | Avg TTR (h) | Comparison |
 | --- | ---: | ---: | --- |
@@ -71,38 +71,34 @@ Overall resolved/closed average TTR: **2.03h** (`n=9`, excluding `open`, `draft`
 | [RB-0003](../07-maintenance/runbooks/RB-0003.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | ACL Intraday Balance Mismatch from Replica Lag |
 | [RB-0004](../07-maintenance/runbooks/RB-0004.md) | <span class="kb-pill kb-type-runbook">runbook</span> | `ACL` | <span class="kb-pill kb-sev-p3">P3</span> | 1 | Customer Daily Statement Export Delayed |
 
-## Gated Draft & Open Items (Count Only)
-
-- **7** gated draft/open items are excluded at build time (count only; IDs and links are omitted).
-
 ## Counts by SDLC Stage
 
 | Stage | Pages | Distribution |
 | --- | ---: | --- |
-| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:8%"></span></span> |
-| `02-discovery` | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:15%"></span></span> |
-| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:12%"></span></span> |
+| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:9%"></span></span> |
+| `02-discovery` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
+| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
 | `04-testing` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `05-deployment` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `06-implementation` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
-| `07-maintenance` | 16 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:62%"></span></span> |
-| `hub` | 26 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
-| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:54%"></span></span> |
+| `07-maintenance` | 13 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:57%"></span></span> |
+| `hub` | 23 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
+| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:61%"></span></span> |
 
 ## Counts by Page Type
 
 | Type | Pages | Distribution |
 | --- | ---: | --- |
-| <span class="kb-pill kb-type-ff">ff</span> | 7 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:70%"></span></span> |
+| <span class="kb-pill kb-type-ff">ff</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
 | <span class="kb-pill kb-type-flow">flow</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
 | <span class="kb-pill kb-type-hub">hub</span> | 10 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:100%"></span></span> |
 | <span class="kb-pill kb-type-milestone">milestone</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-prompt">prompt</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-prompt">prompt</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
 | <span class="kb-pill kb-type-reference">reference</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-report">report</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-research-note">research-note</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
-| <span class="kb-pill kb-type-runbook">runbook</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-skill">skill</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-report">report</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-research-note">research-note</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
+| <span class="kb-pill kb-type-runbook">runbook</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
+| <span class="kb-pill kb-type-skill">skill</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
 | <span class="kb-pill kb-type-sop">sop</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
 | <span class="kb-pill kb-type-stage-index">stage-index</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:80%"></span></span> |
 | <span class="kb-pill kb-type-study">study</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
@@ -117,7 +113,6 @@ Overall resolved/closed average TTR: **2.03h** (`n=9`, excluding `open`, `draft`
 | <span class="kb-pill kb-status-closed">closed</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:17%"></span></span> |
 | <span class="kb-pill kb-status-done">done</span> | 24 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
 | <span class="kb-pill kb-status-in-progress">in-progress</span> | 19 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:79%"></span></span> |
-| <span class="kb-pill kb-status-open">open</span> | 7 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:29%"></span></span> |
 | <span class="kb-pill kb-status-planned">planned</span> | 7 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:29%"></span></span> |
 | <span class="kb-pill kb-status-resolved">resolved</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:21%"></span></span> |
 

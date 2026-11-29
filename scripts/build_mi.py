@@ -232,7 +232,7 @@ def replace_marker_block(text: str, begin_marker: str, end_marker: str, content:
 
 def render_kpi_strip(
     total_ff: int,
-    open_drafts: int,
+    confirmed_runbooks: int,
     latest_month: str,
     ff_this_month: int,
     avg_ttr: float,
@@ -242,15 +242,14 @@ def render_kpi_strip(
     amber_cnt: int,
     lang: str,
 ) -> str:
-    drafts_cls = " kb-kpi--warn" if open_drafts > 0 else ""
     risk_cls = " kb-kpi--alert" if red_cnt > 0 else (" kb-kpi--warn" if amber_cnt > 0 else "")
     month_label = latest_month or "-"
     ttr_display = f"{avg_ttr:.2f}h" if avg_ttr_n > 0 else "-"
 
     if lang == "zh":
         cards = [
-            ("kb-kpi", str(total_ff), "累计 FF 事件", "全部已归档与跟踪事件"),
-            (f"kb-kpi{drafts_cls}", str(open_drafts), "待处理 / 草稿", "status=open 或 draft 标签"),
+            ("kb-kpi", str(total_ff), "累计 FF 事件", "已确认并归档的 FF 事件"),
+            ("kb-kpi", str(confirmed_runbooks), "已闭环 Runbook", "已确认并发布"),
             ("kb-kpi", str(ff_this_month), "本月新增 FF", f"统计月份 {month_label}"),
             ("kb-kpi", ttr_display, "平均处置时长", f"已闭环样本均值 (n={avg_ttr_n})"),
             (f"kb-kpi{risk_cls}", str(milestones_at_risk), "风险里程碑", f"Red {red_cnt} / Amber {amber_cnt}"),
@@ -258,8 +257,8 @@ def render_kpi_strip(
         region_label = "核心运维与项目 KPI 摘要"
     else:
         cards = [
-            ("kb-kpi", str(total_ff), "Total FF Incidents", "All tracked firefighting cases"),
-            (f"kb-kpi{drafts_cls}", str(open_drafts), "Open Drafts / Items", "status=open or tagged draft"),
+            ("kb-kpi", str(total_ff), "Confirmed FF Incidents", "Published firefighting cases"),
+            ("kb-kpi", str(confirmed_runbooks), "Confirmed Runbooks", "Published & closed/resolved"),
             ("kb-kpi", str(ff_this_month), "FF This Month", f"Latest month {month_label}"),
             ("kb-kpi", ttr_display, "Average TTR", f"Resolved/closed (n={avg_ttr_n})"),
             (f"kb-kpi{risk_cls}", str(milestones_at_risk), "Milestones at Risk", f"Red {red_cnt} / Amber {amber_cnt}"),
@@ -277,7 +276,7 @@ def render_kpi_strip(
     return f'<div class="kb-kpi-strip" role="region" aria-label="{esc(region_label)}">{items_html}</div>'
 
 
-def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
+def render_mi_markdown(data: dict[str, Any], lang: str, mi_dir: Path = MI_DIR) -> str:
     records = data["records"]
     system_pages = data["system_pages"]
     stage_counts = data["stage_counts"]
@@ -289,7 +288,6 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
     recurring = data["recurring"]
     avg_items = data["avg_items"]
     source_format_counts = data["source_format_counts"]
-    draft_open_items = data["draft_open_items"]
     rag_counts = data["rag_counts"]
     milestone_records = data["milestone_records"]
     avg_ttr = data["avg_ttr"]
@@ -304,8 +302,8 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
             [
                 "# MI 统计看板 (Build-Time Management Information)",
                 "",
-                '!!! info "构建时自动生成（纯离线静态报表）"',
-                "    本页面由 `scripts/build_mi.py` 在构建时聚合 `wiki/`（不含 `wiki/mi/`）的 YAML front matter 生成，包含静态内联 SVG 图表与明细表，无需后端数据库或外部脚本。",
+                '!!! info "构建时自动生成（仅统计已确认条目）"',
+                "    本页面由 `scripts/build_mi.py` 在构建时聚合 `wiki/`（不含 `wiki/mi/`）中**已确认并发布**的 YAML front matter 生成（草稿及未闭环条目已在构建期过滤，不输出任何草稿计数），包含静态内联 SVG 图表与明细表，无需后端数据库或外部脚本。",
                 "",
             ]
         )
@@ -314,8 +312,8 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
             [
                 "# Management Information (MI) Dashboard",
                 "",
-                '!!! info "Generated at build time (offline static report)"',
-                "    This page is generated during `scripts/build_mi.py` from YAML front matter across `wiki/` (excluding `wiki/mi/`), using inline SVG charts and dense tables with zero external dependencies.",
+                '!!! info "Generated at build time (confirmed entries only)"',
+                "    This page is generated during `scripts/build_mi.py` from **confirmed & published** YAML front matter across `wiki/` (excluding `wiki/mi/`). Unpublished drafts and open items are excluded at build time with zero draft inventory or counts emitted.",
                 "",
             ]
         )
@@ -323,7 +321,7 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
     lines.append(
         render_kpi_strip(
             total_ff=len(ff_records),
-            open_drafts=len(draft_open_items),
+            confirmed_runbooks=type_counts.get("runbook", 0),
             latest_month=latest_month,
             ff_this_month=ff_by_month.get(latest_month, 0) if latest_month else 0,
             avg_ttr=avg_ttr,
@@ -338,11 +336,11 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
 
     if is_zh:
         lines.append(
-            f"- **知识库页面总数（不含 MI）：** {len(records)} | **闭环 Runbook：** {type_counts.get('runbook', 0)} | **项目里程碑：** {len(milestone_records)} | **项目任务：** {type_counts.get('task', 0)}"
+            f"- **已确认页面总数（不含 MI）：** {len(records)} | **闭环 Runbook：** {type_counts.get('runbook', 0)} | **项目里程碑：** {len(milestone_records)} | **项目任务：** {type_counts.get('task', 0)}"
         )
     else:
         lines.append(
-            f"- **Total Wiki Pages (excl. MI):** {len(records)} | **Runbooks:** {type_counts.get('runbook', 0)} | **Milestones:** {len(milestone_records)} | **Tasks:** {type_counts.get('task', 0)}"
+            f"- **Confirmed Wiki Pages (excl. MI):** {len(records)} | **Runbooks:** {type_counts.get('runbook', 0)} | **Milestones:** {len(milestone_records)} | **Tasks:** {type_counts.get('task', 0)}"
         )
 
     # 1. Monthly FF Chart + Table
@@ -384,7 +382,7 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
     max_sys_ff = max(ff_by_system.values(), default=1)
     for sys_code, cnt in sys_ff_sorted:
         sys_cell = (
-            f"[{sys_code}]({rel_link(MI_DIR, system_pages[sys_code])})"
+            f"[{sys_code}]({rel_link(mi_dir, system_pages[sys_code])})"
             if sys_code in system_pages
             else f"`{sys_code}`"
         )
@@ -396,9 +394,9 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
         for sys_code, sample_n, avg_val in sorted(avg_items, key=lambda x: (-x[2], x[0]))
     ]
     ttr_summary = (
-        f"全库已闭环样本平均处置时长：**{avg_ttr:.2f}h**（`n={avg_ttr_n}`，不含 `open`、`draft` 或 `TTR <= 0` 条目）。"
+        f"已确认且已闭环样本平均处置时长：**{avg_ttr:.2f}h**（`n={avg_ttr_n}`，仅统计 `resolved`/`closed` 且 `TTR > 0` 的已确认条目）。"
         if is_zh
-        else f"Overall resolved/closed average TTR: **{avg_ttr:.2f}h** (`n={avg_ttr_n}`, excluding `open`, `draft`, and `TTR <= 0` items)."
+        else f"Confirmed resolved/closed average TTR: **{avg_ttr:.2f}h** (`n={avg_ttr_n}`, confirmed `resolved`/`closed` items with `TTR > 0`)."
     )
     lines.extend(
         [
@@ -410,9 +408,9 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
             svg_horizontal_bars(
                 ttr_chart_items,
                 "按系统平均处置时长（小时）" if is_zh else "Average TTR by System (Hours)",
-                "图 3：各系统已闭环 Runbook 与 FF 平均处理耗时（不含 open/draft/0h）"
+                "图 3：各系统已闭环 Runbook 与 FF 平均处理耗时（仅含已确认且 TTR > 0 条目）"
                 if is_zh
-                else "Chart 3: Mean hours to resolve for resolved/closed Runbooks and FF entries (excl. open/draft/0h)",
+                else "Chart 3: Mean hours to resolve for confirmed resolved/closed Runbooks and FF entries (TTR > 0)",
                 bar_var="var(--kb-chart-secondary)",
             ),
             "",
@@ -425,7 +423,7 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
     max_avg = max((x[2] for x in avg_items), default=1.0)
     for sys_code, sample_n, avg_val in avg_items:
         sys_cell = (
-            f"[{sys_code}]({rel_link(MI_DIR, system_pages[sys_code])})"
+            f"[{sys_code}]({rel_link(mi_dir, system_pages[sys_code])})"
             if sys_code in system_pages
             else f"`{sys_code}`"
         )
@@ -461,7 +459,7 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
     )
     for ms in milestone_records:
         ms_id = str(ms["id"])
-        target = rel_link(MI_DIR, ms["_path"])
+        target = rel_link(mi_dir, ms["_path"])
         ms_name = (
             ms.get("nav_title") or ms.get("title")
             if is_zh
@@ -487,7 +485,7 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
     )
     for rec in recurring:
         doc_id = str(rec["id"])
-        target = rel_link(MI_DIR, rec["_path"])
+        target = rel_link(mi_dir, rec["_path"])
         sys_code = str(rec.get("system", "n/a"))
         sev = str(rec.get("severity", "-"))
         cnt = int(rec.get("recurrence", 0))
@@ -502,25 +500,7 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
             f"{pill('sev', sev)} | {cnt} | {escape_md_inline(title)} |"
         )
 
-    # 6. Draft / Open Items (count only; Q-B forbids listing draft IDs or linking drafts in site/)
-    lines.extend(
-        [
-            "",
-            "## 待处理草稿与未闭环条目（门闩隔离计数）" if is_zh else "## Gated Draft & Open Items (Count Only)",
-            "",
-        ]
-    )
-    draft_cnt = len(draft_open_items)
-    if draft_cnt == 0:
-        lines.append("- 当前无未过门闩的草稿条目。" if is_zh else "- No gated draft/open items.")
-    else:
-        lines.append(
-            f"- 当前共有 **{draft_cnt}** 条未通过发布门闩的草稿条目（按构建期门闩规则仅显示总数，不列出草稿 ID 或链接）。"
-            if is_zh
-            else f"- **{draft_cnt}** gated draft/open items are excluded at build time (count only; IDs and links are omitted)."
-        )
-
-    # 7. Breakdown Tables: Stage / Type / Status / Source Format
+    # 6. Breakdown Tables (Confirmed / Published items only; AC-20 forbids draft counts on public pages)
     lines.extend(
         [
             "",
@@ -586,29 +566,30 @@ def render_mi_markdown(data: dict[str, Any], lang: str) -> str:
     return "\n".join(lines)
 
 
-def collect_metrics() -> dict[str, Any]:
+def collect_metrics(wiki_dir: Path = WIKI_DIR) -> dict[str, Any]:
     records: list[dict[str, Any]] = []
     system_pages: dict[str, Path] = {}
 
-    for path in iter_wiki_markdown(skip_mi=True, include_translations=False):
+    for path in iter_wiki_markdown(skip_mi=True, include_translations=False, wiki_dir=wiki_dir):
         meta, _body, err = parse_frontmatter(path)
         if err or meta is None:
+            continue
+        if not is_published(meta):
             continue
         rec = dict(meta)
         rec["_path"] = path
         records.append(rec)
-        if is_published(rec) and rec.get("type") == "system" and rec.get("system"):
+        if rec.get("type") == "system" and rec.get("system"):
             system_pages[str(rec["system"])] = path
 
     stage_counts = Counter(str(r.get("stage", "hub")) for r in records)
     type_counts = Counter(str(r.get("type", "unknown")) for r in records)
     status_counts = Counter(str(r.get("status", "unknown")) for r in records)
 
-    published_records = [r for r in records if is_published(r)]
-    ff_records = [r for r in published_records if r.get("type") == "ff"]
-    prod_records = [r for r in published_records if r.get("type") in {"ff", "runbook"}]
+    ff_records = [r for r in records if r.get("type") == "ff"]
+    prod_records = [r for r in records if r.get("type") in {"ff", "runbook"}]
     milestone_records = sorted(
-        [r for r in published_records if r.get("type") == "milestone"],
+        [r for r in records if r.get("type") == "milestone"],
         key=lambda r: str(r.get("id", "")),
     )
 
@@ -624,9 +605,6 @@ def collect_metrics() -> dict[str, Any]:
     all_ttr_vals: list[float] = []
     for r in prod_records:
         if r.get("status") not in {"resolved", "closed"}:
-            continue
-        tags_lower = {str(t).lower() for t in (r.get("tags") or [])}
-        if "draft" in tags_lower:
             continue
         sys_code = str(r.get("system", "n/a"))
         ttr = r.get("time_to_resolve")
@@ -655,11 +633,6 @@ def collect_metrics() -> dict[str, Any]:
         sf = str(r.get("source_format") or "unspecified")
         source_format_counts[sf] += 1
 
-    draft_open_items = sorted(
-        [r for r in records if not is_published(r)],
-        key=lambda r: (str(r.get("date", "")), str(r.get("id", ""))),
-    )
-
     rag_counts = Counter(str(r.get("rag_status", "unknown")) for r in milestone_records)
     milestones_at_risk = sum(
         1
@@ -684,7 +657,6 @@ def collect_metrics() -> dict[str, Any]:
         "avg_ttr_n": avg_ttr_n,
         "recurring": recurring,
         "source_format_counts": source_format_counts,
-        "draft_open_items": draft_open_items,
         "rag_counts": rag_counts,
         "milestones_at_risk": milestones_at_risk,
         "latest_month": latest_month,
@@ -701,7 +673,7 @@ def update_hub_kpis(data: dict[str, Any]) -> list[Path]:
             continue
         kpi_html = render_kpi_strip(
             total_ff=len(data["ff_records"]),
-            open_drafts=len(data["draft_open_items"]),
+            confirmed_runbooks=data["type_counts"].get("runbook", 0),
             latest_month=data["latest_month"],
             ff_this_month=data["ff_by_month"].get(data["latest_month"], 0) if data["latest_month"] else 0,
             avg_ttr=data["avg_ttr"],
@@ -718,20 +690,21 @@ def update_hub_kpis(data: dict[str, Any]) -> list[Path]:
     return updated_paths
 
 
-def build_mi() -> list[Path]:
-    data = collect_metrics()
-    MI_DIR.mkdir(parents=True, exist_ok=True)
-    out_en = MI_DIR / "index.md"
-    out_zh = MI_DIR / "index.zh.md"
-    out_en.write_text(render_mi_markdown(data, lang="en"), encoding="utf-8")
-    out_zh.write_text(render_mi_markdown(data, lang="zh"), encoding="utf-8")
+def build_mi(wiki_dir: Path = WIKI_DIR, mi_dir: Path | None = None) -> list[Path]:
+    target_mi_dir = mi_dir if mi_dir is not None else (wiki_dir / "mi")
+    data = collect_metrics(wiki_dir=wiki_dir)
+    target_mi_dir.mkdir(parents=True, exist_ok=True)
+    out_en = target_mi_dir / "index.md"
+    out_zh = target_mi_dir / "index.zh.md"
+    out_en.write_text(render_mi_markdown(data, lang="en", mi_dir=target_mi_dir), encoding="utf-8")
+    out_zh.write_text(render_mi_markdown(data, lang="zh", mi_dir=target_mi_dir), encoding="utf-8")
     return [out_en, out_zh]
 
 
 def main() -> int:
     outputs = build_mi()
     rels = ", ".join(p.relative_to(WIKI_DIR.parent).as_posix() for p in outputs)
-    print(f"Generated MI dashboards (draft IDs excluded): {rels}")
+    print(f"Generated confirmed-only MI dashboards (draft IDs and counts excluded): {rels}")
     return 0
 
 

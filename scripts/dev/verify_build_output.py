@@ -78,6 +78,11 @@ AI_KPI_RE = re.compile(
 
 BUDGET_STAGE_RE = re.compile(r"(?:01[\s_-]*(?:budget|预算)|Stage[\s:]+Budget)", re.IGNORECASE)
 WRITE_BUTTON_RE = re.compile(r"(approve|reject|change\s+status|审批|驳回|改状态)", re.IGNORECASE)
+DRAFT_COUNT_LEAK_RE = re.compile(
+    r"(待处理\s*/\s*草稿|待处理草稿|门闩隔离计数|未通过发布门闩的草稿条目|status=open\s*或\s*draft\s*标签|"
+    r"Open\s+Drafts|Gated\s+Draft|gated\s+draft/open\s+items|status=open\s+or\s+tagged\s+draft)",
+    re.IGNORECASE,
+)
 
 
 def _clean_text(parts: list[str]) -> str:
@@ -587,10 +592,15 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
             else:
                 portal_htmls[lang][rel] = hp
 
-    # Public pages must NOT expose old KPI / draft counts; 2/3/4 across all HTML
+    # Public pages (including MI) must NOT expose draft counts or draft inventory; 2/3/4 across all HTML
     for hp in all_html_files:
         raw_html = hp.read_text(encoding="utf-8")
         rel_site = hp.relative_to(site_dir).as_posix()
+
+        # Check 1b: No draft count/inventory wording anywhere in site HTML (including MI)
+        m_draft_leak = DRAFT_COUNT_LEAK_RE.search(_strip_tags(raw_html))
+        if m_draft_leak:
+            errors.append(f"Draft count/inventory wording {m_draft_leak.group(0)!r} found in {rel_site}")
 
         # Check 2: No 01 Budget / 01 预算 stage names
         if BUDGET_STAGE_RE.search(raw_html):
@@ -607,6 +617,35 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
         m_ai = AI_KPI_RE.search(cleaned)
         if m_ai:
             errors.append(f"Forbidden AI metric term {m_ai.group(0)!r} found in {rel_site}")
+
+    # Check 1c: MI pages must aggregate confirmed-only metrics (zero open status pills, zero draft counts)
+    confirmed_non_mi_count = 0
+    for p in sorted(wiki_dir.rglob("*.md")):
+        if p.name.endswith(".zh.md") or p.is_relative_to(wiki_dir / "mi"):
+            continue
+        m_meta, _m_body, m_err = parse_frontmatter(p)
+        if m_err is None and m_meta is not None and is_published(m_meta):
+            confirmed_non_mi_count += 1
+
+    for mi_rel, expected_label in (
+        ("mi/index.html", "Confirmed Wiki Pages"),
+        ("zh/mi/index.html", "已确认页面总数"),
+    ):
+        mi_hp = site_dir / mi_rel
+        if mi_hp.is_file():
+            mi_raw = mi_hp.read_text(encoding="utf-8")
+            if "kb-status-open" in mi_raw:
+                errors.append(f"MI page {mi_rel} exposed 'open' status pill (draft leak)")
+            if expected_label not in mi_raw:
+                errors.append(f"MI page {mi_rel} missing confirmed-only summary label {expected_label!r}")
+            mi_text = _strip_tags(mi_raw)
+            m_total = re.search(rf"{re.escape(expected_label)}[^:：]*[:：]\s*(\d+)", mi_text)
+            if not m_total:
+                errors.append(f"MI page {mi_rel} missing confirmed page total after {expected_label!r}")
+            elif int(m_total.group(1)) != confirmed_non_mi_count:
+                errors.append(
+                    f"MI page {mi_rel} total {m_total.group(1)} != confirmed non-MI count {confirmed_non_mi_count}"
+                )
 
     # Check 1 (public old KPI), Check 3 (ZH FF tag), Check 5 (no write controls), Check 7 (gates & links)
     parsed_cache: dict[Path, PortalHTMLParser] = {}
