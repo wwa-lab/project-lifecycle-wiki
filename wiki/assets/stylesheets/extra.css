@@ -1686,3 +1686,62 @@ summary:focus-visible,
     overflow-x: auto;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Human+Agent Provenance & Bidirectional Usage Bar (Detail Pages)
+   -------------------------------------------------------------------------- */
+.md-typeset .kb-collab-bar {
+  margin: 0.55rem 0 1rem;
+  padding: 0.62rem 0.85rem;
+  background-color: var(--kb-surface-subtle);
+  border: 1px solid var(--kb-border);
+  border-left: 4px solid var(--md-accent-fg-color);
+  border-radius: var(--kb-radius-md);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .kb-collab-bar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem 0.72rem;
+}
+
+.md-typeset .kb-collab-bar__badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--kb-radius-pill);
+  background-color: var(--kb-green-bg);
+  border: 1px solid var(--kb-green-bd);
+  color: var(--kb-green-fg);
+  font-size: var(--kb-badge-font-size);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.md-typeset .kb-collab-bar__item {
+  white-space: nowrap;
+}
+
+.md-typeset .kb-collab-bar__links {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px dotted var(--kb-border);
+}
+
+.md-typeset .kb-collab-bar__links > span {
+  font-weight: 650;
+  color: var(--md-default-fg-color);
+  margin-right: 0.35rem;
+}
+
+.md-typeset .kb-collab-bar a {
+  color: var(--md-typeset-a-color);
+  text-decoration: none;
+}
+
+.md-typeset .kb-collab-bar a:hover {
+  text-decoration: underline;
+}

@@ -1,11 +1,14 @@
-"""MkDocs hooks for build-time draft exclusion, nav anchor normalization, and render-time XSS escaping."""
+"""MkDocs hooks for build-time draft exclusion, nav anchor normalization, render-time XSS escaping, and page provenance."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+import html
 import os
+from pathlib import Path, PurePosixPath
 import re
 import sys
-from pathlib import Path
+from typing import Any
 
 from markupsafe import Markup, escape
 from mkdocs.plugins import event_priority
@@ -15,10 +18,144 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-from _frontmatter import default_counterpart, is_translation_file, parse_frontmatter  # noqa: E402
-from _portal_model import is_published  # noqa: E402
+from _frontmatter import (  # noqa: E402
+    date_to_str,
+    default_counterpart,
+    is_translation_file,
+    normalize_date,
+    parse_frontmatter,
+    strip_control_chars,
+)
+from _portal_config import load_all  # noqa: E402
+from _portal_model import (  # noqa: E402
+    PROJECT_ARTIFACT_TYPES,
+    PUBLIC_CONTENT_TYPES,
+    is_published,
+    sort_n01,
+    type_label,
+)
 
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+@dataclass
+class _ProvenanceCache:
+    entries_by_id: dict[str, dict[str, Any]]
+    used_by: dict[str, list[dict[str, Any]]]
+    projects: dict[str, tuple[str, str]]
+    scenarios_for: dict[str, list[tuple[str, str, str]]]
+
+
+_PROVENANCE_CACHE_BY_DOCS: dict[str, _ProvenanceCache] = {}
+
+
+def _clean_html(value: Any) -> str:
+    cleaned = strip_control_chars(value if value is not None else "", preserve_newlines=False)
+    return html.escape(cleaned, quote=True)
+
+
+def _page_url_dir(wiki_rel: str) -> str:
+    norm = PurePosixPath(wiki_rel.strip("/")).as_posix()
+    if norm in ("index.md", "index.zh.md"):
+        return ""
+    if norm.endswith("/index.zh.md"):
+        return norm[: -len("/index.zh.md")]
+    if norm.endswith("/index.md"):
+        return norm[: -len("/index.md")]
+    if norm.endswith(".zh.md"):
+        return norm[: -len(".zh.md")]
+    if norm.endswith(".md"):
+        return norm[: -len(".md")]
+    return norm
+
+
+def _rel_dir_href(from_wiki_rel: str, to_wiki_rel: str) -> str:
+    from_dir = _page_url_dir(from_wiki_rel)
+    to_dir = _page_url_dir(to_wiki_rel)
+    rel = os.path.relpath(to_dir or ".", start=from_dir or ".")
+    rel_posix = PurePosixPath(rel).as_posix()
+    if rel_posix == ".":
+        return "./"
+    return rel_posix.rstrip("/") + "/"
+
+
+def _build_provenance_cache(docs_dir: Path) -> _ProvenanceCache:
+    """Scan confirmed public entries and optional portal configs under docs_dir/.."""
+    entries_by_id: dict[str, dict[str, Any]] = {}
+    mi_dir = docs_dir / "mi"
+
+    for path in sorted(docs_dir.rglob("*.md")):
+        if mi_dir in path.parents or is_translation_file(path):
+            continue
+        meta, _body, err = parse_frontmatter(path)
+        if err is not None or meta is None:
+            continue
+        doc_id = str(meta.get("id") or "").strip()
+        if not doc_id or meta.get("type") not in PUBLIC_CONTENT_TYPES or not is_published(meta):
+            continue
+
+        title_en = str(meta.get("nav_title_en") or meta.get("title") or doc_id).strip()
+        title_zh = str(meta.get("nav_title") or title_en).strip()
+        zh_sibling = path.with_name(f"{path.stem}.zh.md")
+        if zh_sibling.is_file():
+            z_meta, _z_body, z_err = parse_frontmatter(zh_sibling)
+            if z_err is None and z_meta is not None:
+                title_zh = str(z_meta.get("nav_title") or z_meta.get("title") or title_zh).strip()
+
+        uses_list: list[str] = []
+        raw_uses = meta.get("uses")
+        if isinstance(raw_uses, list):
+            for u in raw_uses:
+                if isinstance(u, str) and u.strip():
+                    uses_list.append(u.strip())
+
+        rec = {
+            "id": doc_id,
+            "type": str(meta.get("type") or ""),
+            "project": str(meta.get("project") or "").strip(),
+            "status": str(meta.get("status") or "").strip(),
+            "received": meta.get("received"),
+            "published": meta.get("published"),
+            "date": meta.get("date"),
+            "owner": str(meta.get("owner") or "").strip(),
+            "source_file": str(meta.get("source_file") or "").strip(),
+            "uses": uses_list,
+            "title_en": title_en,
+            "title_zh": title_zh,
+            "rel_md": path.relative_to(docs_dir).as_posix(),
+        }
+        entries_by_id[doc_id] = rec
+
+    used_by: dict[str, list[dict[str, Any]]] = {}
+    for rec in entries_by_id.values():
+        for asset_id in rec["uses"]:
+            if asset_id in entries_by_id:
+                used_by.setdefault(asset_id, []).append(rec)
+    for asset_id, refs in used_by.items():
+        used_by[asset_id] = sort_n01(refs)
+
+    projects: dict[str, tuple[str, str]] = {}
+    scenarios_for: dict[str, list[tuple[str, str, str]]] = {}
+    data_dir = docs_dir.parent / "data"
+    if (data_dir / "projects.yaml").is_file() and (data_dir / "scenarios.yaml").is_file():
+        try:
+            cfg = load_all(data_dir)
+            for proj in cfg.projects:
+                projects[proj.id] = (proj.name_en, proj.name_zh)
+            for sc in cfg.scenarios:
+                for ref_id in (*sc.sop, *sc.skills, *sc.prompts, *sc.examples):
+                    if ref_id in entries_by_id:
+                        scenarios_for.setdefault(ref_id, []).append((sc.id, sc.name_en, sc.name_zh))
+        except Exception:
+            # Keep hook resilient in minimal/temp MkDocs test repos.
+            pass
+
+    return _ProvenanceCache(
+        entries_by_id=entries_by_id,
+        used_by=used_by,
+        projects=projects,
+        scenarios_for=scenarios_for,
+    )
 
 
 def _is_source_file_published(abs_src_path: str) -> bool:
@@ -68,7 +205,189 @@ def on_files(files, config):
             continue
         if not _is_source_file_published(abs_path):
             files.remove(f)
+
+    docs_dir_raw = config.get("docs_dir") if hasattr(config, "get") else None
+    if docs_dir_raw:
+        docs_dir = Path(docs_dir_raw).resolve()
+        _PROVENANCE_CACHE_BY_DOCS[str(docs_dir)] = _build_provenance_cache(docs_dir)
     return files
+
+
+def _build_collab_bar_html(
+    rec: dict[str, Any],
+    src_uri: str,
+    is_zh: bool,
+    cache: _ProvenanceCache,
+) -> str:
+    """Build a compact Human+Agent provenance and bidirectional usage strip for a confirmed page."""
+    type_lbl = type_label(rec["type"], "zh" if is_zh else "en")
+    badge_txt = "AI 起草 · 人工审核确认" if is_zh else "AI draft · Human reviewed"
+    status = rec["status"]
+    slug = re.sub(r"[^a-z0-9-]+", "-", status.lower()).strip("-") or "unknown"
+
+    meta_parts: list[str] = [
+        f'<span class="kb-collab-bar__badge">{_clean_html(badge_txt)}</span>',
+        f'<span class="portal-ty">{_clean_html(type_lbl)}</span>',
+    ]
+    if status:
+        meta_parts.append(f'<span class="portal-st portal-st--{_clean_html(slug)}">{_clean_html(status)}</span>')
+
+    proj_id = rec["project"]
+    if proj_id and proj_id in cache.projects:
+        p_en, p_zh = cache.projects[proj_id]
+        p_href = _rel_dir_href(src_uri, f"projects/{proj_id}.md")
+        p_lbl = "项目" if is_zh else "Project"
+        meta_parts.append(
+            f'<span class="kb-collab-bar__item">{_clean_html(p_lbl)}: '
+            f'<a href="{_clean_html(p_href)}">{_clean_html(p_zh if is_zh else p_en)}</a></span>'
+        )
+
+    rec_d = normalize_date(rec["received"])
+    pub_d = normalize_date(rec["published"])
+    date_d = normalize_date(rec["date"])
+    if rec_d is not None and pub_d is not None and pub_d >= rec_d:
+        days = (pub_d - rec_d).days
+        cycle_txt = (
+            f"周期：{rec_d.isoformat()} → {pub_d.isoformat()}（{days} 天）"
+            if is_zh
+            else f"Cycle: {rec_d.isoformat()} → {pub_d.isoformat()} ({days}d)"
+        )
+    elif pub_d is not None:
+        if rec["type"] in PROJECT_ARTIFACT_TYPES:
+            cycle_txt = (
+                f"发布：{pub_d.isoformat()}（未记录 received 日期）"
+                if is_zh
+                else f"Published: {pub_d.isoformat()} (received not recorded)"
+            )
+        else:
+            cycle_txt = f"发布：{pub_d.isoformat()}" if is_zh else f"Published: {pub_d.isoformat()}"
+    elif date_d is not None:
+        cycle_txt = f"日期：{date_d.isoformat()}" if is_zh else f"Date: {date_d.isoformat()}"
+    else:
+        cycle_txt = ""
+    if cycle_txt:
+        meta_parts.append(f'<span class="kb-collab-bar__item">{_clean_html(cycle_txt)}</span>')
+
+    if rec["owner"]:
+        owner_lbl = "负责人" if is_zh else "Owner"
+        meta_parts.append(
+            f'<span class="kb-collab-bar__item">{_clean_html(owner_lbl)}: <code>{_clean_html(rec["owner"])}</code></span>'
+        )
+    if rec["source_file"]:
+        src_lbl = "原文归档" if is_zh else "Archived source"
+        meta_parts.append(
+            f'<span class="kb-collab-bar__item">{_clean_html(src_lbl)}: <code>{_clean_html(rec["source_file"])}</code></span>'
+        )
+
+    link_rows: list[str] = []
+
+    confirmed_uses = [cache.entries_by_id[uid] for uid in rec["uses"] if uid in cache.entries_by_id]
+    if confirmed_uses:
+        lbl = "引用资产" if is_zh else "Uses assets"
+        anchors = ", ".join(
+            f'<a href="{_clean_html(_rel_dir_href(src_uri, u["rel_md"]))}">'
+            f'{_clean_html(u["id"])} {_clean_html(u["title_zh"] if is_zh else u["title_en"])}</a>'
+            for u in confirmed_uses
+        )
+        link_rows.append(f'<div class="kb-collab-bar__links"><span>{_clean_html(lbl)}:</span> {anchors}</div>')
+
+    reverse_refs = cache.used_by.get(rec["id"], [])
+    if reverse_refs:
+        lbl = f"被 {len(reverse_refs)} 项成果复用" if is_zh else f"Used by ({len(reverse_refs)})"
+        anchors = ", ".join(
+            f'<a href="{_clean_html(_rel_dir_href(src_uri, u["rel_md"]))}">'
+            f'{_clean_html(u["id"])} {_clean_html(u["title_zh"] if is_zh else u["title_en"])}</a>'
+            for u in reverse_refs
+        )
+        link_rows.append(f'<div class="kb-collab-bar__links"><span>{_clean_html(lbl)}:</span> {anchors}</div>')
+
+    scen_refs = cache.scenarios_for.get(rec["id"], [])
+    if scen_refs:
+        lbl = "关联场景" if is_zh else "Scenarios"
+        seen_s: set[str] = set()
+        scen_anchors: list[str] = []
+        for sid, s_en, s_zh in scen_refs:
+            if sid in seen_s:
+                continue
+            seen_s.add(sid)
+            s_href = _rel_dir_href(src_uri, f"scenarios/{sid}.md")
+            scen_anchors.append(
+                f'<a href="{_clean_html(s_href)}">{_clean_html(s_zh if is_zh else s_en)}</a>'
+            )
+        link_rows.append(
+            f'<div class="kb-collab-bar__links"><span>{_clean_html(lbl)}:</span> {", ".join(scen_anchors)}</div>'
+        )
+
+    inner = f'<div class="kb-collab-bar__row">{"".join(meta_parts)}</div>'
+    if link_rows:
+        inner += "".join(link_rows)
+    return f'<div class="kb-collab-bar" data-kb-provenance="{_clean_html(rec["id"])}">{inner}</div>'
+
+
+def _inject_after_h1(markdown: str, html_block: str) -> str:
+    lines = markdown.splitlines(keepends=True)
+    in_fence = False
+    for idx, line in enumerate(lines):
+        stripped = line.lstrip()
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            continue
+        if not in_fence and re.match(r"^#\s+\S", line):
+            before = "".join(lines[: idx + 1]).rstrip("\n")
+            after = "".join(lines[idx + 1 :]).lstrip("\n")
+            if after:
+                return f"{before}\n\n{html_block}\n\n{after}"
+            return f"{before}\n\n{html_block}\n"
+    return f"{html_block}\n\n{markdown}"
+
+
+def on_page_markdown(markdown: str, page, config, files):
+    """Inject Human+Agent provenance and bidirectional reuse links on confirmed detail pages."""
+    src_uri = (getattr(page.file, "src_uri", None) or getattr(page.file, "src_path", "") or "").replace("\\", "/")
+    if not src_uri.endswith(".md") or src_uri == "mi/index.md" or src_uri.startswith("mi/"):
+        return markdown
+
+    abs_src = getattr(page.file, "abs_src_path", None)
+    if not abs_src:
+        return markdown
+    src_path = Path(abs_src)
+    if not src_path.is_file():
+        return markdown
+
+    meta, _body, err = parse_frontmatter(src_path)
+    if err is not None or meta is None:
+        return markdown
+    if meta.get("type") not in PUBLIC_CONTENT_TYPES or not is_published(meta):
+        return markdown
+
+    docs_dir = Path(config["docs_dir"]).resolve()
+    cache = _PROVENANCE_CACHE_BY_DOCS.get(str(docs_dir))
+    if cache is None:
+        cache = _build_provenance_cache(docs_dir)
+        _PROVENANCE_CACHE_BY_DOCS[str(docs_dir)] = cache
+
+    doc_id = str(meta.get("id") or "").strip()
+    rec = cache.entries_by_id.get(doc_id)
+    if rec is None:
+        return markdown
+
+    plugins_cfg = config.get("plugins") if hasattr(config, "get") else None
+    i18n_plugin = plugins_cfg.get("i18n") if plugins_cfg and hasattr(plugins_cfg, "get") else None
+    i18n_lang = getattr(i18n_plugin, "current_language", None) if i18n_plugin is not None else None
+
+    theme_cfg = config.get("theme") if hasattr(config, "get") else None
+    theme_lang = None
+    if theme_cfg is not None:
+        try:
+            theme_lang = theme_cfg["language"]
+        except (KeyError, TypeError):
+            theme_lang = getattr(theme_cfg, "language", None)
+
+    locale = i18n_lang or theme_lang or getattr(page.file, "locale", None) or "en"
+    is_zh = str(locale).startswith("zh")
+
+    bar_html = _build_collab_bar_html(rec, src_uri, is_zh=is_zh, cache=cache)
+    return _inject_after_h1(markdown, bar_html)
 
 
 def _escape_title(value: object) -> object:

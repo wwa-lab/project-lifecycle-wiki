@@ -33,3 +33,8 @@ links:
 - **Owner:** Jordan Demo (`jordan.demo@example.com`)
 - **Received / Published:** `2026-11-18` / `2026-11-25`
 - **Reused assets:** `SOP-0001`
+
+## Human + Agent Collaboration
+
+- **Workflow & assets used:** Followed [SOP-0001](../../reuse/SOP-0001.md) (email/system artifact intake & review workflow) with fictional hosts (`*.internal.example`) validated by front matter gates.
+- **Reviewed & confirmed:** `Jordan Demo` verified system code `HLG`, interface handoff from [DSC-0002](DSC-0002.md), and build linkage to [TSK-0021](TSK-0021.md) (`2026-11-18` received → `2026-11-25` published).
