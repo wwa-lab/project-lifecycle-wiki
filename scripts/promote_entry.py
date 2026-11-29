@@ -1,4 +1,4 @@
-"""Promote a reviewed FF, learning entry or reusable asset in the local wiki."""
+"""Promote a reviewed FF, report, learning entry or reusable asset in the local wiki."""
 import argparse
 from datetime import date
 from pathlib import Path
@@ -20,7 +20,7 @@ def replace_text(path, content):
     staged.replace(path)
 
 
-def promote(entry_id, received, published, project=None, wiki=WIKI_DIR, data=DEFAULT_DATA_DIR):
+def promote(entry_id, received, published, project=None, wiki=WIKI_DIR, data=DEFAULT_DATA_DIR, *, uses=()):
     matches = []
     for path in iter_wiki_markdown(wiki_dir=wiki):
         meta, body, err = parse_frontmatter(path)
@@ -29,8 +29,8 @@ def promote(entry_id, received, published, project=None, wiki=WIKI_DIR, data=DEF
     if len(matches) != 1:
         raise ValueError("Expected exactly one primary page with the supplied ID")
     path, meta, body = matches[0]
-    if meta.get("type") not in LEARN_TYPES | REUSE_TYPES | {"ff"}:
-        raise ValueError("Supported types are FF, learning items and reusable assets")
+    if meta.get("type") not in LEARN_TYPES | REUSE_TYPES | {"ff", "report"}:
+        raise ValueError("Supported types are FF, report, learning items and reusable assets")
     if is_published(meta):
         raise ValueError("Entry is already confirmed")
     received = received or meta.get("received")
@@ -38,6 +38,8 @@ def promote(entry_id, received, published, project=None, wiki=WIKI_DIR, data=DEF
         raise ValueError("Supply the actual --received date on or before publication")
     changes = dict(received=received, published=published,
                    status="closed" if meta["type"] == "ff" else "done")
+    if uses:
+        changes["uses"] = list(dict.fromkeys([*(meta.get("uses") or []), *uses]))
     if project:
         changes["project"] = project
     translation = path.with_suffix(".zh.md")
@@ -73,9 +75,10 @@ def main():
     parser.add_argument("--received", type=date.fromisoformat)
     parser.add_argument("--published", type=date.fromisoformat, default=date.today())
     parser.add_argument("--project")
+    parser.add_argument("--uses", action="append", default=[], help="Add a reusable asset ID (repeatable)")
     args = parser.parse_args()
     try:
-        promote(args.id, args.received, args.published, args.project)
+        promote(args.id, args.received, args.published, args.project, uses=args.uses)
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

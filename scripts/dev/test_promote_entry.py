@@ -19,14 +19,15 @@ class PromotionTest(unittest.TestCase):
             shutil.copytree(ROOT / "wiki", wiki)
             for folder in ("raw", "inbox"):
                 shutil.copytree(ROOT / folder, root / folder)
-            for entry in ("FF-2026-0006", "KN-0005", "PR-0004"):
+            for entry in ("FF-2026-0006", "KN-0005", "PR-0004", "DSC-0003"):
                 path = next(wiki.rglob(entry + ".md"))
                 original = path.read_bytes()
                 args = (entry, date(2026, 11, 24), date(2026, 11, 30))
                 with self.assertRaises(ValueError):
                     promote(*args, "unknown-project", wiki, ROOT / "data")
                 self.assertEqual(path.read_bytes(), original)
-                promote(*args, "beacon-ops", wiki, ROOT / "data")
+                promote(*args, "beacon-ops", wiki, ROOT / "data", uses=["SOP-0002"])
                 meta, _, _ = parse_frontmatter(path)
+                self.assertIn("SOP-0002", meta["uses"])
                 self.assertIn(meta["status"], ("done", "closed"))
                 self.assertNotIn("draft", meta["tags"])

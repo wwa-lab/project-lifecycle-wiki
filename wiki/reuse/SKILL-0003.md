@@ -41,7 +41,7 @@ scenarios:
 .venv/bin/python scripts/validate_frontmatter.py
 
 # 3. After human review, promote and rebuild
-.venv/bin/python scripts/promote_entry.py DSC-0001 --project harbor-ledger --published 2026-11-10
+.venv/bin/python scripts/promote_entry.py "${REVIEWED_ENTRY_ID:?}" --project harbor-ledger
 bash scripts/build.sh
 ```
 
