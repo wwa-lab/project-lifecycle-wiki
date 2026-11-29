@@ -225,13 +225,6 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/project/milestones/MS-04/"/>
     </url>
     <url>
-        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/project/reports/weekly-2026-11-27/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/project/reports/weekly-2026-11-27/"/>
-        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/project/reports/weekly-2026-11-27/"/>
-    </url>
-    <url>
         <loc>https://wwa-lab.github.io/project-lifecycle-wiki/project/tasks/TSK-001/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
@@ -293,6 +286,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/projects/harbor-ledger/"/>
         <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/projects/harbor-ledger/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/projects/beacon-ops/reports/weekly-2026-11-27/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/projects/beacon-ops/reports/weekly-2026-11-27/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/projects/beacon-ops/reports/weekly-2026-11-27/"/>
     </url>
     <url>
         <loc>https://wwa-lab.github.io/project-lifecycle-wiki/projects/harbor-ledger/DSC-0001/</loc>
@@ -659,13 +659,6 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/project/milestones/MS-04/"/>
     </url>
     <url>
-        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/project/reports/weekly-2026-11-27/</loc>
-        <lastmod>2026-11-29</lastmod>
-        <changefreq>daily</changefreq>
-        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/project/reports/weekly-2026-11-27/"/>
-        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/project/reports/weekly-2026-11-27/"/>
-    </url>
-    <url>
         <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/project/tasks/TSK-001/</loc>
         <lastmod>2026-11-29</lastmod>
         <changefreq>daily</changefreq>
@@ -727,6 +720,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/projects/harbor-ledger/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/projects/harbor-ledger/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/projects/beacon-ops/reports/weekly-2026-11-27/</loc>
+        <lastmod>2026-11-29</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/projects/beacon-ops/reports/weekly-2026-11-27/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/projects/beacon-ops/reports/weekly-2026-11-27/"/>
     </url>
     <url>
         <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/projects/harbor-ledger/DSC-0001/</loc>
