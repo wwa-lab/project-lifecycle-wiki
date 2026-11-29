@@ -8,3 +8,7 @@ __pycache__/
 .tmp-samples/
 
 .env
+
+# Keep future intake local. Historical fictional fixtures remain tracked.
+/raw/*
+/inbox/*

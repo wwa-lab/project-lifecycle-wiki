@@ -27,6 +27,7 @@ from _frontmatter import (  # noqa: E402
     parse_frontmatter,
     strip_control_chars,
 )
+from check_dlp import inspect as inspect_dlp
 from _portal_config import load_all  # noqa: E402
 from _portal_model import (  # noqa: E402
     PROJECT_ARTIFACT_TYPES,
@@ -451,3 +452,13 @@ def on_page_context(context, page, config, nav):
             rel_page.title = _escape_title(rel_page.title)
 
     return context
+
+
+@event_priority(-100)
+def on_post_build(config):
+    """Check the final artifact on strict builds and the gh-deploy rebuild."""
+    from mkdocs.exceptions import PluginError
+
+    errors = list(inspect_dlp(_SCRIPTS_DIR.parent, Path(config.site_dir)))
+    if errors:
+        raise PluginError("\n".join(f"DLP blocked {path}: {reason}" for path, reason in errors))

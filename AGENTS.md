@@ -9,6 +9,12 @@ This file is the **single source of truth** for all coding agents (GitHub Copilo
 - **Human-in-the-loop production boundary:** Agents **never** execute queries or changes against production systems. For production issues, agents only analyze wiki/code and propose **read-only suggested queries** for a human operator to execute and feed back.
 - **Git safety:** Never add a git remote, never `git push`, and never publish unless explicitly approved.
 
+### Intranet intake and deployment boundary
+
+Keep original mail, operator feedback and attachments in a restricted working copy. New files under `inbox/` and `raw/` are Git-ignored. Existing fictional samples remain tracked in source history. Give site consumers access only to the verified `site/` artifact. Keep the checkout, intake store, drafts and build logs private. Set `PRODKB_SITE_URL` to the approved intranet base URL before building.
+
+`bash scripts/build.sh` checks author inputs for credential signatures, network identifiers and copies of private files. The MkDocs post-build hook checks deployment output, including the rebuild during deployment. Run `.venv/bin/python scripts/check_dlp.py --site site` to repeat the artifact check. Human review covers embedded attachments, images and identifying information beyond these deterministic checks.
+
 ## 2. Architecture (Karpathy LLM-Wiki 3-Layer Model)
 
 1. **`inbox/`** — Drop zone for incoming `.eml` / `.msg` / `.pdf` emails before ingestion.

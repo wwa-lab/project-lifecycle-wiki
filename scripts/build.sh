@@ -12,6 +12,8 @@ elif [[ $# -gt 0 ]]; then
   exit 2
 fi
 
+.venv/bin/python scripts/check_dlp.py
+
 echo "[1/7] Generating weekly status report..."
 .venv/bin/python scripts/weekly_report.py --only-if-empty
 
