@@ -124,8 +124,8 @@ hide:
 <section class="portal-box">
 <p class="portal-sec-h">④ Where each project is now</p>
 <table class="portal-ev-table" data-ev-table="project-stages">
-<thead><tr><th>Project</th><th>Current stage</th><th>Confirmed outcomes</th></tr></thead>
-<tbody><tr><td><a href="../projects/beacon-ops/">Beacon Ops Platform</a></td><td>07 Maintenance</td><td class="portal-num">24</td><td>15</td><td>9</td></tr><tr><td><a href="../projects/harbor-ledger/">Harbor Ledger Migration</a></td><td>03 Build</td><td class="portal-num">6</td><td>5</td><td>1</td></tr></tbody>
+<thead><tr><th>Project</th><th>Current stage</th><th>Confirmed outcomes</th><th>Delivered / closed</th><th>Tracking / ledger</th></tr></thead>
+<tbody><tr><td><a href="../projects/beacon-ops/">Beacon Ops Platform</a></td><td>07 Maintenance</td><td class="portal-num">24</td><td class="portal-num">15</td><td class="portal-num">9</td></tr><tr><td><a href="../projects/harbor-ledger/">Harbor Ledger Migration</a></td><td>03 Build</td><td class="portal-num">6</td><td class="portal-num">5</td><td class="portal-num">1</td></tr></tbody>
 </table>
 <p class="portal-note">From <code>data/projects.yaml</code>.</p>
 </section>

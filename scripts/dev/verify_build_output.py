@@ -89,6 +89,86 @@ DRAFT_COUNT_LEAK_RE = re.compile(
 )
 
 
+class _TableIntegrityParser(HTMLParser):
+    """Collect thead and tbody effective column widths (accounting for colspan) per HTML <table>."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tables: list[dict[str, Any]] = []
+        self._stack: list[dict[str, Any]] = []
+
+    def handle_starttag(self, tag: str, attrs_list: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attrs = {k.lower(): (v if v is not None else "") for k, v in attrs_list}
+        if t == "table":
+            self._stack.append(
+                {
+                    "id": attrs.get("data-ev-table", ""),
+                    "section": None,
+                    "thead": [],
+                    "tbody": [],
+                    "cur_row": None,
+                }
+            )
+        elif self._stack:
+            cur = self._stack[-1]
+            if t in ("thead", "tbody"):
+                cur["section"] = t
+            elif t == "tr":
+                cur["cur_row"] = []
+            elif t in ("th", "td") and cur["cur_row"] is not None:
+                try:
+                    cs = max(1, int(attrs.get("colspan") or 1))
+                except ValueError:
+                    cs = 1
+                cur["cur_row"].append(cs)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if not self._stack:
+            return
+        cur = self._stack[-1]
+        if t == "tr" and cur["cur_row"] is not None:
+            span_sum = sum(cur["cur_row"])
+            if cur["section"] == "thead":
+                cur["thead"].append(span_sum)
+            elif cur["section"] == "tbody":
+                cur["tbody"].append(span_sum)
+            cur["cur_row"] = None
+        elif t in ("thead", "tbody"):
+            cur["section"] = None
+        elif t == "table":
+            self.tables.append(self._stack.pop())
+
+
+def check_html_table_integrity(html_text: str, rel_site: str) -> list[str]:
+    """Verify every HTML <table> has matching thead and tbody effective column counts."""
+    parser = _TableIntegrityParser()
+    parser.feed(html_text)
+    parser.close()
+
+    table_errors: list[str] = []
+    for idx, tbl in enumerate(parser.tables, start=1):
+        thead_rows = tbl["thead"]
+        tbody_rows = tbl["tbody"]
+        if not thead_rows:
+            continue
+        label = tbl["id"] or f"#{idx}"
+        thead_cols = thead_rows[0]
+        if thead_cols <= 0 or any(h != thead_cols for h in thead_rows):
+            table_errors.append(
+                f"Inconsistent <thead> column counts in {rel_site} (table={label}): {thead_rows}"
+            )
+            continue
+        for row_idx, body_cols in enumerate(tbody_rows, start=1):
+            if body_cols != thead_cols:
+                table_errors.append(
+                    f"Table column count mismatch in {rel_site} "
+                    f"(table={label}, row={row_idx}): thead={thead_cols} != tbody={body_cols}"
+                )
+    return table_errors
+
+
 def _clean_text(parts: list[str]) -> str:
     return " ".join("".join(parts).split()).strip()
 
@@ -658,6 +738,9 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
         if m_ai:
             errors.append(f"Forbidden AI metric term {m_ai.group(0)!r} found in {rel_site}")
 
+        # Check 4b: Every <table> in site/ must have matching thead/tbody effective column widths
+        errors.extend(check_html_table_integrity(raw_html, rel_site))
+
     # Check 1c: MI pages must aggregate confirmed-only metrics (zero open status pills, zero draft counts)
     confirmed_non_mi_count = 0
     for p in sorted(wiki_dir.rglob("*.md")):
@@ -933,10 +1016,19 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
         ev_proj_counts: dict[str, tuple[str, int]] = {}
         card_by_id = {c["href"].strip("/").split("/")[-1]: c for c in home_doc.project_cards}
         for row in proj_stage_rows:
+            if len(row) != 5:
+                errors.append(f"Evidence ④ ({lang}) expected 5 columns, got {len(row)}: {row}")
+                continue
             href = row[0]["links"][0]
             pid = href.strip("/").split("/")[-1]
             stage_text = row[1]["text"]
             cnt_val = int(row[2]["text"])
+            deliv_val = int(row[3]["text"])
+            track_val = int(row[4]["text"])
+            if deliv_val + track_val != cnt_val:
+                errors.append(
+                    f"Evidence ④ ({lang}) {pid} delivered ({deliv_val}) + tracking ({track_val}) != total ({cnt_val})"
+                )
             ev_proj_counts[pid] = (stage_text, cnt_val)
 
             proj_cfg = cfg.projects_by_id.get(pid)

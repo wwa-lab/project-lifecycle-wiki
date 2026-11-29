@@ -1009,8 +1009,8 @@ def render_evidence_page(
         f'<td><a href="{_esc(_page_href(from_rel, f"projects/{s.project_id}.md"))}">{_esc(s.name_zh if lang == "zh" else s.name_en)}</a></td>'
         f'<td>{_esc(next(sp.number for sp in STAGES if sp.key == s.current_stage) + " " + (s.stage_label_zh if lang == "zh" else s.stage_label_en))}</td>'
         f'<td class="portal-num">{s.artifact_count}</td>'
-        f'<td>{sum(is_delivered(entry) for entry in s.artifacts)}</td>'
-        f'<td>{sum(not is_delivered(entry) for entry in s.artifacts)}</td>'
+        f'<td class="portal-num">{sum(is_delivered(entry) for entry in s.artifacts)}</td>'
+        f'<td class="portal-num">{sum(not is_delivered(entry) for entry in s.artifacts)}</td>'
         "</tr>"
         for s in proj_stages
     )
@@ -1088,7 +1088,7 @@ def render_evidence_page(
         '<section class="portal-box">',
         f'<p class="portal-sec-h">④ {_loc(lang, "Where each project is now", "各项目当前阶段")}</p>',
         '<table class="portal-ev-table" data-ev-table="project-stages">',
-        f'<thead><tr><th>{_loc(lang, "Project", "项目")}</th><th>{_loc(lang, "Current stage", "当前阶段")}</th><th>{_loc(lang, "Confirmed outcomes", "已确认成果")}</th></tr></thead>',
+        f'<thead><tr><th>{_loc(lang, "Project", "项目")}</th><th>{_loc(lang, "Current stage", "当前阶段")}</th><th>{_loc(lang, "Confirmed outcomes", "已确认成果")}</th><th>{_loc(lang, "Delivered / closed", "已交付 / 已闭环")}</th><th>{_loc(lang, "Tracking / ledger", "跟踪 / 台账")}</th></tr></thead>',
         f"<tbody>{proj_rows}</tbody>",
         "</table>",
         f'<p class="portal-note">{_loc(lang, "From <code>data/projects.yaml</code>.", "来自 <code>data/projects.yaml</code>。")}</p>',

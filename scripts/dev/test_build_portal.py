@@ -170,8 +170,24 @@ class TestBuildPortalRepo(unittest.TestCase):
                     or fm.normalize_date(item.get("published")) is None
                 )
 
-            # All-time labels on both evidence and homepage
+            # Table ④ has 5 matching <th> headers and 5 <td> columns with portal-num alignment
             ev_txt = (REPO_ROOT / "wiki" / "evidence" / f"index{suffix}").read_text(encoding="utf-8")
+            m_t4 = re.search(
+                r'<table class="portal-ev-table" data-ev-table="project-stages">\s*<thead><tr>(.*?)</tr></thead>\s*<tbody>(.*?)</tbody>',
+                ev_txt,
+                re.DOTALL,
+            )
+            self.assertIsNotNone(m_t4, msg=f"Missing project-stages table in {lang}")
+            th_cells = re.findall(r"<th>(.*?)</th>", m_t4.group(1))
+            self.assertEqual(len(th_cells), 5, msg=f"Expected 5 headers in Table 4 ({lang}), got {th_cells}")
+            for tr in re.findall(r"<tr>(.*?)</tr>", m_t4.group(2)):
+                tds = re.findall(r"<td([^>]*)>(.*?)</td>", tr)
+                self.assertEqual(len(tds), 5, msg=f"Expected 5 cells in Table 4 row ({lang}): {tr}")
+                for col_idx in (2, 3, 4):
+                    self.assertIn('class="portal-num"', tds[col_idx][0])
+                self.assertEqual(int(tds[3][1]) + int(tds[4][1]), int(tds[2][1]))
+
+            # All-time labels on both evidence and homepage
             home_txt = (REPO_ROOT / "wiki" / f"index{suffix}").read_text(encoding="utf-8")
             if lang == "zh":
                 self.assertIn("含首尾", ev_txt)

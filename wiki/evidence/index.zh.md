@@ -124,8 +124,8 @@ hide:
 <section class="portal-box">
 <p class="portal-sec-h">④ 各项目当前阶段</p>
 <table class="portal-ev-table" data-ev-table="project-stages">
-<thead><tr><th>项目</th><th>当前阶段</th><th>已确认成果</th></tr></thead>
-<tbody><tr><td><a href="../projects/beacon-ops/">灯塔运维平台</a></td><td>07 生产维护</td><td class="portal-num">24</td><td>15</td><td>9</td></tr><tr><td><a href="../projects/harbor-ledger/">港湾账本迁移</a></td><td>03 建设</td><td class="portal-num">6</td><td>5</td><td>1</td></tr></tbody>
+<thead><tr><th>项目</th><th>当前阶段</th><th>已确认成果</th><th>已交付 / 已闭环</th><th>跟踪 / 台账</th></tr></thead>
+<tbody><tr><td><a href="../projects/beacon-ops/">灯塔运维平台</a></td><td>07 生产维护</td><td class="portal-num">24</td><td class="portal-num">15</td><td class="portal-num">9</td></tr><tr><td><a href="../projects/harbor-ledger/">港湾账本迁移</a></td><td>03 建设</td><td class="portal-num">6</td><td class="portal-num">5</td><td class="portal-num">1</td></tr></tbody>
 </table>
 <p class="portal-note">来自 <code>data/projects.yaml</code>。</p>
 </section>
