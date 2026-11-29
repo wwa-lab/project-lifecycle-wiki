@@ -53,7 +53,7 @@ The first screen lists projects in configured order. The three shelves group pro
 
 - All three shelves require `id`, `title`, `type`, `date`, `status` and a list of `tags`. Each confirmed project outcome requires a configured `project`. Learning items require a nonempty list of registered `topics`. Optional `scenarios` lists use scenario IDs. Store reusable assets under `wiki/reuse/`. Optional `uses` lists reference canonical reusable asset IDs.
 - `received` records intake and `published` records reviewed publication (YYYY-MM-DD). Check the intake timestamp against the original, especially when the extractor falls back to file modification time. Missing dates exclude the entry from the corresponding time-based metric. Never invent a date. Among confirmed project outcomes, closed/resolved/done non-system items are delivered. Other outcomes and all system ledgers count toward the complementary tracking subtotal.
-- The public gate excludes `draft: true`, status `open`, and a draft token in status or tags (`draft`, `pending`, `wip`, `unpublished`, `review`). Finish human review of both language versions before local promotion. For FF, learning and assets use `.venv/bin/python scripts/promote_entry.py <ID> --received YYYY-MM-DD --published YYYY-MM-DD`; add `--project <id>` when routing an outcome. Existing intake dates can be reused. This validates the library and updates local sources.
+- The public gate excludes `draft: true`, status `open`, and a draft token in status or tags (`draft`, `pending`, `wip`, `unpublished`, `review`). Finish human review of both language versions before local promotion. For FF, reports, learning items and assets use `.venv/bin/python scripts/promote_entry.py <ID> --received YYYY-MM-DD --published YYYY-MM-DD`; add `--project <id>` when routing an outcome and repeat `--uses <asset-id>` to record reviewed asset usage. Existing intake dates can be reused. This validates the library and updates local sources.
 - A Chinese sibling can contain just its matching `id`, translated `title` and body. Add localized display labels when needed. Omitted workflow, classification, link, provenance and type-specific fields inherit from the primary file. Explicit `type`, `stage`, `system`, `project`, `date`, `received`, `published` and `uses` must agree with that file. The primary page counts once.
 
 ### Allowed Enum Values
@@ -100,13 +100,11 @@ The first screen lists projects in configured order. The three shelves group pro
   - `nav_title_en` — optional short English label (non-empty string, ≤ 40 chars) used by `scripts/sync_nav.py` for the English nav and `wiki/07-maintenance/index.md` tables; when omitted, `sync_nav.py` strips leading `[tags]` and trailing `(IDs)` from `title`.
   - `source_format: manual` marks pages written by hand without an archived original in `raw/`.
 
-### Generated Marker Blocks (Never Hand-Edit)
+### Generated pages and sections
 
-Never hand-edit content inside these auto-generated marker blocks (the build pipeline overwrites them):
-- `wiki/index.md` & `wiki/index.zh.md`: `<!-- KPI:BEGIN -->` … `<!-- KPI:END -->` (managed by `scripts/build_mi.py`) and `<!-- BEGIN GENERATED:LATEST_REPORT -->` … `<!-- END GENERATED:LATEST_REPORT -->` (managed by `scripts/sync_nav.py`)
-- `wiki/project/index.md` & `wiki/project/index.zh.md`: `<!-- BEGIN GENERATED:LATEST_REPORT -->` … `<!-- END GENERATED:LATEST_REPORT -->` (managed by `scripts/sync_nav.py`)
-- `wiki/07-maintenance/index.md` & `wiki/07-maintenance/index.zh.md`: `<!-- BEGIN GENERATED:RUNBOOKS -->` … `<!-- END GENERATED:RUNBOOKS -->` and `<!-- BEGIN GENERATED:FF -->` … `<!-- END GENERATED:FF -->` (managed by `scripts/sync_nav.py`)
-- `mkdocs.yml`: `# BEGIN GENERATED:ZH_NAV` … `# END GENERATED:ZH_NAV` and the top-level `nav:` block (managed by `scripts/sync_nav.py`)
+`scripts/build_portal.py` writes both language versions of the portfolio homepage, project cabinets, stage 01–06 indexes, shelf indexes, scenario pages and evidence page. Edit registry data, canonical entries or the generator when these views need to change.
+
+`scripts/sync_nav.py` maintains the English and Chinese navigation in `mkdocs.yml`. On the maintenance index it owns the `SYSTEMS`, `RUNBOOKS` and `FF` marker blocks. On the project overview it owns `LATEST_REPORT`, `MILESTONES` and `TASKS`. Preserve the marker pairs in both languages. `scripts/build_mi.py` owns the MI dashboard.
 
 ### Linking Rules
 
