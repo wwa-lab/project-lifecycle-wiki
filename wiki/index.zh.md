@@ -80,7 +80,8 @@ hide:
 <dt>已发布合计</dt><dd>33</dd>
 <dd class="portal-ev__sub">项目成果 23 · 学习与知识 3 · 可复用资产 7</dd>
 <dt>跨项目复用 SOP/Skill</dt><dd>2<span class="portal-alltime">不限区间</span></dd>
-<dt>收到→发布中位</dt><dd>7 天</dd>
+<dt>已交付中位周期</dt><dd>4 天</dd>
+<dd class="portal-ev__sub">不含系统台账（n=5）· 全口径参考 7 天（n=9）</dd>
 </dl>
 <p class="portal-note"><a href="evidence/">查看证据链 →</a></p>
 </div>

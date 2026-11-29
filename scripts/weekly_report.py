@@ -134,6 +134,7 @@ def render_markdown(
         "type: report",
         "system: n/a",
         f"date: {date_str}",
+        f"received: {date_str}",
         f"published: {date_str}",
         "status: done",
         "tags:",

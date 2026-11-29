@@ -1579,6 +1579,30 @@ summary:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.md-typeset details.portal-ev-det.portal-ev-det--sub {
+  margin-left: 1.15rem;
+  border-left: 3px solid var(--kb-border-strong);
+  background-color: var(--kb-surface);
+  padding: 5px 10px;
+}
+
+.md-typeset details.portal-ev-det.portal-ev-det--sub > summary {
+  font-size: 0.74rem;
+  font-weight: 550;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset details.portal-ev-det.portal-ev-det--sub .portal-ev-num {
+  font-size: 0.9rem;
+}
+
+.md-typeset .portal-ev-ref {
+  margin: -2px 0 8px;
+  max-width: none;
+  font-size: 0.74rem;
+  color: var(--md-default-fg-color--light);
+}
+
 .md-typeset table.portal-ev-table {
   display: table;
   border-collapse: collapse;

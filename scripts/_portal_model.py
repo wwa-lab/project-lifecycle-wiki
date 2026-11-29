@@ -29,6 +29,7 @@ Functions:
     is_published(meta) -> bool
     sort_key_n01(meta) -> tuple[int, int, str]
     sort_n01(items) -> list[Mapping[str, Any]]
+    is_delivered_outcome(meta) -> bool
     filter_project_artifacts(items, project_id) -> list[Mapping[str, Any]]
     count_project_artifacts(items, project_id) -> int
     group_project_artifacts_by_stage(items, project_id, current_stage)
@@ -43,7 +44,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from _frontmatter import normalize_date
@@ -186,6 +187,9 @@ class LeadTimeResult:
     included_items: list[LeadTimeEntry]
     excluded_count: int
     excluded_items: list[ExcludedLeadTimeEntry]
+    delivered_median_days: float | None = None
+    delivered_count: int = 0
+    delivered_items: list[LeadTimeEntry] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -291,6 +295,11 @@ def sort_key_n01(meta: Mapping[str, Any]) -> tuple[int, int, str]:
     if parsed_date is not None:
         return (0, -parsed_date.toordinal(), doc_id)
     return (1, 0, doc_id)
+
+
+def is_delivered_outcome(meta: Mapping[str, Any]) -> bool:
+    """Return True for confirmed non-system deliverables with terminal status (done/closed/resolved)."""
+    return meta.get("type") != "system" and meta.get("status") in {"done", "closed", "resolved"}
 
 
 def sort_n01(items: Iterable[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
@@ -553,6 +562,16 @@ def compute_reused_assets(
     )
 
 
+def _calc_median(entries: list[LeadTimeEntry]) -> float | None:
+    if not entries:
+        return None
+    day_values = sorted(entry.days for entry in entries)
+    mid = len(day_values) // 2
+    if len(day_values) % 2 == 1:
+        return float(day_values[mid])
+    return (day_values[mid - 1] + day_values[mid]) / 2.0
+
+
 def compute_lead_time_median(
     items: Iterable[Mapping[str, Any]],
     start: dt.date | str,
@@ -599,16 +618,9 @@ def compute_lead_time_median(
     included.sort(key=lambda entry: (-entry.published.toordinal(), entry.id))
     excluded.sort(key=lambda entry: sort_key_n01(entry.item))
 
-    median_days: float | None
-    if not included:
-        median_days = None
-    else:
-        day_values = sorted(entry.days for entry in included)
-        mid = len(day_values) // 2
-        if len(day_values) % 2 == 1:
-            median_days = float(day_values[mid])
-        else:
-            median_days = (day_values[mid - 1] + day_values[mid]) / 2.0
+    median_days = _calc_median(included)
+    delivered = [entry for entry in included if is_delivered_outcome(entry.item)]
+    delivered_median_days = _calc_median(delivered)
 
     return LeadTimeResult(
         start=start_date,
@@ -618,6 +630,9 @@ def compute_lead_time_median(
         included_items=included,
         excluded_count=len(excluded),
         excluded_items=excluded,
+        delivered_median_days=delivered_median_days,
+        delivered_count=len(delivered),
+        delivered_items=delivered,
     )
 
 

@@ -80,7 +80,8 @@ hide:
 <dt>Published total</dt><dd>33</dd>
 <dd class="portal-ev__sub">Outcomes 23 · Knowledge 3 · Assets 7</dd>
 <dt>Reused SOP / Skill</dt><dd>2<span class="portal-alltime">all time</span></dd>
-<dt>Median cycle</dt><dd>7 days</dd>
+<dt>Delivered median</dt><dd>4 days</dd>
+<dd class="portal-ev__sub">Excl. system ledger (n=5) · All counted: 7 days (n=9)</dd>
 </dl>
 <p class="portal-note"><a href="evidence/">See the evidence list →</a></p>
 </div>

@@ -45,6 +45,7 @@ from _portal_model import (
     compute_published_in_window,
     compute_reused_assets,
     group_project_artifacts_by_stage,
+    is_delivered_outcome,
     is_published,
     sort_n01,
     stage_label,
@@ -421,7 +422,8 @@ def render_home_page(
         f'<dd class="portal-ev__sub">{_esc(sub_breakdown)}</dd>',
         f'<dt>{_loc(lang, "Reused SOP / Skill", "跨项目复用 SOP/Skill")}</dt>'
         f'<dd>{reuse_res.count}<span class="portal-alltime">{_loc(lang, "all time", "不限区间")}</span></dd>',
-        f'<dt>{_loc(lang, "Median cycle", "收到→发布中位")}</dt><dd>{_esc(_format_median(lead_res.median_days, lang))}</dd>',
+        f'<dt>{_loc(lang, "Delivered median", "已交付中位周期")}</dt><dd>{_esc(_format_median(lead_res.delivered_median_days, lang))}</dd>',
+        f'<dd class="portal-ev__sub">{_loc(lang, f"Excl. system ledger (n={lead_res.delivered_count}) · All counted: {_format_median(lead_res.median_days, lang)} (n={lead_res.included_count})", f"不含系统台账（n={lead_res.delivered_count}）· 全口径参考 {_format_median(lead_res.median_days, lang)}（n={lead_res.included_count}）")}</dd>',
         "</dl>",
         f'<p class="portal-note"><a href="{_esc(_page_href(from_rel, "evidence/index.md"))}">{_loc(lang, "See the evidence list →", "查看证据链 →")}</a></p>',
         "</div>",
@@ -888,8 +890,7 @@ def render_scenario_page(
     return fm + "\n\n" + "\n".join(body_lines) + "\n"
 
 
-def is_delivered(entry):
-    return entry.get("type") != "system" and entry.get("status") in {"done", "closed", "resolved"}
+is_delivered = is_delivered_outcome
 
 
 def render_evidence_page(
@@ -910,8 +911,12 @@ def render_evidence_page(
     outcomes = win_res.by_block_items[BLOCK_PROJECT_ARTIFACTS]
     delivered = [entry for entry in outcomes if is_delivered(entry)]
     tracking = [entry for entry in outcomes if not is_delivered(entry)]
-    delivered_label = _loc(lang, "Delivered or closed", "已交付或已闭环")
-    tracking_label = _loc(lang, "Planned, in progress, at risk or static ledger", "计划、进行中、风险项或静态台账")
+    delivered_label = _loc(lang, "↳ Of which: Delivered or closed", "↳ 其中：已交付或已闭环")
+    tracking_label = _loc(
+        lang,
+        "↳ Of which: Planned, in progress, at risk or static ledger",
+        "↳ 其中：计划、进行中、风险项或静态台账",
+    )
 
     def scope_label(entry: dict[str, Any]) -> str:
         block = classify_block(entry)
@@ -922,7 +927,13 @@ def render_evidence_page(
             return _loc(lang, "Learning & knowledge", "学习与知识")
         return _loc(lang, "Reusable assets", "可复用资产")
 
-    def render_pub_details(metric_key: str, label: str, items: list[dict[str, Any]]) -> str:
+    def render_pub_details(
+        metric_key: str,
+        label: str,
+        items: list[dict[str, Any]],
+        *,
+        sub_row: bool = False,
+    ) -> str:
         rows = "".join(
             "<tr>"
             f'<td><a href="{_esc(_page_href(from_rel, str(e["rel_wiki"])))}">{_esc(e.get("id"))}</a></td>'
@@ -937,9 +948,10 @@ def render_evidence_page(
             if not rows
             else ""
         )
+        sub_cls = " portal-ev-det--sub" if sub_row else ""
         return "\n".join(
             [
-                f'<details class="portal-ev-det" data-ev-metric="{_esc(metric_key)}">',
+                f'<details class="portal-ev-det{sub_cls}" data-ev-metric="{_esc(metric_key)}">',
                 "<summary>",
                 f"<span>{_esc(label)}</span>",
                 f'<span class="portal-ev-hint">{_loc(lang, "Click to expand list", "展开清单")}</span>',
@@ -963,16 +975,24 @@ def render_evidence_page(
     )
     reuse_empty = f'<tr><td colspan="3">{_loc(lang, "None", "无")}</td></tr>'
 
+    def _lead_category_label(entry: Any) -> str:
+        if is_delivered(entry):
+            return _loc(lang, "Delivered", "已交付")
+        if entry.get("type") == "system":
+            return _loc(lang, "System ledger", "系统台账")
+        return _loc(lang, "Tracking", "跟踪项")
+
     included_rows = "".join(
         "<tr>"
         f'<td><a href="{_esc(_page_href(from_rel, str(e.item["rel_wiki"])))}">{_esc(e.id)}</a></td>'
         f'<td class="portal-num">{_esc(e.received.isoformat())}</td>'
         f'<td class="portal-num">{_esc(e.published.isoformat())}</td>'
         f'<td class="portal-num">{e.days}</td>'
+        f"<td>{_esc(_lead_category_label(e.item))}</td>"
         "</tr>"
         for e in lead_res.included_items
     )
-    included_empty = f'<tr><td colspan="4">{_loc(lang, "None", "无")}</td></tr>'
+    included_empty = f'<tr><td colspan="5">{_loc(lang, "None", "无")}</td></tr>'
 
     # Keep lead-time-excluded strictly aligned with in-window published project outcomes missing received.
     in_win_excluded = [e for e in lead_res.excluded_items if e.reason == "missing_received"]
@@ -1034,9 +1054,9 @@ def render_evidence_page(
         else "Counts SOP and Skill only (excludes Flow and Prompt), from the <code>uses</code> field of confirmed outcomes, all time."
     )
     lead_note = (
-        f"聚合形态：中位数（偶数条取中间两值平均），统计对象为区间内发布的项目成果（共 {lead_res.included_count} 条两项日期齐全）；缺 <code>received</code> 或 <code>published</code> 不计入且不估算补齐。"
+        f"聚合形态：中位数（偶数条取中间两值平均）。主指标为已交付/已闭环成果（不含常驻 <code>type: system</code> 台账，共 {lead_res.delivered_count} 条）；全口径参考含全部两项日期齐全的项目成果（共 {lead_res.included_count} 条）；缺 <code>received</code> 或 <code>published</code> 不计入且不估算补齐。"
         if lang == "zh"
-        else f"Aggregation: median (even count averages middle two), over published project outcomes in window ({lead_res.included_count} entries with both dates). Missing <code>received</code>/<code>published</code> are excluded without estimation."
+        else f"Aggregation: median (even count averages middle two). Primary metric covers delivered/closed outcomes excluding <code>type: system</code> ledgers ({lead_res.delivered_count} entries); all-counted reference includes all project outcomes with both dates ({lead_res.included_count} entries). Missing <code>received</code>/<code>published</code> are excluded without estimation."
     )
 
     body_lines = [
@@ -1054,8 +1074,8 @@ def render_evidence_page(
         '<div class="portal-ev-stats">',
         render_pub_details("total", _loc(lang, "Total (deduplicated by id)", "合计（按 id 去重）"), win_res.total_items),
         render_pub_details("outcomes", _loc(lang, "Project outcomes", "项目成果"), win_res.by_block_items[BLOCK_PROJECT_ARTIFACTS]),
-        render_pub_details("delivered", delivered_label, delivered),
-        render_pub_details("tracking", tracking_label, tracking),
+        render_pub_details("delivered", delivered_label, delivered, sub_row=True),
+        render_pub_details("tracking", tracking_label, tracking, sub_row=True),
         render_pub_details("learn", _loc(lang, "Learning & knowledge", "学习与知识"), win_res.by_block_items[BLOCK_LEARN]),
         render_pub_details("reuse", _loc(lang, "Reusable assets", "可复用资产"), win_res.by_block_items[BLOCK_REUSE]),
         "</div>",
@@ -1072,9 +1092,15 @@ def render_evidence_page(
         "</section>",
         '<section class="portal-box">',
         f'<p class="portal-sec-h">③ {_loc(lang, "Received → published (median)", "从收到材料到 review 后发布（中位数）")}</p>',
-        f'<div class="portal-big" data-ev-median="{_esc(_format_median(lead_res.median_days, lang))}">{_esc(_format_median(lead_res.median_days, lang))}</div>',
+        f'<div class="portal-big" data-ev-median-delivered="{_esc(_format_median(lead_res.delivered_median_days, lang))}">'
+        f'{_esc(_format_median(lead_res.delivered_median_days, lang))}'
+        f'<span class="portal-alltime">{_loc(lang, f"delivered / closed, excl. system ledger (n={lead_res.delivered_count})", f"已交付 / 已闭环，不含系统台账，n={lead_res.delivered_count}")}</span></div>',
+        f'<p class="portal-ev-ref" data-ev-median="{_esc(_format_median(lead_res.median_days, lang))}">'
+        f'{_loc(lang, "All-counted reference (incl. system ledger):", "全口径参考（含系统台账）：")} '
+        f'<b>{_esc(_format_median(lead_res.median_days, lang))}</b> '
+        f'(n={lead_res.included_count})</p>',
         '<table class="portal-ev-table" data-ev-table="lead-time-included">',
-        f'<thead><tr><th>ID</th><th>{_loc(lang, "Received", "收到")}</th><th>{_loc(lang, "Published", "发布")}</th><th>{_loc(lang, "Days", "天数")}</th></tr></thead>',
+        f'<thead><tr><th>ID</th><th>{_loc(lang, "Received", "收到")}</th><th>{_loc(lang, "Published", "发布")}</th><th>{_loc(lang, "Days", "天数")}</th><th>{_loc(lang, "Category", "口径")}</th></tr></thead>',
         f"<tbody>{included_rows or included_empty}</tbody>",
         "</table>",
         f'<p class="portal-sec-h portal-sec-h--sub">{_loc(lang, "Not counted (missing received/published)", "未计入清单（缺 received 或 published）")} ({len(in_win_excluded)})</p>',
@@ -1116,6 +1142,8 @@ def render_evidence_page(
         "published_reuse": win_res.by_block_counts[BLOCK_REUSE],
         "reused_count": reuse_res.count,
         "reused_ids": [r.id for r in reuse_res.items],
+        "lead_time_delivered_median_days": lead_res.delivered_median_days,
+        "lead_time_delivered_included": lead_res.delivered_count,
         "lead_time_median_days": lead_res.median_days,
         "lead_time_included": lead_res.included_count,
         "lead_time_excluded_in_window": len(in_win_excluded),
@@ -1401,6 +1429,7 @@ def main(argv: list[str] | None = None) -> int:
         f"evidence=[window={ev['window_start']}..{ev['window_end']} "
         f"total={ev['published_total']} ({ev['published_outcomes']}/{ev['published_learn']}/{ev['published_reuse']}), "
         f"reused={ev['reused_count']} ({','.join(ev['reused_ids'])}), "
+        f"delivered_median_days={ev['lead_time_delivered_median_days']} (n={ev['lead_time_delivered_included']}), "
         f"median_days={ev['lead_time_median_days']} (included={ev['lead_time_included']}, excluded_in_win={ev['lead_time_excluded_in_window']})]"
     )
     return 0

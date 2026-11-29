@@ -42,6 +42,7 @@ from _portal_model import (  # noqa: E402
     STAGES,
     classify_block,
     compute_asset_project_associations,
+    is_delivered_outcome,
     is_published,
     normalize_date,
 )
@@ -193,6 +194,7 @@ class PortalHTMLParser(HTMLParser):
         self.tables: dict[str, list[list[dict[str, Any]]]] = {}
         self.big_reuse: dict[str, Any] | None = None
         self.big_median: str | None = None
+        self.big_median_delivered: str | None = None
         self.nav_texts: list[str] = []
 
         self._portal_depth = 0
@@ -396,7 +398,9 @@ class PortalHTMLParser(HTMLParser):
             self._in_big_reuse = True
             self._big_reuse_count = int(attrs["data-ev-reuse-count"])
             self._big_reuse_parts = []
-        if in_portal and t == "div" and "data-ev-median" in attrs:
+        if in_portal and "data-ev-median-delivered" in attrs:
+            self.big_median_delivered = attrs["data-ev-median-delivered"]
+        if in_portal and "data-ev-median" in attrs:
             self._in_big_median = True
             self.big_median = attrs["data-ev-median"]
 
@@ -892,7 +896,7 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
             errors.append(
                 f"Evidence ① ({lang}) total ({len(block_ids['total'])}) != union ({len(union_ids)})"
             )
-        if len(home_doc.home_ev["dd"]) < 4:
+        if len(home_doc.home_ev["dd"]) < 5:
             errors.append(f"Homepage ({lang}) .portal-ev missing summary dd items: {home_doc.home_ev}")
         else:
             home_pub_total = int(re.search(r"\d+", home_doc.home_ev["dd"][0]).group(0))  # type: ignore[union-attr]
@@ -948,6 +952,7 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
         inc_rows = ev_doc.tables.get("lead-time-included", [])
         exc_rows = ev_doc.tables.get("lead-time-excluded", [])
         inc_days: list[int] = []
+        delivered_days: list[int] = []
         inc_ids: set[str] = set()
         for row in inc_rows:
             eid = row[0]["text"]
@@ -962,20 +967,40 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
             if not (win.start <= pub_d <= win.end):
                 errors.append(f"Evidence ③ ({lang}) {eid} published {pub_d} outside window")
             inc_days.append(days_val)
+            repo_e = pub_by_id.get(eid)
+            if repo_e is not None and is_delivered_outcome(repo_e):
+                delivered_days.append(days_val)
             inc_ids.add(eid)
 
         recalc_med = float(statistics.median(inc_days)) if inc_days else 0.0
+        recalc_delivered_med = float(statistics.median(delivered_days)) if delivered_days else 0.0
+        if ev_doc.big_median_delivered is None:
+            errors.append(f"Evidence ③ ({lang}) missing big delivered median")
+        else:
+            disp_deliv_med = _parse_median_num(ev_doc.big_median_delivered)
+            if abs(disp_deliv_med - recalc_delivered_med) > 1e-9:
+                errors.append(
+                    f"Evidence ③ ({lang}) delivered median displayed={disp_deliv_med} != recalc={recalc_delivered_med}"
+                )
         if ev_doc.big_median is None:
-            errors.append(f"Evidence ③ ({lang}) missing big median")
+            errors.append(f"Evidence ③ ({lang}) missing all-counted reference median")
             disp_med = -1.0
         else:
             disp_med = _parse_median_num(ev_doc.big_median)
             if abs(disp_med - recalc_med) > 1e-9:
-                errors.append(f"Evidence ③ ({lang}) median displayed={disp_med} != recalc={recalc_med}")
-        if len(home_doc.home_ev["dd"]) >= 4:
-            home_med = _parse_median_num(home_doc.home_ev["dd"][3])
-            if abs(home_med - recalc_med) > 1e-9:
-                errors.append(f"Homepage ({lang}) median {home_med} != evidence ③ {recalc_med}")
+                errors.append(f"Evidence ③ ({lang}) all-counted median displayed={disp_med} != recalc={recalc_med}")
+        if len(home_doc.home_ev["dd"]) >= 5:
+            home_deliv_med = _parse_median_num(home_doc.home_ev["dd"][3])
+            if abs(home_deliv_med - recalc_delivered_med) > 1e-9:
+                errors.append(
+                    f"Homepage ({lang}) delivered median {home_deliv_med} != evidence ③ {recalc_delivered_med}"
+                )
+            ref_part = home_doc.home_ev["dd"][4].split("·")[-1]
+            home_ref_med = _parse_median_num(ref_part)
+            if abs(home_ref_med - recalc_med) > 1e-9:
+                errors.append(
+                    f"Homepage ({lang}) all-counted reference median {home_ref_med} != evidence ③ {recalc_med}"
+                )
 
         exc_ids: set[str] = set()
         for row in exc_rows:
@@ -1056,6 +1081,8 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
             "pub_reuse": len(block_ids["reuse"]),
             "reused_count": reuse_cnt_disp,
             "reused_ids": reused_asset_ids,
+            "delivered_median_days": recalc_delivered_med,
+            "delivered_included_count": len(delivered_days),
             "median_days": recalc_med,
             "included_count": len(inc_rows),
             "included_days": sorted(inc_days),
@@ -1077,6 +1104,8 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
         "pub_reuse",
         "reused_count",
         "reused_ids",
+        "delivered_median_days",
+        "delivered_included_count",
         "median_days",
         "included_count",
         "excluded_count",
@@ -1119,12 +1148,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     en = summary["en"]
     if en:
+        deliv_str = (
+            str(int(en["delivered_median_days"]))
+            if float(en["delivered_median_days"]).is_integer()
+            else f"{en['delivered_median_days']:.1f}"
+        )
         med_str = str(int(en["median_days"])) if float(en["median_days"]).is_integer() else f"{en['median_days']:.1f}"
         print(
             f"Evidence recalculation ({summary['window']}): "
             f"① total={en['pub_total']} (outcomes={en['pub_outcomes']}, learn={en['pub_learn']}, reuse={en['pub_reuse']}) | "
             f"② reused={en['reused_count']} ({', '.join(en['reused_ids'])}, all time) | "
-            f"③ median={med_str}d (included={en['included_count']} days={en['included_days']}, excluded_in_win={en['excluded_count']}, min_days={min(en['included_days']) if en['included_days'] else 0}) | "
+            f"③ delivered_median={deliv_str}d (n={en['delivered_included_count']}), all_counted_ref={med_str}d (included={en['included_count']} days={en['included_days']}, excluded_in_win={en['excluded_count']}, min_days={min(en['included_days']) if en['included_days'] else 0}) | "
             f"④ projects={en['projects']}"
         )
         print(

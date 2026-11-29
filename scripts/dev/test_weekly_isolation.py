@@ -22,4 +22,6 @@ class WeeklyTest(unittest.TestCase):
                 self.assertIsNone(err)
                 self.assertIn(meta["project"], meta["id"])
                 self.assertIn(meta["project"], path.name)
+                self.assertEqual(str(meta["received"]), "2026-11-27")
+                self.assertEqual(str(meta["published"]), "2026-11-27")
                 self.assertIn(path.with_suffix(".html").name, path.with_suffix(".email.txt").read_text())

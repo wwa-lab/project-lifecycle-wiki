@@ -345,7 +345,24 @@ class TestEvidenceCalculations(unittest.TestCase):
         # Empty included set -> None
         empty_res = pm.compute_lead_time_median([], "2026-11-01", "2026-11-30")
         self.assertIsNone(empty_res.median_days)
+        self.assertIsNone(empty_res.delivered_median_days)
         self.assertEqual(empty_res.included_count, 0)
+        self.assertEqual(empty_res.delivered_count, 0)
+
+    def test_evidence_lead_time_delivered_excludes_system_ledger(self) -> None:
+        items = [
+            {"id": "RB-1", "type": "runbook", "status": "closed", "received": "2026-11-01", "published": "2026-11-03"},  # 2d
+            {"id": "TSK-1", "type": "task", "status": "done", "received": "2026-11-02", "published": "2026-11-05"},  # 3d
+            {"id": "EST-1", "type": "report", "status": "done", "received": "2026-11-01", "published": "2026-11-05"},  # 4d
+            {"id": "SYS-1", "type": "system", "status": "in-progress", "received": "2026-11-01", "published": "2026-11-11"},  # 10d
+            {"id": "SYS-2", "type": "system", "status": "done", "received": "2026-11-01", "published": "2026-11-14"},  # 13d (still system!)
+        ]
+        res = pm.compute_lead_time_median(items, "2026-11-01", "2026-11-30")
+        self.assertEqual(res.included_count, 5)
+        self.assertEqual(res.median_days, 4.0)
+        self.assertEqual(res.delivered_count, 3)
+        self.assertEqual(res.delivered_median_days, 3.0)
+        self.assertEqual([e.id for e in res.delivered_items], ["EST-1", "TSK-1", "RB-1"])
 
     def test_evidence_project_stages_and_counts(self) -> None:
         projects = [

@@ -187,16 +187,25 @@ class TestBuildPortalRepo(unittest.TestCase):
                     self.assertIn('class="portal-num"', tds[col_idx][0])
                 self.assertEqual(int(tds[3][1]) + int(tds[4][1]), int(tds[2][1]))
 
-            # All-time labels on both evidence and homepage
+            # All-time labels and dual cycle-time display + indented sub-rows on evidence & homepage
             home_txt = (REPO_ROOT / "wiki" / f"index{suffix}").read_text(encoding="utf-8")
+            self.assertIn('portal-ev-det portal-ev-det--sub" data-ev-metric="delivered"', ev_txt)
+            self.assertIn('portal-ev-det portal-ev-det--sub" data-ev-metric="tracking"', ev_txt)
+            self.assertIn("↳ ", ev_txt)
             if lang == "zh":
                 self.assertIn("含首尾", ev_txt)
                 self.assertIn("不限区间", ev_txt)
                 self.assertIn("不限区间", home_txt)
+                self.assertIn('data-ev-median-delivered="4 天"', ev_txt)
+                self.assertIn('data-ev-median="7 天"', ev_txt)
+                self.assertIn("全口径参考", home_txt)
             else:
                 self.assertIn("inclusive", ev_txt.lower())
                 self.assertIn("all time", ev_txt.lower())
                 self.assertIn("all time", home_txt.lower())
+                self.assertIn('data-ev-median-delivered="4 days"', ev_txt)
+                self.assertIn('data-ev-median="7 days"', ev_txt)
+                self.assertIn("all counted:", home_txt.lower())
 
     def test_scenarios_have_quickstart_steps_and_reuse_assets_are_actionable(self) -> None:
         for scen in self.cfg.scenarios:
