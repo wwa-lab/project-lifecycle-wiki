@@ -29,7 +29,7 @@ links:
 ## 最新周报
 
 <!-- BEGIN GENERATED:LATEST_REPORT -->
-- [灯塔运维平台 · 2026-11-27 周报](reports/weekly-2026-11-27.md)
+- [灯塔运维平台 · 2026-11-27 周报](../projects/beacon-ops/reports/weekly-2026-11-27.md)
 <!-- END GENERATED:LATEST_REPORT -->
 
 ## 里程碑（跨项目）

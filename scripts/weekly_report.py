@@ -14,6 +14,7 @@ from _frontmatter import (
     WIKI_DIR,
     date_to_str,
     escape_md_inline,
+    is_translation_file,
     iter_wiki_markdown,
     normalize_date,
     parse_frontmatter,
@@ -22,7 +23,10 @@ from _frontmatter import (
 from _portal_config import DEFAULT_DATA_DIR, PortalConfigError, load_projects
 from _portal_model import is_published
 
-REPORTS_DIR = WIKI_DIR / "project" / "reports"
+
+def reports_dir_for(project_id: str, wiki_dir: Path | None = None) -> Path:
+    base = wiki_dir if wiki_dir is not None else WIKI_DIR
+    return base / "projects" / project_id / "reports"
 
 
 def rel_link(from_dir: Path, target_path: Path) -> str:
@@ -109,7 +113,9 @@ def render_markdown(
     project_id: str,
     report_id: str,
     stem: str,
+    reports_dir: Path | None = None,
 ) -> str:
+    target_reports_dir = reports_dir if reports_dir is not None else reports_dir_for(project_id)
     date_str = week_ending.isoformat()
     week_start = (week_ending - dt.timedelta(days=6)).isoformat()
     next_start = (week_ending + dt.timedelta(days=1)).isoformat()
@@ -169,7 +175,7 @@ def render_markdown(
             ]
         )
         for item in completed:
-            target = rel_link(REPORTS_DIR, item["_path"])
+            target = rel_link(target_reports_dir, item["_path"])
             lines.append(
                 f"| [{item['id']}]({target}) | `{item['type']}` | {escape_md_inline(item['title'])} | "
                 f"`{item['system']}` | {escape_md_inline(item['owner'])} | `{date_to_str(item.get('actual_date'))}` |"
@@ -192,7 +198,7 @@ def render_markdown(
             ]
         )
         for item in next_plan:
-            target = rel_link(REPORTS_DIR, item["_path"])
+            target = rel_link(target_reports_dir, item["_path"])
             lines.append(
                 f"| [{item['id']}]({target}) | `{item['type']}` | {escape_md_inline(item['title'])} | "
                 f"`{item['system']}` | {escape_md_inline(item['owner'])} | `{date_to_str(item.get('planned_date'))}` | "
@@ -216,7 +222,7 @@ def render_markdown(
             ]
         )
         for item in risks:
-            target = rel_link(REPORTS_DIR, item["_path"])
+            target = rel_link(target_reports_dir, item["_path"])
             risk_text = escape_md_inline(item.get("risk") or "-")
             lines.append(
                 f"| [{item['id']}]({target}) | `{item['type']}` | `{item['system']}` | "
@@ -235,7 +241,7 @@ def render_markdown(
         ]
     )
     for ms in milestones:
-        target = rel_link(REPORTS_DIR, ms["_path"])
+        target = rel_link(target_reports_dir, ms["_path"])
         lines.append(
             f"| [{ms['id']}]({target}) | {escape_md_inline(ms['title'])} | `{ms['system']}` | {escape_md_inline(ms['owner'])} | "
             f"`{date_to_str(ms.get('planned_date'))}` | `{date_to_str(ms.get('actual_date'))}` | "
@@ -435,7 +441,7 @@ def main() -> int:
     parser.add_argument(
         "--only-if-empty",
         action="store_true",
-        help="Skip generation if any weekly-*.md report already exists (used by routine build.sh).",
+        help="Skip generation if any weekly-*.md report already exists in the project's reports directory (used by routine build.sh).",
     )
     parser.add_argument(
         "--data",
@@ -463,10 +469,13 @@ def main() -> int:
         )
         return 1
 
+    reports_dir = reports_dir_for(project_id)
     existing = {}
-    for path in REPORTS_DIR.glob("weekly-*.md"):
+    for path in reports_dir.glob("weekly-*.md"):
+        if is_translation_file(path):
+            continue
         meta, _, err = parse_frontmatter(path)
-        if not err and meta.get("project") == project_id:
+        if not err and meta and meta.get("project") == project_id and meta.get("id"):
             existing[normalize_date(meta.get("date"))] = (path.stem, meta["id"])
     if args.only_if_empty and not args.week_ending and existing:
         print(f"Preserving existing weekly reports for {project_id}")
@@ -480,18 +489,28 @@ def main() -> int:
 
     completed, next_plan, risks = classify_items(week_ending, milestones, tasks)
 
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
     date_str = week_ending.isoformat()
 
     stem, report_id = existing.get(
         week_ending, (f"weekly-{project_id}-{date_str}", f"RPT-{project_id}-{date_str}")
     )
-    md_path = REPORTS_DIR / f"{stem}.md"
-    txt_path = REPORTS_DIR / f"{stem}.email.txt"
-    html_path = REPORTS_DIR / f"{stem}.html"
+    md_path = reports_dir / f"{stem}.md"
+    txt_path = reports_dir / f"{stem}.email.txt"
+    html_path = reports_dir / f"{stem}.html"
 
     md_path.write_text(
-        render_markdown(week_ending, completed, next_plan, risks, milestones, project_id=project_id, report_id=report_id, stem=stem),
+        render_markdown(
+            week_ending,
+            completed,
+            next_plan,
+            risks,
+            milestones,
+            project_id=project_id,
+            report_id=report_id,
+            stem=stem,
+            reports_dir=reports_dir,
+        ),
         encoding="utf-8",
     )
     txt_path.write_text(

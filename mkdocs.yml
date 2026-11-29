@@ -139,7 +139,7 @@ plugins:
                         - TSK-006 OPG 合成压测: project/tasks/TSK-006.md
                         - TSK-007 OPG 容灾清单双签: project/tasks/TSK-007.md
                     - 周报:
-                        - RPT-2026-11-27 2026-11-27 周报: project/reports/weekly-2026-11-27.md
+                        - RPT-2026-11-27 2026-11-27 周报: projects/beacon-ops/reports/weekly-2026-11-27.md
                     - MI 报表: mi/index.md
             - 学习与知识:
                 - 总览: learn/index.md
@@ -240,7 +240,7 @@ nav:
               - TSK-006 Stress-Test OPG Pool via Synthetic Repl…: project/tasks/TSK-006.md
               - TSK-007 Dual-Approve OPG DR Failover Checklist: project/tasks/TSK-007.md
           - Reports:
-              - RPT-2026-11-27 Weekly Report 2026-11-27: project/reports/weekly-2026-11-27.md
+              - RPT-2026-11-27 Weekly Report 2026-11-27: projects/beacon-ops/reports/weekly-2026-11-27.md
           - MI Dashboard: mi/index.md
   - Learning & knowledge:
       - Overview: learn/index.md

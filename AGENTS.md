@@ -28,7 +28,7 @@ Keep original mail, operator feedback and attachments in a restricted working co
      - `05-deployment` — Deployment / Release & Cutover
      - `06-implementation` — Implementation / 实施
      - `07-maintenance` — 生产维护 (shared library: `systems/`, `runbooks/`, `ff/`)
-   - **`project/`** — Project tracking (`milestones/`, `tasks/`, `reports/`).
+   - **`project/`** — Project tracking (`milestones/`, `tasks/`); per-project weekly reports live under `projects/<project-id>/reports/`.
    - **`mi/`** — **Generated** build-time Management Information (`scripts/build_mi.py` writes `mi/index.md` and `mi/index.zh.md`). Do not hand-edit `wiki/mi/`.
    - **Bilingual convention (`mkdocs-static-i18n` suffix mode):**
      - `page.md` is the **English default**; `page.zh.md` is the **Simplified Chinese** translation.
@@ -133,7 +133,7 @@ The first screen lists projects in configured order. The three shelves group pro
 ### Weekly Report (Scenario C)
 1. Update front matter (`status`, `actual_date`, `planned_date`, `rag_status`, `risk`) in project milestones and tasks (across `wiki/project/` or `wiki/projects/<id>/`).
 2. Run `.venv/bin/python scripts/weekly_report.py --project <configured-id> --week-ending YYYY-MM-DD`. Newly generated reports include `received` alongside `date` and `published`.
-3. Run `bash scripts/build.sh` and verify the Markdown, email text and HTML files with stem `weekly-<project>-<date>`. Regenerating a historical report preserves its existing ID and filename.
+3. Run `bash scripts/build.sh` and verify the Markdown, email text and HTML files under `wiki/projects/<project>/reports/` with stem `weekly-<project>-<date>`. Regenerating a historical report preserves its existing ID and filename.
 
 ### Lint & Build Verification
 Always run before finishing any change:

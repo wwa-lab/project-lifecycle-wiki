@@ -29,7 +29,7 @@ scenarios:
 
 - **Inputs:** Confirmed `milestone` and `task` pages scoped by `project:` (e.g., `beacon-ops` or `harbor-ledger`), plus target `--week-ending YYYY-MM-DD`.
 - **Outputs:**
-  - Per-project weekly bundle (`weekly-<project>-<date>.md`, `.email.txt`, `.html`) with `id: RPT-<PROJECT>-<date>`, `project`, `published`, and `links` to included milestones/tasks.
+  - Per-project weekly bundle under `wiki/projects/<project>/reports/` (`weekly-<project>-<date>.md`, `.email.txt`, `.html`) with `id: RPT-<PROJECT>-<date>`, `project`, `published`, and `links` to included milestones/tasks.
   - Release readiness checklist highlighting open `amber`/`red` risks, synthetic test gates, and rollback owner.
 
 ## 3. Execution Steps
@@ -50,4 +50,4 @@ bash scripts/build.sh
 
 ## 5. Confirmed References
 
-- [RB-0002](../07-maintenance/runbooks/RB-0002.md) · [RPT-2026-11-27](../project/reports/weekly-2026-11-27.md) · [KN-0003](../learn/KN-0003.md)
+- [RB-0002](../07-maintenance/runbooks/RB-0002.md) · [RPT-2026-11-27](../projects/beacon-ops/reports/weekly-2026-11-27.md) · [KN-0003](../learn/KN-0003.md)

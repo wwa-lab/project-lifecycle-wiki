@@ -28,7 +28,7 @@ scenarios:
 ## 2. 输入 / 输出契约
 
 - **输入：** 按 `project:` 归类的已确认里程碑与任务 front matter，以及 `--week-ending YYYY-MM-DD`。
-- **输出：** 分项目隔离的周报文件包（`weekly-<project>-<date>.md` / `.email.txt` / `.html`，ID 为 `RPT-<PROJECT>-<date>`），以及包含 `amber`/`red` 风险和回滚负责人的发版清单。
+- **输出：** 分项目隔离的周报文件包（存放于 `wiki/projects/<project>/reports/`，含 `weekly-<project>-<date>.md` / `.email.txt` / `.html`，ID 为 `RPT-<PROJECT>-<date>`），以及包含 `amber`/`red` 风险和回滚负责人的发版清单。
 
 ## 3. 标准执行命令
 
@@ -48,4 +48,4 @@ bash scripts/build.sh
 
 ## 5. 已确认关联条目
 
-- [RB-0002](../07-maintenance/runbooks/RB-0002.md) · [RPT-2026-11-27](../project/reports/weekly-2026-11-27.md) · [KN-0003](../learn/KN-0003.md)
+- [RB-0002](../07-maintenance/runbooks/RB-0002.md) · [RPT-2026-11-27](../projects/beacon-ops/reports/weekly-2026-11-27.md) · [KN-0003](../learn/KN-0003.md)

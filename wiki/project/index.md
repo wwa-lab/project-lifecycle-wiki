@@ -29,7 +29,7 @@ Aggregated milestones, tasks, and weekly status reports across all configured pr
 ## Weekly Status Reports
 
 <!-- BEGIN GENERATED:LATEST_REPORT -->
-- [Beacon Ops Platform · Weekly Report 2026-11-27](reports/weekly-2026-11-27.md)
+- [Beacon Ops Platform · Weekly Report 2026-11-27](../projects/beacon-ops/reports/weekly-2026-11-27.md)
 <!-- END GENERATED:LATEST_REPORT -->
 
 ## Milestones (All Projects)

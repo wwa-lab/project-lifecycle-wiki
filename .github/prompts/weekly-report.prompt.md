@@ -16,8 +16,8 @@ Follow `AGENTS.md` strictly (FAKE DATA ONLY).
 4. Do not hand-edit generated blocks in `wiki/index*.md`, `wiki/project/index*.md`, `wiki/projects/*.md`, `wiki/mi/`, or `mkdocs.yml`.
 5. Review and promote new reports as needed with `scripts/promote_entry.py`, then run `bash scripts/build.sh` to validate front matter, rebuild portal/MI, run DLP checks, build strict MkDocs, and verify output via `scripts/dev/verify_build_output.py`.
 6. Report the paths of the three generated outputs:
-   - `wiki/project/reports/weekly-<project-id>-YYYY-MM-DD.md`
-   - `wiki/project/reports/weekly-<project-id>-YYYY-MM-DD.email.txt`
-   - `wiki/project/reports/weekly-<project-id>-YYYY-MM-DD.html`
+   - `wiki/projects/<project-id>/reports/weekly-<project-id>-YYYY-MM-DD.md`
+   - `wiki/projects/<project-id>/reports/weekly-<project-id>-YYYY-MM-DD.email.txt`
+   - `wiki/projects/<project-id>/reports/weekly-<project-id>-YYYY-MM-DD.html`
 
 For an existing historical report, `weekly_report.py` preserves its existing ID and filename stem.

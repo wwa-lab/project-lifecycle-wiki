@@ -120,7 +120,7 @@ bash scripts/build.sh
 ### 场景 C：项目周报生成
 
 ```bash
-# 先更新里程碑与任务状态，再生成 .md / .email.txt / .html 三联周报：
+# 先更新里程碑与任务状态，再在 wiki/projects/<project-id>/reports/ 生成 .md / .email.txt / .html 三联周报：
 .venv/bin/python scripts/weekly_report.py --project <project-id> --week-ending YYYY-MM-DD
 bash scripts/build.sh
 ```

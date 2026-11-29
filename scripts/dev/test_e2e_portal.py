@@ -110,9 +110,18 @@ class TestPortalEndToEndFixtures(unittest.TestCase):
             for project in ("beacon-ops", "harbor-ledger"):
                 stem = f"weekly-{project}-2026-12-04"
                 for prefix in ("", "zh"):
-                    index = repo / "site" / prefix / "project/reports" / stem / "index.html"
-                    self.assertIn(stem + ".email.txt", index.read_text())
-                    self.assertIn(stem + ".html", index.read_text())
+                    self.assertFalse((repo / "site" / prefix / "project" / "reports").exists())
+                    index = repo / "site" / prefix / "projects" / project / "reports" / stem / "index.html"
+                    self.assertTrue(index.is_file(), f"Missing built report page: {index}")
+                    html_txt = index.read_text(encoding="utf-8")
+                    for ext in (".email.txt", ".html"):
+                        m = re.search(rf'href="([^"]*{re.escape(stem + ext)})"', html_txt)
+                        self.assertIsNotNone(m, msg=f"Missing link to {stem}{ext} in {index}")
+                        target = (index.parent / m.group(1)).resolve()
+                        self.assertTrue(
+                            target.is_file(),
+                            msg=f"Broken attachment link {m.group(1)} -> {target} from {index}",
+                        )
 
     def test_ac16_current_stage_change_isolated_to_project_x(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

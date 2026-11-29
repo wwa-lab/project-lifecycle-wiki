@@ -121,7 +121,7 @@ bash scripts/build.sh
 ### Scenario C: Project Weekly Status Report
 
 ```bash
-# Update milestone/task statuses, then generate weekly report (.md, .email.txt, .html):
+# Update milestone/task statuses, then generate weekly report under wiki/projects/<project-id>/reports/ (.md, .email.txt, .html):
 .venv/bin/python scripts/weekly_report.py --project <project-id> --week-ending YYYY-MM-DD
 bash scripts/build.sh
 ```
