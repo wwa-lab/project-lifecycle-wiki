@@ -6,6 +6,7 @@ import argparse
 import datetime as dt
 import html
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -40,7 +41,7 @@ def load_project_items(
         if not is_published(meta):
             continue
         item_proj = meta.get("project")
-        if project_id and isinstance(item_proj, str) and item_proj.strip() and item_proj.strip() != project_id:
+        if project_id and item_proj != project_id:
             continue
         rec = dict(meta)
         rec["_path"] = path
@@ -105,7 +106,8 @@ def render_markdown(
     risks: list[dict[str, Any]],
     milestones: list[dict[str, Any]],
     *,
-    project_id: str = "beacon-ops",
+    project_id: str,
+    report_id: str,
 ) -> str:
     date_str = week_ending.isoformat()
     week_start = (week_ending - dt.timedelta(days=6)).isoformat()
@@ -122,7 +124,7 @@ def render_markdown(
 
     lines = [
         "---",
-        f"id: RPT-{date_str}",
+        f"id: {report_id}",
         f"title: {fm_title}",
         f"nav_title: {fm_nav_title}",
         f"nav_title_en: {fm_nav_title_en}",
@@ -139,7 +141,7 @@ def render_markdown(
         "  - project",
         "links:",
     ]
-    for lid in link_ids:
+    for lid in link_ids or ["HUB-ROOT"]:
         lines.append(f"  - {lid}")
     lines.extend(
         [
@@ -248,6 +250,7 @@ def render_email_txt(
     next_plan: list[dict[str, Any]],
     risks: list[dict[str, Any]],
     milestones: list[dict[str, Any]],
+    attachment: str,
 ) -> str:
     date_str = week_ending.isoformat()
     week_start = (week_ending - dt.timedelta(days=6)).isoformat()
@@ -295,7 +298,7 @@ def render_email_txt(
             f"- {ms['id']} {ms['title']}: RAG={ms['rag_status'].upper()}, Status={ms['status']}, Planned={date_to_str(ms.get('planned_date'))}, Actual={date_to_str(ms.get('actual_date'))}"
         )
 
-    lines.extend(["", "附件：weekly-" + date_str + ".html", ""])
+    lines.extend(["", "附件：" + attachment, ""])
     return "\n".join(lines)
 
 
@@ -444,14 +447,6 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if args.only_if_empty and not args.week_ending and REPORTS_DIR.exists():
-        existing = sorted(REPORTS_DIR.glob("weekly-*.md"))
-        if existing:
-            print(
-                f"Skipped weekly_report.py (--only-if-empty): preserving existing report(s) ({existing[-1].name})."
-            )
-            return 0
-
     try:
         projects_cfg = load_projects(args.data / "projects.yaml")
     except PortalConfigError as exc:
@@ -466,6 +461,15 @@ def main() -> int:
         )
         return 1
 
+    existing = {}
+    for path in REPORTS_DIR.glob("weekly-*.md"):
+        meta, _, err = parse_frontmatter(path)
+        if not err and meta.get("project") == project_id:
+            existing[normalize_date(meta.get("date"))] = (path.stem, meta["id"])
+    if args.only_if_empty and not args.week_ending and existing:
+        print(f"Preserving existing weekly reports for {project_id}")
+        return 0
+
     milestones, tasks = load_project_items(project_id=project_id)
     if args.week_ending:
         week_ending = dt.date.fromisoformat(args.week_ending)
@@ -477,16 +481,19 @@ def main() -> int:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     date_str = week_ending.isoformat()
 
-    md_path = REPORTS_DIR / f"weekly-{date_str}.md"
-    txt_path = REPORTS_DIR / f"weekly-{date_str}.email.txt"
-    html_path = REPORTS_DIR / f"weekly-{date_str}.html"
+    stem, report_id = existing.get(
+        week_ending, (f"weekly-{project_id}-{date_str}", f"RPT-{project_id}-{date_str}")
+    )
+    md_path = REPORTS_DIR / f"{stem}.md"
+    txt_path = REPORTS_DIR / f"{stem}.email.txt"
+    html_path = REPORTS_DIR / f"{stem}.html"
 
     md_path.write_text(
-        render_markdown(week_ending, completed, next_plan, risks, milestones, project_id=project_id),
+        render_markdown(week_ending, completed, next_plan, risks, milestones, project_id=project_id, report_id=report_id),
         encoding="utf-8",
     )
     txt_path.write_text(
-        render_email_txt(week_ending, completed, next_plan, risks, milestones),
+        render_email_txt(week_ending, completed, next_plan, risks, milestones, html_path.name),
         encoding="utf-8",
     )
     html_path.write_text(
