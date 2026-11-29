@@ -888,6 +888,10 @@ def render_scenario_page(
     return fm + "\n\n" + "\n".join(body_lines) + "\n"
 
 
+def is_delivered(entry):
+    return entry.get("type") != "system" and entry.get("status") in {"done", "closed", "resolved"}
+
+
 def render_evidence_page(
     cfg: PortalConfig,
     published_entries: list[dict[str, Any]],
@@ -902,6 +906,12 @@ def render_evidence_page(
     reuse_res = compute_reused_assets(published_entries, cfg.project_ids, min_projects=2)
     lead_res = compute_lead_time_median(published_entries, win.start, win.end)
     proj_stages = compute_project_stages(published_entries, cfg.projects)
+
+    outcomes = win_res.by_block_items[BLOCK_PROJECT_ARTIFACTS]
+    delivered = [entry for entry in outcomes if is_delivered(entry)]
+    tracking = [entry for entry in outcomes if not is_delivered(entry)]
+    delivered_label = _loc(lang, "Delivered or closed", "已交付或已闭环")
+    tracking_label = _loc(lang, "Planned, in progress, at risk or static ledger", "计划、进行中、风险项或静态台账")
 
     def scope_label(entry: dict[str, Any]) -> str:
         block = classify_block(entry)
@@ -999,6 +1009,8 @@ def render_evidence_page(
         f'<td><a href="{_esc(_page_href(from_rel, f"projects/{s.project_id}.md"))}">{_esc(s.name_zh if lang == "zh" else s.name_en)}</a></td>'
         f'<td>{_esc(next(sp.number for sp in STAGES if sp.key == s.current_stage) + " " + (s.stage_label_zh if lang == "zh" else s.stage_label_en))}</td>'
         f'<td class="portal-num">{s.artifact_count}</td>'
+        f'<td>{sum(is_delivered(entry) for entry in s.artifacts)}</td>'
+        f'<td>{sum(not is_delivered(entry) for entry in s.artifacts)}</td>'
         "</tr>"
         for s in proj_stages
     )
@@ -1042,6 +1054,8 @@ def render_evidence_page(
         '<div class="portal-ev-stats">',
         render_pub_details("total", _loc(lang, "Total (deduplicated by id)", "合计（按 id 去重）"), win_res.total_items),
         render_pub_details("outcomes", _loc(lang, "Project outcomes", "项目成果"), win_res.by_block_items[BLOCK_PROJECT_ARTIFACTS]),
+        render_pub_details("delivered", delivered_label, delivered),
+        render_pub_details("tracking", tracking_label, tracking),
         render_pub_details("learn", _loc(lang, "Learning & knowledge", "学习与知识"), win_res.by_block_items[BLOCK_LEARN]),
         render_pub_details("reuse", _loc(lang, "Reusable assets", "可复用资产"), win_res.by_block_items[BLOCK_REUSE]),
         "</div>",

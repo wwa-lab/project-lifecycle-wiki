@@ -783,7 +783,7 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
 
         # Metric ①
         block_ids: dict[str, list[str]] = {}
-        for mkey in ("total", "outcomes", "learn", "reuse"):
+        for mkey in ("total", "outcomes", "learn", "reuse", "delivered", "tracking"):
             disp_num = ev_doc.details_metrics.get(mkey, {}).get("num")
             rows = ev_doc.tables.get(mkey, [])
             if disp_num != len(rows):
@@ -797,6 +797,12 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
                 if pub_d is None or not (win.start <= pub_d <= win.end):
                     errors.append(f"Evidence ① ({lang}) {mkey} row {rid} date {pub_str!r} outside {win.start_iso}..{win.end_iso}")
             block_ids[mkey] = ids_here
+
+        delivered_ids = {rid for rid, item in expected_in_win_outcomes.items()
+                         if item.get("type") != "system" and item.get("status") in {"done", "closed", "resolved"}}
+        for key, expected in (("delivered", delivered_ids), ("tracking", expected_in_win_outcomes.keys() - delivered_ids)):
+            if sorted(block_ids[key]) != sorted(expected):
+                errors.append(f"Evidence ({lang}) incorrect {key} breakdown")
 
         union_ids = set(block_ids["outcomes"]) | set(block_ids["learn"]) | set(block_ids["reuse"])
         if set(block_ids["total"]) != union_ids or len(block_ids["total"]) != len(union_ids):
