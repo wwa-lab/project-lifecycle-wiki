@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import os
 import re
 import sys
@@ -14,11 +15,14 @@ import yaml
 
 from _frontmatter import (
     WIKI_DIR,
+    date_to_str,
     escape_md_text,
     fenced_code_block,
+    normalize_date,
     parse_frontmatter,
     strip_control_chars,
 )
+from _portal_config import DEFAULT_DATA_DIR, PortalConfigError, load_projects
 import sync_nav
 import validate_frontmatter
 
@@ -126,6 +130,16 @@ def main() -> int:
         default=None,
         help="Optional verified root_cause string",
     )
+    parser.add_argument(
+        "--project",
+        default=None,
+        help="Target project ID (defaults to existing meta['project'] or defaults.weekly_report_project)",
+    )
+    parser.add_argument(
+        "--published",
+        default=None,
+        help="Explicit publication date YYYY-MM-DD (defaults to existing published/date/today)",
+    )
     args = parser.parse_args()
 
     raw_name = Path(args.runbook_id).name
@@ -172,6 +186,37 @@ def main() -> int:
         )
         return 1
 
+    try:
+        projects_cfg = load_projects(DEFAULT_DATA_DIR / "projects.yaml")
+    except PortalConfigError as exc:
+        print(f"ERROR: Failed to load projects config:\n{exc}", file=sys.stderr)
+        return 1
+
+    target_project = (
+        args.project.strip()
+        if args.project
+        else (str(meta.get("project") or "").strip() or projects_cfg.weekly_report_project)
+    )
+    if target_project not in projects_cfg.by_id:
+        print(
+            f"ERROR: Unknown project {target_project!r}; configured={list(projects_cfg.project_ids)}",
+            file=sys.stderr,
+        )
+        return 1
+
+    if args.published is not None:
+        pub_date = normalize_date(args.published)
+        if pub_date is None:
+            print(f"ERROR: --published must be YYYY-MM-DD (got {args.published!r})", file=sys.stderr)
+            return 1
+        published_str = pub_date.isoformat()
+    else:
+        existing_pub = normalize_date(meta.get("published"))
+        existing_date = normalize_date(meta.get("date"))
+        published_str = (existing_pub or existing_date or dt.date.today()).isoformat()
+
+    meta["project"] = target_project
+    meta["published"] = published_str
     meta["status"] = "closed"
     tags = list(meta.get("tags") or [])
     meta["tags"] = [t for t in tags if str(t) != "draft"]
@@ -183,7 +228,12 @@ def main() -> int:
 
     rel_path = rb_path.relative_to(WIKI_DIR.parent.resolve()).as_posix()
     allowed_systems = validate_frontmatter.discover_system_codes() | {"n/a"}
-    pre_errors = validate_frontmatter.validate_record(rel_path, meta, allowed_systems=allowed_systems)
+    pre_errors = validate_frontmatter.validate_record(
+        rel_path,
+        meta,
+        allowed_systems=allowed_systems,
+        configured_projects=set(projects_cfg.project_ids),
+    )
     if pre_errors:
         print("ERROR: Front matter validation failed before writing:", file=sys.stderr)
         for msg in pre_errors:

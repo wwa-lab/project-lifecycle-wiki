@@ -408,6 +408,7 @@ def test_mkdocs_build_xss_defense() -> None:
         tmp_repo = Path(tmpdir) / "repo"
         tmp_repo.mkdir()
         shutil.copy2(REPO_ROOT / "mkdocs.yml", tmp_repo / "mkdocs.yml")
+        shutil.copytree(REPO_ROOT / "data", tmp_repo / "data")
         shutil.copytree(REPO_ROOT / "scripts", tmp_repo / "scripts")
         shutil.copytree(REPO_ROOT / "wiki", tmp_repo / "wiki")
         shutil.copytree(REPO_ROOT / "raw", tmp_repo / "raw")
@@ -446,10 +447,12 @@ def test_mkdocs_build_xss_defense() -> None:
             "id: FF-2026-9999\n"
             'title: "OPG <script>alert(99)</script><img src=\\"https://evil.example/pwn.png\\" onerror=\\"alert(99)\\"><iframe src=\\"javascript:alert(99)\\"></iframe>"\n'
             'nav_title: "OPG <script>alert(99)</script>"\n'
+            "project: beacon-ops\n"
             "stage: 07-maintenance\n"
             "type: ff\n"
             "system: OPG\n"
             "date: 2026-11-28\n"
+            "published: 2026-11-28\n"
             "status: closed\n"
             "tags: [ff, opg]\n"
             "links: [SYS-OPG]\n"

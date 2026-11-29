@@ -2,10 +2,12 @@
 id: SYS-NBS
 title: Nimbus Batch Scheduler (NBS)
 nav_title: "NBS 批量调度"
+project: beacon-ops
 stage: 07-maintenance
 type: system
 system: NBS
 date: 2026-11-27
+published: 2026-11-27
 status: in-progress
 tags:
   - system

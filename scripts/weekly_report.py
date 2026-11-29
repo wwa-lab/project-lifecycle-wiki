@@ -18,6 +18,8 @@ from _frontmatter import (
     parse_frontmatter,
     sanitize_title_text,
 )
+from _portal_config import DEFAULT_DATA_DIR, PortalConfigError, load_projects
+from _portal_model import is_published
 
 REPORTS_DIR = WIKI_DIR / "project" / "reports"
 
@@ -26,12 +28,19 @@ def rel_link(from_dir: Path, target_path: Path) -> str:
     return Path(os.path.relpath(target_path, from_dir)).as_posix()
 
 
-def load_project_items() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def load_project_items(
+    project_id: str | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     milestones: list[dict[str, Any]] = []
     tasks: list[dict[str, Any]] = []
     for path in iter_wiki_markdown(skip_mi=True):
         meta, _body, err = parse_frontmatter(path)
         if err or meta is None:
+            continue
+        if not is_published(meta):
+            continue
+        item_proj = meta.get("project")
+        if project_id and isinstance(item_proj, str) and item_proj.strip() and item_proj.strip() != project_id:
             continue
         rec = dict(meta)
         rec["_path"] = path
@@ -95,6 +104,8 @@ def render_markdown(
     next_plan: list[dict[str, Any]],
     risks: list[dict[str, Any]],
     milestones: list[dict[str, Any]],
+    *,
+    project_id: str = "beacon-ops",
 ) -> str:
     date_str = week_ending.isoformat()
     week_start = (week_ending - dt.timedelta(days=6)).isoformat()
@@ -115,10 +126,12 @@ def render_markdown(
         f"title: {fm_title}",
         f"nav_title: {fm_nav_title}",
         f"nav_title_en: {fm_nav_title_en}",
+        f"project: {project_id}",
         "stage: project",
         "type: report",
         "system: n/a",
         f"date: {date_str}",
+        f"published: {date_str}",
         "status: done",
         "tags:",
         "  - report",
@@ -419,6 +432,16 @@ def main() -> int:
         action="store_true",
         help="Skip generation if any weekly-*.md report already exists (used by routine build.sh).",
     )
+    parser.add_argument(
+        "--data",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help=f"Directory containing projects.yaml (default: {DEFAULT_DATA_DIR}).",
+    )
+    parser.add_argument(
+        "--project",
+        help="Override target project ID (defaults to defaults.weekly_report_project in projects.yaml).",
+    )
     args = parser.parse_args()
 
     if args.only_if_empty and not args.week_ending and REPORTS_DIR.exists():
@@ -429,7 +452,21 @@ def main() -> int:
             )
             return 0
 
-    milestones, tasks = load_project_items()
+    try:
+        projects_cfg = load_projects(args.data / "projects.yaml")
+    except PortalConfigError as exc:
+        print(f"ERROR: Failed to load projects config:\n{exc}", file=sys.stderr)
+        return 1
+
+    project_id = args.project.strip() if args.project else projects_cfg.weekly_report_project
+    if project_id not in projects_cfg.by_id:
+        print(
+            f"ERROR: Unknown weekly report project {project_id!r}; configured={list(projects_cfg.project_ids)}",
+            file=sys.stderr,
+        )
+        return 1
+
+    milestones, tasks = load_project_items(project_id=project_id)
     if args.week_ending:
         week_ending = dt.date.fromisoformat(args.week_ending)
     else:
@@ -445,7 +482,7 @@ def main() -> int:
     html_path = REPORTS_DIR / f"weekly-{date_str}.html"
 
     md_path.write_text(
-        render_markdown(week_ending, completed, next_plan, risks, milestones),
+        render_markdown(week_ending, completed, next_plan, risks, milestones, project_id=project_id),
         encoding="utf-8",
     )
     txt_path.write_text(

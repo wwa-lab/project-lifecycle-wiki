@@ -2,10 +2,12 @@
 id: SYS-ACL
 title: Atlas Customer Ledger (ACL)
 nav_title: "ACL 客户总账"
+project: beacon-ops
 stage: 07-maintenance
 type: system
 system: ACL
 date: 2026-11-27
+published: 2026-11-27
 status: in-progress
 tags:
   - system

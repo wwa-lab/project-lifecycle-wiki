@@ -2,10 +2,12 @@
 id: SYS-OPG
 title: Orion Payments Gateway (OPG)
 nav_title: "OPG 支付网关"
+project: beacon-ops
 stage: 07-maintenance
 type: system
 system: OPG
 date: 2026-11-27
+published: 2026-11-27
 status: in-progress
 tags:
   - system
