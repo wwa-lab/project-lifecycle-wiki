@@ -15,6 +15,18 @@ from _portal_model import is_published
 import check_dlp
 
 EXCERPT_HEADING_RE = re.compile(r"(?im)^##\s+Original\s+email\s+excerpt\s*$")
+NEXT_H2_RE = re.compile(r"(?m)^##\s+")
+REDACTED_EXCERPT_MARKER = "(raw body withheld by --redact-excerpt)"
+
+
+def _excerpt_is_redacted(body: str) -> bool:
+    match = EXCERPT_HEADING_RE.search(body)
+    if match is None:
+        return True
+    after_heading = body[match.end():]
+    next_heading = NEXT_H2_RE.search(after_heading)
+    section = after_heading[:next_heading.start()] if next_heading else after_heading
+    return REDACTED_EXCERPT_MARKER in section
 
 
 def check_draft_excerpts(paths: Iterable[Path], *, repo_root: Path = REPO_ROOT) -> list[str]:
@@ -33,7 +45,7 @@ def check_draft_excerpts(paths: Iterable[Path], *, repo_root: Path = REPO_ROOT) 
         meta, body, err = parse_effective_frontmatter(resolved)
         if err is not None or meta is None:
             continue
-        if not is_published(meta) and EXCERPT_HEADING_RE.search(body):
+        if not is_published(meta) and not _excerpt_is_redacted(body):
             rel = resolved.relative_to(root).as_posix()
             errors.append(
                 f"{rel}: draft page still contains '## Original email excerpt' "

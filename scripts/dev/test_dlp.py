@@ -74,3 +74,13 @@ class DlpTest(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(check_draft_excerpts([confirmed_ff], repo_root=root), [])
+
+            redacted_ff = ff_dir / "FF-2026-9903.md"
+            redacted_ff.write_text(
+                "---\nid: FF-2026-9903\ntitle: Redacted\nstatus: open\ntags: [ff, draft]\n---\n\n"
+                "## Original email excerpt\n\n```text\n"
+                "TODO (human): Summarize sanitized facts from archived raw/demo.eml "
+                "(raw body withheld by --redact-excerpt).\n```\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_draft_excerpts([redacted_ff], repo_root=root), [])
