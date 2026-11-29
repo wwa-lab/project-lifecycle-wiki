@@ -13,9 +13,12 @@ PRIVATE_DIRS = {"inbox", "raw"}
 MAIL_FORMATS = {".eml", ".msg", ".pdf"}
 TEXT_FORMATS = {".md", ".yaml", ".yml", ".txt", ".html", ".css", ".json", ".js", ".svg"}
 KEY = re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|\b(?:AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[\w]{32,}|sk-[\w-]{20,}|AIza[\w-]{35}|xox[baprs]-[\w-]{16,})")
+ASSIGNED_SECRET = re.compile(
+    r"""(?i)\b(?:api[_-]?key|access[_-]?token|client[_-]?secret)\s*["']?\s*[:=]\s*["']?[a-z0-9_+/=-]{20,}"""
+)
 HOST = r"(?:[a-z0-9-]+\.)+[a-z]{2,63}"
 ADDRESSED = re.compile(rf"(?:[\w.+-]+@|https?://)({HOST})\b", re.I)
-BARE = re.compile(r"\b((?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|cloud|internal|local|corp|biz|cn|co|gov|edu|bank))\b(?!\.[a-z])", re.I)
+BARE = re.compile(r"\b((?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|cloud|internal|local|corp|biz|cn|co|gov|edu|bank|uk|de|jp|info|xyz|lan|intranet))\b(?!\.[a-z])", re.I)
 V4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
 V6 = re.compile(r"(?<![\w:])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])", re.I)
 
@@ -23,7 +26,7 @@ V6 = re.compile(r"(?<![\w:])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])", re.I
 def findings(text):
     # Generated charts use the SVG namespace as an identifier.
     text = text.replace('"http://www.w3.org/2000/svg"', '""')
-    if KEY.search(text):
+    if KEY.search(text) or ASSIGNED_SECRET.search(text):
         yield "credential signature"
     for pattern in (ADDRESSED, BARE):
         for match in pattern.finditer(text):
@@ -48,6 +51,9 @@ def digest(path):
 
 
 def inspect(root, site=None):
+    if site is not None and not site.is_dir():
+        yield site, "missing site directory"
+        return
     private_files = [p for folder in PRIVATE_DIRS for p in (root / folder).rglob("*")
                      if p.is_file() and p.name not in {".gitkeep", ".DS_Store"}]
     private_hashes = {digest(p) for p in private_files}

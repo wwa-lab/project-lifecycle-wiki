@@ -10,7 +10,7 @@ from check_dlp import findings, inspect
 class DlpTest(unittest.TestCase):
     def test_signatures(self):
         for value in ["sk-" + "x" * 40, "AKIA" + "Z" * 16, "-----BEGIN RSA " + "PRIVATE KEY-----",
-                      "staff@" + "fictional-fixture.biz", "https://fixture-fixture.xyz",
+                      "api_key=" + "x" * 28, "staff@" + "fictional-fixture.biz", "https://fixture-fixture.xyz",
                       "synthetic-fixture.corp", "10.0.0.7", "fd00::7"]:
             with self.subTest(value=value):
                 self.assertTrue(list(findings(value)))
