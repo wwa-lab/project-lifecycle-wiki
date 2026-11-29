@@ -1464,6 +1464,26 @@ summary:focus-visible,
   white-space: nowrap;
 }
 
+/* Override Material [dir] list-item indentation & colon spacing across portal lists */
+[dir="ltr"] .md-typeset .portal-page ul li,
+[dir="ltr"] .md-typeset .portal-page ol li,
+[dir="rtl"] .md-typeset .portal-page ul li,
+[dir="rtl"] .md-typeset .portal-page ol li,
+.md-typeset .portal-page ul li,
+.md-typeset .portal-page ol li {
+  margin: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.md-typeset .portal-stage-line b {
+  margin-left: 0.35em;
+}
+
+.md-typeset .portal-pcard__meta .portal-chip-cur {
+  margin-left: 0.3em;
+}
+
 /* 900px laptop breakpoint: 2-col project cards, 3-col entry boxes, single-row rail */
 @media screen and (max-width: 1049px) {
   .md-typeset .portal-home {
@@ -1480,6 +1500,12 @@ summary:focus-visible,
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 12px;
+  }
+
+  .md-typeset ul.portal-scen a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 
   .md-typeset ul.portal-items {
