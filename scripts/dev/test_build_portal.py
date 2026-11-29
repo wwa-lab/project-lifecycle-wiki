@@ -182,6 +182,25 @@ class TestBuildPortalRepo(unittest.TestCase):
                 self.assertIn("all time", ev_txt.lower())
                 self.assertIn("all time", home_txt.lower())
 
+    def test_scenarios_have_quickstart_steps_and_reuse_assets_are_actionable(self) -> None:
+        for scen in self.cfg.scenarios:
+            for suffix, expected_step in ((".md", scen.steps_en[0]), (".zh.md", scen.steps_zh[0])):
+                txt = (REPO_ROOT / "wiki" / "scenarios" / f"{scen.id}{suffix}").read_text(encoding="utf-8")
+                self.assertIn("portal-steps", txt)
+                self.assertIn(expected_step, txt)
+
+        for asset_id in ("SOP-0001", "SOP-0002", "FLOW-0001", "SKILL-0001", "SKILL-0002", "SKILL-0003", "PR-0001", "PR-0002", "PR-0003"):
+            for suffix in (".md", ".zh.md"):
+                content = (REPO_ROOT / "wiki" / "reuse" / f"{asset_id}{suffix}").read_text(encoding="utf-8")
+                self.assertGreater(len(content.splitlines()), 18, msg=f"{asset_id}{suffix} should be actionable, not a stub")
+                if asset_id.startswith("PR-"):
+                    self.assertIn("```text", content, msg=f"{asset_id}{suffix} missing copy-ready prompt block")
+
+        for kn_id in ("KN-0001", "KN-0002", "KN-0003", "KN-0004"):
+            for suffix in (".md", ".zh.md"):
+                content = (REPO_ROOT / "wiki" / "learn" / f"{kn_id}{suffix}").read_text(encoding="utf-8")
+                self.assertGreater(len(content.splitlines()), 18, msg=f"{kn_id}{suffix} should not be a one-line stub")
+
     def test_idempotent_double_run(self) -> None:
         before = {
             p.relative_to(REPO_ROOT).as_posix(): p.read_text(encoding="utf-8")

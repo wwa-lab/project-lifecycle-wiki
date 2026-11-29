@@ -25,6 +25,10 @@ hide:
 </div>
 <h1 class="portal-title">场景： 调研</h1>
 <p class="portal-gate">这里列出的都是人与 agent 协作后，<b>经人审通过并已 push</b>、进入发布构建的结果；草稿、进行中的会话和 inbox 原文不在这里。</p>
+<div class="portal-box portal-steps">
+<p class="portal-sec-h">场景操作路径（SOP → Skill → Prompt → 人审发布）</p>
+<ol class="portal-steps__list"><li>按 FLOW-0001 收集脱敏系统台账、批处理与接口资料，并记录 received 材料日期。</li><li>使用 SKILL-0003（research-digest）并复制 PR-0003 比对多来源文档差异，生成调研报告或学习笔记草稿。</li><li>人工负责人核对系统台账、主题键（data/topics.yaml）与 uses 引用后去除草稿标记。</li><li>运行 bash scripts/build.sh 完成校验并同步至项目成果柜与「学习与知识」栏目。</li></ol>
+</div>
 <div class="portal-cols">
 <div class="portal-box"><p class="portal-sec-h">SOP / Flow</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/FLOW-0001/" title="调研流程"><span class="portal-id">FLOW-0001</span>调研流程</a><span class="portal-ty">Flow</span><span class="portal-dt">2026-10-26</span></li></ul></div>
 <div class="portal-box"><p class="portal-sec-h">Skill</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SKILL-0003/" title="research-digest"><span class="portal-id">SKILL-0003</span>research-digest</a><span class="portal-ty">Skill</span><span class="portal-dt">2026-11-04</span></li></ul></div>

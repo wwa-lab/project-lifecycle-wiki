@@ -25,6 +25,10 @@ hide:
 </div>
 <h1 class="portal-title">Scenario: Release</h1>
 <p class="portal-gate">Everything listed here was produced with agents, <b>reviewed by a person and pushed</b> into the release build. Drafts, open sessions and inbox mail are not shown.</p>
+<div class="portal-box portal-steps">
+<p class="portal-sec-h">Quickstart steps (SOP → Skill → Prompt → Review)</p>
+<ol class="portal-steps__list"><li>Read SOP-0001 to confirm change-window scope, synthetic checks, and rollback criteria.</li><li>Use SKILL-0002 (release-notes) and copy PR-0002 to compile milestone/task readiness and generate weekly status snapshots.</li><li>Human reviewer verifies fake-data boundaries, sets published and uses, and runs bash scripts/build.sh (including verify_build_output.py).</li><li>Run bash scripts/publish.sh --dry-run first, then publish with explicit approval.</li></ol>
+</div>
 <div class="portal-cols">
 <div class="portal-box"><p class="portal-sec-h">SOP / Flow</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SOP-0001/" title="Release SOP"><span class="portal-id">SOP-0001</span>Release SOP</a><span class="portal-ty">SOP</span><span class="portal-dt">2026-11-08</span></li></ul></div>
 <div class="portal-box"><p class="portal-sec-h">Skill</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SKILL-0002/" title="release-notes"><span class="portal-id">SKILL-0002</span>release-notes</a><span class="portal-ty">Skill</span><span class="portal-dt">2026-11-07</span></li></ul></div>

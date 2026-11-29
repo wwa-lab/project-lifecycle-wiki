@@ -25,6 +25,10 @@ hide:
 </div>
 <h1 class="portal-title">场景： 发版</h1>
 <p class="portal-gate">这里列出的都是人与 agent 协作后，<b>经人审通过并已 push</b>、进入发布构建的结果；草稿、进行中的会话和 inbox 原文不在这里。</p>
+<div class="portal-box portal-steps">
+<p class="portal-sec-h">场景操作路径（SOP → Skill → Prompt → 人审发布）</p>
+<ol class="portal-steps__list"><li>先看 SOP-0001，确认变更窗口范围、合成验证项与回滚判据。</li><li>调用 SKILL-0002（release-notes）并复制 PR-0002，汇总里程碑/任务就绪状态并生成项目周报。</li><li>人工审校虚构数据边界、补全 published 与 uses，并运行 bash scripts/build.sh（含产物门禁检查）。</li><li>先跑 bash scripts/publish.sh --dry-run 演练，审批确认后再发布。</li></ol>
+</div>
 <div class="portal-cols">
 <div class="portal-box"><p class="portal-sec-h">SOP / Flow</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SOP-0001/" title="发版 SOP"><span class="portal-id">SOP-0001</span>发版 SOP</a><span class="portal-ty">SOP</span><span class="portal-dt">2026-11-08</span></li></ul></div>
 <div class="portal-box"><p class="portal-sec-h">Skill</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SKILL-0002/" title="release-notes"><span class="portal-id">SKILL-0002</span>release-notes</a><span class="portal-ty">Skill</span><span class="portal-dt">2026-11-07</span></li></ul></div>

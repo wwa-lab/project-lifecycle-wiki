@@ -1,9 +1,19 @@
 # Scenario entry-point registry.
-# Fictional POC data only (wiki entries are populated in H-05).
+# Fictional POC data only.
 scenarios:
   - id: release
     name_en: Release
     name_zh: 发版
+    steps_en:
+      - "Read SOP-0001 to confirm change-window scope, synthetic checks, and rollback criteria."
+      - "Use SKILL-0002 (release-notes) and copy PR-0002 to compile milestone/task readiness and generate weekly status snapshots."
+      - "Human reviewer verifies fake-data boundaries, sets published and uses, and runs bash scripts/build.sh (including verify_build_output.py)."
+      - "Run bash scripts/publish.sh --dry-run first, then publish with explicit approval."
+    steps_zh:
+      - "先看 SOP-0001，确认变更窗口范围、合成验证项与回滚判据。"
+      - "调用 SKILL-0002（release-notes）并复制 PR-0002，汇总里程碑/任务就绪状态并生成项目周报。"
+      - "人工审校虚构数据边界、补全 published 与 uses，并运行 bash scripts/build.sh（含产物门禁检查）。"
+      - "先跑 bash scripts/publish.sh --dry-run 演练，审批确认后再发布。"
     sop:
       - SOP-0001
     skills:
@@ -17,6 +27,16 @@ scenarios:
   - id: incident
     name_en: Incident
     name_zh: 故障
+    steps_en:
+      - "Follow SOP-0002: drop sanitized .eml/.msg/.pdf notice into inbox/ and run scripts/ingest_email.py --dry-run."
+      - "Ingest into a draft FF or Runbook (raw/ remains immutable), then invoke SKILL-0001 and PR-0001 to propose read-only checks."
+      - "Human operator executes read-only SQL/CLI queries in prod, saves sanitized feedback, and runs close_runbook.py or promote_entry.py."
+      - "Run bash scripts/build.sh so confirmed outcomes enter the project cabinet and MI dashboards."
+    steps_zh:
+      - "按 SOP-0002 将脱敏 .eml/.msg/.pdf 放入 inbox/，先跑 scripts/ingest_email.py --dry-run 预览。"
+      - "入库生成草稿 FF 或 Runbook（raw/ 原文只读归档），再用 SKILL-0001 与 PR-0001 生成只读核查命令。"
+      - "由人工在生产环境执行只读查询并回填脱敏结果，执行 close_runbook.py 或 promote_entry.py 闭环。"
+      - "运行 bash scripts/build.sh 校验并发布，确认条目自动进入项目成果柜与 MI 视图。"
     sop:
       - SOP-0002
     skills:
@@ -29,6 +49,16 @@ scenarios:
   - id: research
     name_en: Research
     name_zh: 调研
+    steps_en:
+      - "Follow FLOW-0001 to collect sanitized architecture, batch, and interface artifacts with explicit received dates."
+      - "Use SKILL-0003 (research-digest) and copy PR-0003 to reconcile discrepancies across source docs into a draft report or learning note."
+      - "Human owner verifies system profiles, topic keys (data/topics.yaml), and uses references before removing draft markers."
+      - "Run bash scripts/build.sh to publish across the project cabinet and Learning & knowledge shelf."
+    steps_zh:
+      - "按 FLOW-0001 收集脱敏系统台账、批处理与接口资料，并记录 received 材料日期。"
+      - "使用 SKILL-0003（research-digest）并复制 PR-0003 比对多来源文档差异，生成调研报告或学习笔记草稿。"
+      - "人工负责人核对系统台账、主题键（data/topics.yaml）与 uses 引用后去除草稿标记。"
+      - "运行 bash scripts/build.sh 完成校验并同步至项目成果柜与「学习与知识」栏目。"
     sop:
       - FLOW-0001
     skills:

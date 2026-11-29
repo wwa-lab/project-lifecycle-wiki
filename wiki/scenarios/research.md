@@ -25,6 +25,10 @@ hide:
 </div>
 <h1 class="portal-title">Scenario: Research</h1>
 <p class="portal-gate">Everything listed here was produced with agents, <b>reviewed by a person and pushed</b> into the release build. Drafts, open sessions and inbox mail are not shown.</p>
+<div class="portal-box portal-steps">
+<p class="portal-sec-h">Quickstart steps (SOP → Skill → Prompt → Review)</p>
+<ol class="portal-steps__list"><li>Follow FLOW-0001 to collect sanitized architecture, batch, and interface artifacts with explicit received dates.</li><li>Use SKILL-0003 (research-digest) and copy PR-0003 to reconcile discrepancies across source docs into a draft report or learning note.</li><li>Human owner verifies system profiles, topic keys (data/topics.yaml), and uses references before removing draft markers.</li><li>Run bash scripts/build.sh to publish across the project cabinet and Learning &amp; knowledge shelf.</li></ol>
+</div>
 <div class="portal-cols">
 <div class="portal-box"><p class="portal-sec-h">SOP / Flow</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/FLOW-0001/" title="Research flow"><span class="portal-id">FLOW-0001</span>Research flow</a><span class="portal-ty">Flow</span><span class="portal-dt">2026-10-26</span></li></ul></div>
 <div class="portal-box"><p class="portal-sec-h">Skill</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SKILL-0003/" title="research-digest"><span class="portal-id">SKILL-0003</span>research-digest</a><span class="portal-ty">Skill</span><span class="portal-dt">2026-11-04</span></li></ul></div>

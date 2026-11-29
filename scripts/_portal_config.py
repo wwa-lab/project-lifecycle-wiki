@@ -142,9 +142,18 @@ class ScenarioConfig(_DataclassMapping):
     skills: tuple[str, ...]
     prompts: tuple[str, ...]
     examples: tuple[str, ...]
+    steps_en: tuple[str, ...] = ()
+    steps_zh: tuple[str, ...] = ()
 
     def label(self, lang: str = "en") -> str:
         return _pick_lang_label(self.name_en, self.name_zh, lang)
+
+    def steps(self, lang: str = "en") -> tuple[str, ...]:
+        if lang == "en":
+            return self.steps_en
+        if lang == "zh":
+            return self.steps_zh
+        raise ValueError(f"Unsupported language {lang!r}; expected 'en' or 'zh'")
 
 
 @dataclass(frozen=True)
@@ -290,6 +299,14 @@ def _require_str_list(
     return tuple(result)
 
 
+def _optional_str_list(
+    mapping: Mapping[str, Any], key: str, ctx: str, errors: list[str]
+) -> tuple[str, ...]:
+    if key not in mapping or mapping[key] is None:
+        return ()
+    return _require_str_list(mapping, key, ctx, errors)
+
+
 def _validate_projects_doc(path: Path) -> tuple[ProjectsConfig | None, list[str]]:
     doc, errors = _read_yaml_mapping(path)
     if doc is None:
@@ -424,6 +441,8 @@ def _validate_scenarios_doc(path: Path) -> tuple[tuple[ScenarioConfig, ...], lis
         skills = _require_str_list(entry, "skills", ctx, errors)
         prompts = _require_str_list(entry, "prompts", ctx, errors)
         examples = _require_str_list(entry, "examples", ctx, errors)
+        steps_en = _optional_str_list(entry, "steps_en", ctx, errors)
+        steps_zh = _optional_str_list(entry, "steps_zh", ctx, errors)
 
         if sid is not None and name_en is not None and name_zh is not None:
             scenarios.append(
@@ -435,6 +454,8 @@ def _validate_scenarios_doc(path: Path) -> tuple[tuple[ScenarioConfig, ...], lis
                     skills=skills,
                     prompts=prompts,
                     examples=examples,
+                    steps_en=steps_en,
+                    steps_zh=steps_zh,
                 )
             )
 

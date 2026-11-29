@@ -25,6 +25,10 @@ hide:
 </div>
 <h1 class="portal-title">Scenario: Incident</h1>
 <p class="portal-gate">Everything listed here was produced with agents, <b>reviewed by a person and pushed</b> into the release build. Drafts, open sessions and inbox mail are not shown.</p>
+<div class="portal-box portal-steps">
+<p class="portal-sec-h">Quickstart steps (SOP → Skill → Prompt → Review)</p>
+<ol class="portal-steps__list"><li>Follow SOP-0002: drop sanitized .eml/.msg/.pdf notice into inbox/ and run scripts/ingest_email.py --dry-run.</li><li>Ingest into a draft FF or Runbook (raw/ remains immutable), then invoke SKILL-0001 and PR-0001 to propose read-only checks.</li><li>Human operator executes read-only SQL/CLI queries in prod, saves sanitized feedback, and runs close_runbook.py or promote_entry.py.</li><li>Run bash scripts/build.sh so confirmed outcomes enter the project cabinet and MI dashboards.</li></ol>
+</div>
 <div class="portal-cols">
 <div class="portal-box"><p class="portal-sec-h">SOP / Flow</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SOP-0002/" title="Incident triage SOP"><span class="portal-id">SOP-0002</span>Incident triage SOP</a><span class="portal-ty">SOP</span><span class="portal-dt">2026-11-02</span></li></ul></div>
 <div class="portal-box"><p class="portal-sec-h">Skill</p><ul class="portal-items portal-items--single"><li><a href="../../reuse/SKILL-0001/" title="runbook-writer"><span class="portal-id">SKILL-0001</span>runbook-writer</a><span class="portal-ty">Skill</span><span class="portal-dt">2026-11-06</span></li></ul></div>

@@ -733,6 +733,19 @@ def render_scenario_page(
             ]
         )
 
+    steps_list = scen.steps(lang)
+    steps_html = ""
+    if steps_list:
+        step_lis = "".join(f"<li>{_esc(step_text)}</li>" for step_text in steps_list)
+        steps_html = "\n".join(
+            [
+                '<div class="portal-box portal-steps">',
+                f'<p class="portal-sec-h">{_loc(lang, "Quickstart steps (SOP → Skill → Prompt → Review)", "场景操作路径（SOP → Skill → Prompt → 人审发布）")}</p>',
+                f'<ol class="portal-steps__list">{step_lis}</ol>',
+                "</div>",
+            ]
+        )
+
     body_lines = [
         '<div class="portal-page">',
         '<div class="portal-head">',
@@ -741,6 +754,7 @@ def render_scenario_page(
         "</div>",
         f'<h1 class="portal-title">{_loc(lang, "Scenario:", "场景：")} {_esc(scen.label(lang))}</h1>',
         f'<p class="portal-gate">{_gate_html(lang)}</p>',
+        *( [steps_html] if steps_html else [] ),
         '<div class="portal-cols">',
         f'<div class="portal-box"><p class="portal-sec-h">{_loc(lang, "SOP / Flow", "SOP / Flow")}</p>{render_ref_box(resolved["sop"])}</div>',
         f'<div class="portal-box"><p class="portal-sec-h">Skill</p>{render_ref_box(resolved["skills"])}</div>',
