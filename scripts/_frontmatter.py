@@ -93,11 +93,19 @@ def date_to_str(value: Any) -> str:
     return d.isoformat() if d is not None else "-"
 
 
-def iter_wiki_markdown(skip_mi: bool = True, include_translations: bool = False) -> list[Path]:
-    """Return sorted Markdown files under wiki/, optionally skipping wiki/mi/ and translations."""
+def iter_wiki_markdown(
+    skip_mi: bool = True,
+    include_translations: bool = False,
+    wiki_dir: Path | None = None,
+) -> list[Path]:
+    """Return sorted Markdown files under wiki_dir, optionally skipping wiki/mi/ and translations."""
+    target_wiki = wiki_dir if wiki_dir is not None else WIKI_DIR
+    mi_dir = target_wiki / "mi"
     files: list[Path] = []
-    for path in sorted(WIKI_DIR.rglob("*.md")):
-        if skip_mi and MI_DIR in path.parents:
+    if not target_wiki.exists():
+        return files
+    for path in sorted(target_wiki.rglob("*.md")):
+        if skip_mi and mi_dir in path.parents:
             continue
         if not include_translations and is_translation_file(path):
             continue
