@@ -11,7 +11,7 @@ tags:
   - sdlc
   - poc
 links:
-  - IDX-01-BUDGET
+  - IDX-01-ESTIMATION
   - IDX-02-DISCOVERY
   - IDX-03-BUILD
   - IDX-04-TESTING
@@ -37,13 +37,13 @@ links:
 
 <div class="grid cards kb-stage-grid" markdown>
 
--   **01 预算** <span class="kb-pill kb-status-planned">planned</span>
+-   **01 估算** <span class="kb-pill kb-status-planned">planned</span>
 
     ---
 
     立项商业论证、成本估算与基础设施预算审批记录（v1 占位）。
 
-    [进入 01 阶段](01-budget/index.md)
+    [进入 01 阶段](01-estimation/index.md)
 
 -   **02 Discovery** <span class="kb-pill kb-status-planned">planned</span>
 

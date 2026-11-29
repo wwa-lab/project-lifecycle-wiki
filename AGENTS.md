@@ -15,7 +15,7 @@ This file is the **single source of truth** for all coding agents (GitHub Copilo
 2. **`raw/`** — **Immutable** source originals (emails, exported notices). Never edit or delete files in `raw/` after archiving.
 3. **`wiki/`** — Agent-maintained, interlinked Markdown knowledge base with strict YAML front matter.
    - **7 SDLC Stages:**
-     - `01-budget` — 预算 / Business Case (placeholder in v1)
+     - `01-estimation` — Estimation / 估算 (placeholder in v1)
      - `02-discovery` — Discovery / Study (placeholder in v1)
      - `03-build` — Build / Design & Code notes (placeholder in v1)
      - `04-testing` — Testing / SIT & UAT (placeholder in v1)
@@ -36,7 +36,7 @@ Every Markdown page under `wiki/` (except generated `wiki/mi/**`) must begin wit
 
 ### Allowed Enum Values
 
-- **`stage`**: `01-budget | 02-discovery | 03-build | 04-testing | 05-deployment | 06-implementation | 07-maintenance | project`
+- **`stage`**: `01-estimation | 02-discovery | 03-build | 04-testing | 05-deployment | 06-implementation | 07-maintenance | project`
 - **`type`**: `runbook | ff | system | milestone | task | report | stage-index | hub`
 - **`status`**: `open | in-progress | resolved | closed | planned | done | at-risk`
 - **`severity`** (production): `P1 | P2 | P3 | P4`

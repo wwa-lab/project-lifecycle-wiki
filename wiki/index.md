@@ -11,7 +11,7 @@ tags:
   - sdlc
   - poc
 links:
-  - IDX-01-BUDGET
+  - IDX-01-ESTIMATION
   - IDX-02-DISCOVERY
   - IDX-03-BUILD
   - IDX-04-TESTING
@@ -37,13 +37,13 @@ links:
 
 <div class="grid cards kb-stage-grid" markdown>
 
--   **01 Budget** <span class="kb-pill kb-status-planned">planned</span>
+-   **01 Estimation** <span class="kb-pill kb-status-planned">planned</span>
 
     ---
 
     Business case, cost estimation, and infrastructure budget approvals (v1 placeholder).
 
-    [Open stage 01](01-budget/index.md)
+    [Open stage 01](01-estimation/index.md)
 
 -   **02 Discovery** <span class="kb-pill kb-status-planned">planned</span>
 

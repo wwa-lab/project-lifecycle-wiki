@@ -84,7 +84,7 @@ plugins:
           nav:
             - 首页: index.md
             - SDLC 阶段:
-                - 01 预算: 01-budget/index.md
+                - 01 估算: 01-estimation/index.md
                 - 02 Discovery: 02-discovery/index.md
                 - 03 Build: 03-build/index.md
                 - 04 Testing: 04-testing/index.md
@@ -146,7 +146,7 @@ nav:
   # Auto-generated nav block by scripts/sync_nav.py (preserves hub/stage/MI structure)
   - Home: index.md
   - SDLC Stages:
-      - 01 Budget: 01-budget/index.md
+      - 01 Estimation: 01-estimation/index.md
       - 02 Discovery: 02-discovery/index.md
       - 03 Build: 03-build/index.md
       - 04 Testing: 04-testing/index.md

@@ -91,7 +91,7 @@ Then open `http://127.0.0.1:8000` in your browser.
 - `.github/` — Copilot instructions and `.prompt.md` workflow prompts
 - `inbox/` — Drop zone for incoming `.eml` / `.msg` / `.pdf` files (`inbox/processing/` holds normalized extracted `.txt` and operator feedback)
 - `raw/` — Immutable archived source originals (`.eml`, `.msg`, `.pdf`)
-- `wiki/` — Interlinked Markdown pages (`01-budget` .. `07-maintenance`, `project/`, generated `mi/`)
+- `wiki/` — Interlinked Markdown pages (`01-estimation` .. `07-maintenance`, `project/`, generated `mi/`)
 - `scripts/` — Validation, MI aggregation, weekly report export, multi-format ingester, runbook closer, dev sample generator, and `build.sh`
 - `mkdocs.yml` — MkDocs Material configuration
 

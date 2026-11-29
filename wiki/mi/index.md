@@ -83,7 +83,7 @@ Overall resolved/closed average TTR: **2.03h** (`n=9`, excluding `open`, `draft`
 
 | Stage | Pages | Distribution |
 | --- | ---: | --- |
-| `01-budget` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
+| `01-estimation` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
 | `02-discovery` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
 | `03-build` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
 | `04-testing` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |

@@ -19,7 +19,7 @@ from _frontmatter import (
 )
 
 ALLOWED_STAGES = {
-    "01-budget",
+    "01-estimation",
     "02-discovery",
     "03-build",
     "04-testing",
@@ -121,9 +121,16 @@ def validate_record(
         errors.append(f"{rel_path}: 'title' must be a non-empty string")
 
     if "stage" in meta and meta["stage"] not in ALLOWED_STAGES:
-        errors.append(
-            f"{rel_path}: invalid 'stage' ({meta['stage']!r}); allowed={sorted(ALLOWED_STAGES)}"
-        )
+        stage_val = meta["stage"]
+        if isinstance(stage_val, str) and stage_val.strip() == "01-budget":
+            errors.append(
+                f"{rel_path}: stage '01-budget' has been renamed to '01-estimation'; "
+                f"update 'stage' to '01-estimation' (allowed={sorted(ALLOWED_STAGES)})"
+            )
+        else:
+            errors.append(
+                f"{rel_path}: invalid 'stage' ({stage_val!r}); allowed={sorted(ALLOWED_STAGES)}"
+            )
 
     if "system" in meta:
         sys_val = meta["system"]

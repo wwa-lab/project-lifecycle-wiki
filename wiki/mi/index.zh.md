@@ -83,7 +83,7 @@
 
 | 阶段 | 页面数 | 占比条 |
 | --- | ---: | --- |
-| `01-budget` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
+| `01-estimation` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
 | `02-discovery` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
 | `03-build` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |
 | `04-testing` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:6%"></span></span> |

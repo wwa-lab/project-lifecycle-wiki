@@ -1,22 +1,22 @@
 ---
-id: IDX-01-BUDGET
-title: 01 Budget
-nav_title: 01 预算
-nav_title_en: 01 Budget
-stage: 01-budget
+id: IDX-01-ESTIMATION
+title: 01 Estimation
+nav_title: 01 估算
+nav_title_en: 01 Estimation
+stage: 01-estimation
 type: stage-index
 system: n/a
 date: 2026-11-27
 status: planned
 tags:
   - sdlc
-  - budget
+  - estimation
   - placeholder
 links:
   - HUB-ROOT
 ---
 
-# 01 Budget
+# 01 Estimation
 
 !!! info "Stage Placeholder"
     Version 1 prioritizes **Stage 07 (Maintenance)** and **Project Weekly Reports**. This directory and its front matter schema are reserved for future expansion.
