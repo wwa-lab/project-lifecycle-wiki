@@ -33,7 +33,7 @@ MKDOCS_YML = REPO_ROOT / "mkdocs.yml"
 MAINT_DIR = WIKI_DIR / "07-maintenance"
 MAINT_INDEX_EN = MAINT_DIR / "index.md"
 MAINT_INDEX_ZH = MAINT_DIR / "index.zh.md"
-PROJECT_DIR = WIKI_DIR / "project"
+PROJECT_DIR = WIKI_DIR / "projects"
 
 DEFAULT_NAV_LIMIT = 20
 
@@ -107,7 +107,7 @@ def scan_by_types(
     """Scan all published canonical Markdown files matching ``doc_types`` across ``wiki_dir``."""
     allowed_types = frozenset(doc_types)
     target_maint = maint_dir if maint_dir is not None else (wiki_dir / "07-maintenance")
-    target_proj = project_dir if project_dir is not None else (wiki_dir / "project")
+    target_proj = project_dir if project_dir is not None else (wiki_dir / "projects")
     items: list[dict[str, Any]] = []
     for path in iter_wiki_markdown(skip_mi=True, include_translations=False, wiki_dir=wiki_dir):
         meta, _body, err = parse_frontmatter(path)
@@ -200,7 +200,7 @@ def build_nav_block_en(
 ) -> list[str]:
     portal_cfg = cfg if cfg is not None else load_all(DEFAULT_DATA_DIR)
     maint_dir = wiki_dir / "07-maintenance"
-    project_dir = wiki_dir / "project"
+    project_dir = wiki_dir / "projects"
 
     systems = scan_by_type("system", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
     runbooks = sort_latest_first(
@@ -266,7 +266,7 @@ def build_nav_block_en(
     lines.extend(
         [
             "      - Cross-Project Delivery & MI:",
-            "          - Delivery Overview: project/index.md",
+            "          - Delivery Overview: projects/index.md",
             "          - Milestones:",
         ]
     )
@@ -333,7 +333,7 @@ def build_nav_block_zh(
 ) -> list[str]:
     portal_cfg = cfg if cfg is not None else load_all(DEFAULT_DATA_DIR)
     maint_dir = wiki_dir / "07-maintenance"
-    project_dir = wiki_dir / "project"
+    project_dir = wiki_dir / "projects"
 
     systems = scan_by_type("system", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
     runbooks = sort_latest_first(
@@ -405,7 +405,7 @@ def build_nav_block_zh(
     lines.extend(
         [
             f"{p2}- 跨项目交付与 MI:",
-            f"{p3}- 交付总览: project/index.md",
+            f"{p3}- 交付总览: projects/index.md",
             f"{p3}- 里程碑:",
         ]
     )
@@ -694,7 +694,7 @@ def _sync_one_maint_index(
 def sync_maintenance_index(*, wiki_dir: Path = WIKI_DIR, cfg: PortalConfig | None = None) -> bool:
     """Update generated Systems, Runbooks, and FF tables in 07-maintenance/index(.zh).md (published only)."""
     maint_dir = wiki_dir / "07-maintenance"
-    project_dir = wiki_dir / "project"
+    project_dir = wiki_dir / "projects"
     systems = scan_by_type("system", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
     runbooks = scan_by_type("runbook", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
     ffs = scan_by_type("ff", wiki_dir=wiki_dir, maint_dir=maint_dir, project_dir=project_dir)
@@ -727,8 +727,8 @@ def _sync_latest_report_in_file(path: Path, content: str) -> bool:
 def sync_project_overview(
     *, wiki_dir: Path = WIKI_DIR, cfg: PortalConfig | None = None
 ) -> bool:
-    """Update Latest Weekly Reports, Milestones, and Tasks in wiki/project/index(.zh).md."""
-    project_dir = wiki_dir / "project"
+    """Update Latest Weekly Reports, Milestones, and Tasks in wiki/projects/index(.zh).md."""
+    project_dir = wiki_dir / "projects"
     maint_dir = wiki_dir / "07-maintenance"
     reports = sort_latest_first(
         [

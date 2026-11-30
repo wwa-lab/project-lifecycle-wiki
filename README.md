@@ -141,6 +141,8 @@ bash scripts/build.sh
 ├── requirements.lock           # Pinned Python dependencies (offline install ready)
 ├── data/                       # Registry YAML (projects, topics, scenarios, evidence)
 ├── docs/archive/               # Archived M0/M1/Fix briefs and v0.2 HTML prototype
+├── docs/agent-runs/            # Agent scorecards and run indexes
+├── docs/retro/                 # Engineering retros
 ├── .github/
 │   ├── copilot-instructions.md
 │   └── prompts/                # Reusable agent prompt workflows
@@ -162,10 +164,19 @@ bash scripts/build.sh
 │   ├── check_precommit.py      # Pre-commit DLP, draft-excerpt & test guard
 │   ├── hooks/pre-commit        # Optional Git hook (git config core.hooksPath scripts/hooks)
 │   └── dev/                    # Unit, escaping, E2E & verify_build_output tests
-└── wiki/                       # Managed Markdown KB (01..07, projects, learn, reuse, scenarios, evidence, mi)
+└── wiki/                       # Managed Markdown KB (01..07, projects, learn, reuse, scenarios, evidence, mi, log.md)
 ```
 
 ---
+
+
+## Where results are
+
+- **Knowledge (reviewed wiki pages):** `wiki/` and the live site <https://wwa-lab.github.io/project-lifecycle-wiki/> (Chinese: <https://wwa-lab.github.io/project-lifecycle-wiki/zh/>).
+- **Process log (what the agent just did):** [`wiki/log.md`](wiki/log.md).
+- **Scorecards and review-loop artifacts:** [`docs/agent-runs/`](docs/agent-runs/).
+- **Retros:** [`docs/retro/`](docs/retro/).
+- **`reviews/`** holds the 2026-11-29 code reviews (`round-1.md` … `round-3.md`). Those are not the later Carbon 69→85→89 scorecards.
 
 ## Testing & Verification
 

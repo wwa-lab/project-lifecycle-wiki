@@ -5,7 +5,7 @@
 
 <div class="kb-kpi-strip" role="region" aria-label="Key Operational and Project KPIs"><div class="kb-kpi"><div class="kb-kpi__value">5</div><div class="kb-kpi__label">Confirmed FF Incidents</div><div class="kb-kpi__sub">Published firefighting cases</div></div><div class="kb-kpi"><div class="kb-kpi__value">4</div><div class="kb-kpi__label">Confirmed Runbooks</div><div class="kb-kpi__sub">Published &amp; closed/resolved</div></div><div class="kb-kpi"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">FF This Month</div><div class="kb-kpi__sub">Latest month 2026-11</div></div><div class="kb-kpi"><div class="kb-kpi__value">2.03h</div><div class="kb-kpi__label">Average TTR</div><div class="kb-kpi__sub">Resolved/closed (n=9)</div></div><div class="kb-kpi kb-kpi--alert"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">Milestones at Risk</div><div class="kb-kpi__sub">Red 1 / Amber 1</div></div></div>
 
-- **Confirmed Wiki Pages (excl. MI):** 61 | **Runbooks:** 4 | **Milestones:** 5 | **Tasks:** 8
+- **Confirmed Wiki Pages (excl. MI):** 62 | **Runbooks:** 4 | **Milestones:** 5 | **Tasks:** 8
 
 ## Firefighting Incidents per Month
 
@@ -51,11 +51,11 @@ Confirmed resolved/closed average TTR: **2.03h** (`n=9`, confirmed `resolved`/`c
 
 | ID | Milestone | Owner | Planned | Actual | RAG | Status |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| [MS-01](../project/milestones/MS-01.md) | OPG Ingress Retry Throttling Rollout | Alex Example | 2026-10-30 | 2026-10-28 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
+| [MS-01](../projects/beacon-ops/milestones/MS-01.md) | OPG Ingress Retry Throttling Rollout | Alex Example | 2026-10-30 | 2026-10-28 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
 | [MS-0101](../projects/harbor-ledger/MS-0101.md) | Kick-off approved | Jordan Demo | 2026-10-27 | 2026-10-27 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
-| [MS-02](../project/milestones/MS-02.md) | NBS Semaphore Auto-TTL Hardening | Sam Sample | 2026-11-26 | 2026-11-25 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
-| [MS-03](../project/milestones/MS-03.md) | ACL Read-Replica Lag Mitigation | Pat Placeholder | 2026-12-04 | - | <span class="kb-pill kb-rag-amber">amber</span> | <span class="kb-pill kb-status-in-progress">in-progress</span> |
-| [MS-04](../project/milestones/MS-04.md) | OPG Connection Pool Capacity Upgrade | Alex Example | 2026-12-11 | - | <span class="kb-pill kb-rag-red">red</span> | <span class="kb-pill kb-status-at-risk">at-risk</span> |
+| [MS-02](../projects/beacon-ops/milestones/MS-02.md) | NBS Semaphore Auto-TTL Hardening | Sam Sample | 2026-11-26 | 2026-11-25 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
+| [MS-03](../projects/beacon-ops/milestones/MS-03.md) | ACL Read-Replica Lag Mitigation | Pat Placeholder | 2026-12-04 | - | <span class="kb-pill kb-rag-amber">amber</span> | <span class="kb-pill kb-status-in-progress">in-progress</span> |
+| [MS-04](../projects/beacon-ops/milestones/MS-04.md) | OPG Connection Pool Capacity Upgrade | Alex Example | 2026-12-11 | - | <span class="kb-pill kb-rag-red">red</span> | <span class="kb-pill kb-status-at-risk">at-risk</span> |
 
 ## Top 10 Recurring Issues
 
@@ -82,35 +82,35 @@ Confirmed resolved/closed average TTR: **2.03h** (`n=9`, confirmed `resolved`/`c
 
 | Stage | Pages | Distribution |
 | --- | ---: | --- |
-| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:9%"></span></span> |
-| `02-discovery` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
-| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
+| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:8%"></span></span> |
+| `02-discovery` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:12%"></span></span> |
+| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:12%"></span></span> |
 | `04-testing` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `05-deployment` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `06-implementation` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
-| `07-maintenance` | 13 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:57%"></span></span> |
-| `hub` | 23 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
-| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:61%"></span></span> |
+| `07-maintenance` | 13 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:54%"></span></span> |
+| `hub` | 24 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
+| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:58%"></span></span> |
 
 ## Counts by Page Type
 
 | Type | Pages | Distribution |
 | --- | ---: | --- |
-| <span class="kb-pill kb-type-ff">ff</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-flow">flow</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-hub">hub</span> | 10 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:100%"></span></span> |
-| <span class="kb-pill kb-type-milestone">milestone</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-prompt">prompt</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
-| <span class="kb-pill kb-type-reference">reference</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-report">report</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
-| <span class="kb-pill kb-type-research-note">research-note</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-runbook">runbook</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
-| <span class="kb-pill kb-type-skill">skill</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
-| <span class="kb-pill kb-type-sop">sop</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
-| <span class="kb-pill kb-type-stage-index">stage-index</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:80%"></span></span> |
-| <span class="kb-pill kb-type-study">study</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
-| <span class="kb-pill kb-type-system">system</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
-| <span class="kb-pill kb-type-task">task</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:80%"></span></span> |
+| <span class="kb-pill kb-type-ff">ff</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:45%"></span></span> |
+| <span class="kb-pill kb-type-flow">flow</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:9%"></span></span> |
+| <span class="kb-pill kb-type-hub">hub</span> | 11 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:100%"></span></span> |
+| <span class="kb-pill kb-type-milestone">milestone</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:45%"></span></span> |
+| <span class="kb-pill kb-type-prompt">prompt</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:27%"></span></span> |
+| <span class="kb-pill kb-type-reference">reference</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:9%"></span></span> |
+| <span class="kb-pill kb-type-report">report</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:36%"></span></span> |
+| <span class="kb-pill kb-type-research-note">research-note</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:9%"></span></span> |
+| <span class="kb-pill kb-type-runbook">runbook</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:36%"></span></span> |
+| <span class="kb-pill kb-type-skill">skill</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:27%"></span></span> |
+| <span class="kb-pill kb-type-sop">sop</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:18%"></span></span> |
+| <span class="kb-pill kb-type-stage-index">stage-index</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:73%"></span></span> |
+| <span class="kb-pill kb-type-study">study</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:18%"></span></span> |
+| <span class="kb-pill kb-type-system">system</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:36%"></span></span> |
+| <span class="kb-pill kb-type-task">task</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:73%"></span></span> |
 
 ## Counts by Status
 
@@ -119,7 +119,7 @@ Confirmed resolved/closed average TTR: **2.03h** (`n=9`, confirmed `resolved`/`c
 | <span class="kb-pill kb-status-at-risk">at-risk</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:8%"></span></span> |
 | <span class="kb-pill kb-status-closed">closed</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:17%"></span></span> |
 | <span class="kb-pill kb-status-done">done</span> | 24 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
-| <span class="kb-pill kb-status-in-progress">in-progress</span> | 22 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:92%"></span></span> |
+| <span class="kb-pill kb-status-in-progress">in-progress</span> | 23 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:96%"></span></span> |
 | <span class="kb-pill kb-status-planned">planned</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:17%"></span></span> |
 | <span class="kb-pill kb-status-resolved">resolved</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:21%"></span></span> |
 

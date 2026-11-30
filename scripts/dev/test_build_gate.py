@@ -150,5 +150,82 @@ class TestSiteUrlAndBuildGate(unittest.TestCase):
         self.assertFalse(any("project/reports/weekly-2026-11-27" in loc for loc in locs))
 
 
+    def test_legacy_project_move_redirects_are_written_and_excluded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            wiki = tmp_path / "wiki"
+            (wiki / "projects" / "beacon-ops" / "milestones").mkdir(parents=True)
+            (wiki / "projects" / "beacon-ops" / "milestones" / "MS-01.md").write_text("# ms\n", encoding="utf-8")
+            (wiki / "projects" / "beacon-ops" / "tasks").mkdir(parents=True)
+            (wiki / "projects" / "beacon-ops" / "tasks" / "TSK-001.md").write_text("# tsk\n", encoding="utf-8")
+            site = tmp_path / "site"
+            (site / "projects").mkdir(parents=True)
+            (site / "projects" / "index.html").write_text("<html>overview</html>", encoding="utf-8")
+            (site / "zh" / "projects").mkdir(parents=True)
+            (site / "zh" / "projects" / "index.html").write_text("<html>总览</html>", encoding="utf-8")
+            for rel in (
+                "projects/beacon-ops/milestones/MS-01/index.html",
+                "zh/projects/beacon-ops/milestones/MS-01/index.html",
+                "projects/beacon-ops/milestones/MS-01.html",
+                "projects/beacon-ops/tasks/TSK-001/index.html",
+                "zh/projects/beacon-ops/tasks/TSK-001/index.html",
+                "projects/beacon-ops/tasks/TSK-001.html",
+            ):
+                dest = site / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text("<html>ok</html>", encoding="utf-8")
+            (site / "sitemap.xml").write_text(
+                '<urlset><url><loc>https://wwa-lab.github.io/project-lifecycle-wiki/projects/</loc></url></urlset>',
+                encoding="utf-8",
+            )
+            (site / "search").mkdir(parents=True)
+            (site / "search" / "search_index.json").write_text(
+                json.dumps({"docs": [{"location": "projects/", "title": "ok"}]}),
+                encoding="utf-8",
+            )
+            base = "https://wwa-lab.github.io/project-lifecycle-wiki/"
+            written = mkdocs_hooks.write_legacy_project_move_redirects(site, base, wiki_dir=wiki)
+            self.assertGreaterEqual(len(written), 8)
+            html = (site / "project" / "index.html").read_text(encoding="utf-8")
+            self.assertIn('http-equiv="refresh"', html)
+            self.assertIn(f"{base}projects/", html)
+            zh_html = (site / "zh" / "project" / "index.html").read_text(encoding="utf-8")
+            self.assertIn("页面已迁移", zh_html)
+            ms_html = (site / "project" / "milestones" / "MS-01" / "index.html").read_text(encoding="utf-8")
+            self.assertIn(f"{base}projects/beacon-ops/milestones/MS-01/", ms_html)
+            errors = verify_build_output.check_legacy_project_move_redirects(site, base, wiki_dir=wiki)
+            self.assertEqual(errors, [], msg=errors)
+            sm = site / "sitemap.xml"
+            sm.write_text(
+                sm.read_text(encoding="utf-8").replace(
+                    "</urlset>",
+                    "<url><loc>https://wwa-lab.github.io/project-lifecycle-wiki/project/milestones/MS-01/</loc></url></urlset>",
+                ),
+                encoding="utf-8",
+            )
+            sm_errors = verify_build_output.check_legacy_project_move_redirects(site, base, wiki_dir=wiki)
+            self.assertTrue(any("sitemap.xml" in err for err in sm_errors))
+
+    def test_built_site_has_legacy_project_move_redirects_outside_sitemap(self) -> None:
+        site = REPO_ROOT / "site"
+        sitemap_path = site / "sitemap.xml"
+        self.assertTrue(sitemap_path.is_file(), f"Missing {sitemap_path}")
+        errors = verify_build_output.check_legacy_project_move_redirects(
+            site, "https://wwa-lab.github.io/project-lifecycle-wiki/", wiki_dir=REPO_ROOT / "wiki"
+        )
+        self.assertEqual(errors, [], msg=errors)
+        locs = [
+            (el.text or "").strip()
+            for el in ET.fromstring(sitemap_path.read_text(encoding="utf-8")).iter()
+            if el.tag.endswith("loc") and (el.text or "").strip()
+        ]
+        self.assertFalse(any("/project/milestones/" in loc or "/project/tasks/" in loc for loc in locs))
+        self.assertTrue((site / "project" / "index.html").is_file())
+        self.assertTrue((site / "project" / "milestones" / "MS-01" / "index.html").is_file())
+        self.assertIn("refresh", (site / "project" / "index.html").read_text(encoding="utf-8"))
+
+
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -49,7 +49,7 @@ class TestCrossProjectViews(unittest.TestCase):
             self.assertNotIn("Primary active workspace in v1", maint)
             self.assertNotIn("v1 优先跑通", maint)
 
-            proj = (REPO_ROOT / "wiki" / "project" / f"index{suffix}").read_text(encoding="utf-8")
+            proj = (REPO_ROOT / "wiki" / "projects" / f"index{suffix}").read_text(encoding="utf-8")
             self.assertIn("MS-01", proj)
             self.assertIn("MS-0101", proj)
             self.assertIn("TSK-001", proj)
@@ -72,7 +72,7 @@ class TestCrossProjectViews(unittest.TestCase):
                 self.assertIn('class="portal-gh__cross"', txt)
                 self.assertIn("../01-estimation/", txt)
                 self.assertIn("../07-maintenance/", txt)
-                self.assertIn("../project/", txt)
+                self.assertIn('portal-gh__cross" href="../"', txt)
 
 
 if __name__ == "__main__":

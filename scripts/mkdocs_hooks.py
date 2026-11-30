@@ -556,14 +556,62 @@ def write_legacy_weekly_report_redirects(site_dir: Path, site_url: str) -> list[
     return written
 
 
+def legacy_project_move_redirects(wiki_dir: Path | None = None) -> list[tuple[str, str, str]]:
+    """Old singular /project/ URLs → wiki/projects/ after the 2026-11-30 merge."""
+    wiki = Path(wiki_dir) if wiki_dir is not None else (_SCRIPTS_DIR.parent / "wiki")
+    redirects: list[tuple[str, str, str]] = [
+        ("project/index.html", "projects/", "en"),
+        ("zh/project/index.html", "zh/projects/", "zh"),
+    ]
+    for kind in ("milestones", "tasks"):
+        folder = wiki / "projects" / "beacon-ops" / kind
+        if not folder.is_dir():
+            continue
+        for md in sorted(folder.glob("*.md")):
+            if md.name.endswith(".zh.md"):
+                continue
+            stem = md.stem
+            redirects.extend(
+                [
+                    (f"project/{kind}/{stem}/index.html", f"projects/beacon-ops/{kind}/{stem}/", "en"),
+                    (f"zh/project/{kind}/{stem}/index.html", f"zh/projects/beacon-ops/{kind}/{stem}/", "zh"),
+                    (f"project/{kind}/{stem}.html", f"projects/beacon-ops/{kind}/{stem}.html", "en"),
+                ]
+            )
+    return redirects
+
+
+def write_legacy_project_move_redirects(site_dir: Path, site_url: str, *, wiki_dir: Path | None = None) -> list[Path]:
+    """Emit post-build redirect stubs for moved milestone/task/overview URLs."""
+    written: list[Path] = []
+    site_dir = Path(site_dir)
+    for dest_rel, target_rel, lang in legacy_project_move_redirects(wiki_dir):
+        if target_rel.endswith("/"):
+            present = (site_dir / target_rel / "index.html").is_file()
+        else:
+            present = (site_dir / target_rel).is_file()
+        if not present:
+            continue
+        dest = site_dir / dest_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(
+            render_legacy_redirect_html(_absolute_site_url(site_url, target_rel), lang=lang),
+            encoding="utf-8",
+        )
+        written.append(dest)
+    return written
+
+
 @event_priority(-100)
 def on_post_build(config):
+
     """Check the final artifact on strict builds and the gh-deploy rebuild."""
     from mkdocs.exceptions import PluginError
 
     site_dir = Path(config.site_dir)
     site_url = str(config.get("site_url") or "").strip()
     write_legacy_weekly_report_redirects(site_dir, site_url)
+    write_legacy_project_move_redirects(site_dir, site_url)
 
     errors = list(inspect_dlp(_SCRIPTS_DIR.parent, site_dir))
     if errors:

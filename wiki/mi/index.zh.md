@@ -5,7 +5,7 @@
 
 <div class="kb-kpi-strip" role="region" aria-label="核心运维与项目 KPI 摘要"><div class="kb-kpi"><div class="kb-kpi__value">5</div><div class="kb-kpi__label">累计 FF 事件</div><div class="kb-kpi__sub">已确认并归档的 FF 事件</div></div><div class="kb-kpi"><div class="kb-kpi__value">4</div><div class="kb-kpi__label">已闭环 Runbook</div><div class="kb-kpi__sub">已确认并发布</div></div><div class="kb-kpi"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">本月新增 FF</div><div class="kb-kpi__sub">统计月份 2026-11</div></div><div class="kb-kpi"><div class="kb-kpi__value">2.03h</div><div class="kb-kpi__label">平均处置时长</div><div class="kb-kpi__sub">已闭环样本均值 (n=9)</div></div><div class="kb-kpi kb-kpi--alert"><div class="kb-kpi__value">2</div><div class="kb-kpi__label">风险里程碑</div><div class="kb-kpi__sub">Red 1 / Amber 1</div></div></div>
 
-- **已确认页面总数（不含 MI）：** 61 | **闭环 Runbook：** 4 | **项目里程碑：** 5 | **项目任务：** 8
+- **已确认页面总数（不含 MI）：** 62 | **闭环 Runbook：** 4 | **项目里程碑：** 5 | **项目任务：** 8
 
 ## 每月 FF 事件数量
 
@@ -51,11 +51,11 @@
 
 | ID | 名称 | 负责人 | 计划日期 | 实际日期 | RAG | 状态 |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| [MS-01](../project/milestones/MS-01.md) | OPG 重试限流 | Alex Example | 2026-10-30 | 2026-10-28 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
+| [MS-01](../projects/beacon-ops/milestones/MS-01.md) | OPG 重试限流 | Alex Example | 2026-10-30 | 2026-10-28 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
 | [MS-0101](../projects/harbor-ledger/MS-0101.md) | 启动获批 | Jordan Demo | 2026-10-27 | 2026-10-27 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
-| [MS-02](../project/milestones/MS-02.md) | NBS 锁自动过期 | Sam Sample | 2026-11-26 | 2026-11-25 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
-| [MS-03](../project/milestones/MS-03.md) | ACL 副本延迟治理 | Pat Placeholder | 2026-12-04 | - | <span class="kb-pill kb-rag-amber">amber</span> | <span class="kb-pill kb-status-in-progress">in-progress</span> |
-| [MS-04](../project/milestones/MS-04.md) | OPG 连接池扩容 | Alex Example | 2026-12-11 | - | <span class="kb-pill kb-rag-red">red</span> | <span class="kb-pill kb-status-at-risk">at-risk</span> |
+| [MS-02](../projects/beacon-ops/milestones/MS-02.md) | NBS 锁自动过期 | Sam Sample | 2026-11-26 | 2026-11-25 | <span class="kb-pill kb-rag-green">green</span> | <span class="kb-pill kb-status-done">done</span> |
+| [MS-03](../projects/beacon-ops/milestones/MS-03.md) | ACL 副本延迟治理 | Pat Placeholder | 2026-12-04 | - | <span class="kb-pill kb-rag-amber">amber</span> | <span class="kb-pill kb-status-in-progress">in-progress</span> |
+| [MS-04](../projects/beacon-ops/milestones/MS-04.md) | OPG 连接池扩容 | Alex Example | 2026-12-11 | - | <span class="kb-pill kb-rag-red">red</span> | <span class="kb-pill kb-status-at-risk">at-risk</span> |
 
 ## 重复问题 Top 10
 
@@ -82,35 +82,35 @@
 
 | 阶段 | 页面数 | 占比条 |
 | --- | ---: | --- |
-| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:9%"></span></span> |
-| `02-discovery` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
-| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:13%"></span></span> |
+| `01-estimation` | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:8%"></span></span> |
+| `02-discovery` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:12%"></span></span> |
+| `03-build` | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:12%"></span></span> |
 | `04-testing` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `05-deployment` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
 | `06-implementation` | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:4%"></span></span> |
-| `07-maintenance` | 13 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:57%"></span></span> |
-| `hub` | 23 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
-| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:61%"></span></span> |
+| `07-maintenance` | 13 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:54%"></span></span> |
+| `hub` | 24 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
+| `project` | 14 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:58%"></span></span> |
 
 ## 按类型分布
 
 | 类型 | 页面数 | 占比条 |
 | --- | ---: | --- |
-| <span class="kb-pill kb-type-ff">ff</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-flow">flow</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-hub">hub</span> | 10 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:100%"></span></span> |
-| <span class="kb-pill kb-type-milestone">milestone</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:50%"></span></span> |
-| <span class="kb-pill kb-type-prompt">prompt</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
-| <span class="kb-pill kb-type-reference">reference</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-report">report</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
-| <span class="kb-pill kb-type-research-note">research-note</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:10%"></span></span> |
-| <span class="kb-pill kb-type-runbook">runbook</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
-| <span class="kb-pill kb-type-skill">skill</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:30%"></span></span> |
-| <span class="kb-pill kb-type-sop">sop</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
-| <span class="kb-pill kb-type-stage-index">stage-index</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:80%"></span></span> |
-| <span class="kb-pill kb-type-study">study</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:20%"></span></span> |
-| <span class="kb-pill kb-type-system">system</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:40%"></span></span> |
-| <span class="kb-pill kb-type-task">task</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:80%"></span></span> |
+| <span class="kb-pill kb-type-ff">ff</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:45%"></span></span> |
+| <span class="kb-pill kb-type-flow">flow</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:9%"></span></span> |
+| <span class="kb-pill kb-type-hub">hub</span> | 11 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:100%"></span></span> |
+| <span class="kb-pill kb-type-milestone">milestone</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:45%"></span></span> |
+| <span class="kb-pill kb-type-prompt">prompt</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:27%"></span></span> |
+| <span class="kb-pill kb-type-reference">reference</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:9%"></span></span> |
+| <span class="kb-pill kb-type-report">report</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:36%"></span></span> |
+| <span class="kb-pill kb-type-research-note">research-note</span> | 1 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:9%"></span></span> |
+| <span class="kb-pill kb-type-runbook">runbook</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:36%"></span></span> |
+| <span class="kb-pill kb-type-skill">skill</span> | 3 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:27%"></span></span> |
+| <span class="kb-pill kb-type-sop">sop</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:18%"></span></span> |
+| <span class="kb-pill kb-type-stage-index">stage-index</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:73%"></span></span> |
+| <span class="kb-pill kb-type-study">study</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:18%"></span></span> |
+| <span class="kb-pill kb-type-system">system</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:36%"></span></span> |
+| <span class="kb-pill kb-type-task">task</span> | 8 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--secondary" style="width:73%"></span></span> |
 
 ## 按状态分布
 
@@ -119,7 +119,7 @@
 | <span class="kb-pill kb-status-at-risk">at-risk</span> | 2 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:8%"></span></span> |
 | <span class="kb-pill kb-status-closed">closed</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:17%"></span></span> |
 | <span class="kb-pill kb-status-done">done</span> | 24 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:100%"></span></span> |
-| <span class="kb-pill kb-status-in-progress">in-progress</span> | 22 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:92%"></span></span> |
+| <span class="kb-pill kb-status-in-progress">in-progress</span> | 23 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:96%"></span></span> |
 | <span class="kb-pill kb-status-planned">planned</span> | 4 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:17%"></span></span> |
 | <span class="kb-pill kb-status-resolved">resolved</span> | 5 | <span class="kb-bar" aria-hidden="true"><span class="kb-bar__fill kb-bar__fill--primary" style="width:21%"></span></span> |
 

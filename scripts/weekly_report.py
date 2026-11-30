@@ -401,7 +401,7 @@ def render_standalone_html(
   <div class="container">
     <div class="notice"><strong>FAKE DATA ONLY (M0 POC):</strong> 本周报全部内容均为 Example Corp 虚构示例数据，仅用于演示独立 HTML 邮件附件导出。</div>
     <h1>项目与生产支持周报（截至 {date_str}）</h1>
-    <div class="meta">报告周期：{week_start} ~ {date_str} | 来源：wiki/project/ front matter</div>
+    <div class="meta">报告周期：{week_start} ~ {date_str} | 来源：wiki/projects/ front matter</div>
 
     <h2>本周完成</h2>
     <table>

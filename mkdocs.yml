@@ -122,22 +122,22 @@ plugins:
                             - FF-2026-0001 OPG 月末结算连接池耗尽: 07-maintenance/ff/FF-2026-0001.md
                             - 全部 FF 条目（5）: /zh/07-maintenance/#firefighting
                 - 跨项目交付与 MI:
-                    - 交付总览: project/index.md
+                    - 交付总览: projects/index.md
                     - 里程碑:
-                        - MS-01 OPG 重试限流: project/milestones/MS-01.md
+                        - MS-01 OPG 重试限流: projects/beacon-ops/milestones/MS-01.md
                         - MS-0101 启动获批: projects/harbor-ledger/MS-0101.md
-                        - MS-02 NBS 锁自动过期: project/milestones/MS-02.md
-                        - MS-03 ACL 副本延迟治理: project/milestones/MS-03.md
-                        - MS-04 OPG 连接池扩容: project/milestones/MS-04.md
+                        - MS-02 NBS 锁自动过期: projects/beacon-ops/milestones/MS-02.md
+                        - MS-03 ACL 副本延迟治理: projects/beacon-ops/milestones/MS-03.md
+                        - MS-04 OPG 连接池扩容: projects/beacon-ops/milestones/MS-04.md
                     - 任务:
-                        - TSK-001 NBS 信号量 TTL: project/tasks/TSK-001.md
-                        - TSK-002 OPG 重试退避配置: project/tasks/TSK-002.md
+                        - TSK-001 NBS 信号量 TTL: projects/beacon-ops/tasks/TSK-001.md
+                        - TSK-002 OPG 重试退避配置: projects/beacon-ops/tasks/TSK-002.md
                         - TSK-0021 迁移对账作业: projects/harbor-ledger/TSK-0021.md
-                        - TSK-003 ACL 主库自动回退: project/tasks/TSK-003.md
-                        - TSK-004 ACL 副本容量评审: project/tasks/TSK-004.md
-                        - TSK-005 NBS 端到端干跑: project/tasks/TSK-005.md
-                        - TSK-006 OPG 合成压测: project/tasks/TSK-006.md
-                        - TSK-007 OPG 容灾清单双签: project/tasks/TSK-007.md
+                        - TSK-003 ACL 主库自动回退: projects/beacon-ops/tasks/TSK-003.md
+                        - TSK-004 ACL 副本容量评审: projects/beacon-ops/tasks/TSK-004.md
+                        - TSK-005 NBS 端到端干跑: projects/beacon-ops/tasks/TSK-005.md
+                        - TSK-006 OPG 合成压测: projects/beacon-ops/tasks/TSK-006.md
+                        - TSK-007 OPG 容灾清单双签: projects/beacon-ops/tasks/TSK-007.md
                     - 周报:
                         - RPT-2026-11-27 2026-11-27 周报: projects/beacon-ops/reports/weekly-2026-11-27.md
                     - MI 报表: mi/index.md
@@ -223,22 +223,22 @@ nav:
                   - FF-2026-0001 OPG Month-End Settlement Pool Exhaustion: 07-maintenance/ff/FF-2026-0001.md
                   - All FF Entries (5): /07-maintenance/#firefighting
       - Cross-Project Delivery & MI:
-          - Delivery Overview: project/index.md
+          - Delivery Overview: projects/index.md
           - Milestones:
-              - MS-01 OPG Ingress Retry Throttling Rollout: project/milestones/MS-01.md
+              - MS-01 OPG Ingress Retry Throttling Rollout: projects/beacon-ops/milestones/MS-01.md
               - MS-0101 Kick-off approved: projects/harbor-ledger/MS-0101.md
-              - MS-02 NBS Semaphore Auto-TTL Hardening: project/milestones/MS-02.md
-              - MS-03 ACL Read-Replica Lag Mitigation: project/milestones/MS-03.md
-              - MS-04 OPG Connection Pool Capacity Upgrade: project/milestones/MS-04.md
+              - MS-02 NBS Semaphore Auto-TTL Hardening: projects/beacon-ops/milestones/MS-02.md
+              - MS-03 ACL Read-Replica Lag Mitigation: projects/beacon-ops/milestones/MS-03.md
+              - MS-04 OPG Connection Pool Capacity Upgrade: projects/beacon-ops/milestones/MS-04.md
           - Tasks:
-              - TSK-001 Enable NBS Semaphore 15-min TTL: project/tasks/TSK-001.md
-              - TSK-002 Publish OPG Retry Backoff Config Note: project/tasks/TSK-002.md
+              - TSK-001 Enable NBS Semaphore 15-min TTL: projects/beacon-ops/tasks/TSK-001.md
+              - TSK-002 Publish OPG Retry Backoff Config Note: projects/beacon-ops/tasks/TSK-002.md
               - TSK-0021 Port reconciliation job: projects/harbor-ledger/TSK-0021.md
-              - TSK-003 Add ACL Replica Lag Auto-Fallback Flag: project/tasks/TSK-003.md
-              - TSK-004 Complete ACL Read-Replica Sizing Review: project/tasks/TSK-004.md
-              - TSK-005 Run NBS End-to-End Dry Run Batch: project/tasks/TSK-005.md
-              - TSK-006 Stress-Test OPG Pool via Synthetic Repl…: project/tasks/TSK-006.md
-              - TSK-007 Dual-Approve OPG DR Failover Checklist: project/tasks/TSK-007.md
+              - TSK-003 Add ACL Replica Lag Auto-Fallback Flag: projects/beacon-ops/tasks/TSK-003.md
+              - TSK-004 Complete ACL Read-Replica Sizing Review: projects/beacon-ops/tasks/TSK-004.md
+              - TSK-005 Run NBS End-to-End Dry Run Batch: projects/beacon-ops/tasks/TSK-005.md
+              - TSK-006 Stress-Test OPG Pool via Synthetic Repl…: projects/beacon-ops/tasks/TSK-006.md
+              - TSK-007 Dual-Approve OPG DR Failover Checklist: projects/beacon-ops/tasks/TSK-007.md
           - Reports:
               - RPT-2026-11-27 Weekly Report 2026-11-27: projects/beacon-ops/reports/weekly-2026-11-27.md
           - MI Dashboard: mi/index.md

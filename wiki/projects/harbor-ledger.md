@@ -61,7 +61,7 @@ hide:
 <p class="portal-empty">No confirmed artifacts yet</p>
 </section>
 <section class="portal-group" id="project-level">
-<h2 class="portal-gh">Project-level<span class="portal-gh__count">1 confirmed</span><a class="portal-gh__cross" href="../../project/">Cross-project delivery →</a></h2>
+<h2 class="portal-gh">Project-level<span class="portal-gh__count">1 confirmed</span><a class="portal-gh__cross" href="../">Cross-project delivery →</a></h2>
 <ul class="portal-items"><li><a href="MS-0101/" title="Kick-off approved"><span class="portal-id">MS-0101</span>Kick-off approved</a><span class="portal-ty">Milestone</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-10-27</span></li></ul>
 </section>
 </div>

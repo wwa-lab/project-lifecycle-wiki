@@ -61,7 +61,7 @@ hide:
 <p class="portal-empty">暂无已确认产出</p>
 </section>
 <section class="portal-group" id="project-level">
-<h2 class="portal-gh">项目级<span class="portal-gh__count">1 条已确认</span><a class="portal-gh__cross" href="../../project/">跨项目交付视图 →</a></h2>
+<h2 class="portal-gh">项目级<span class="portal-gh__count">1 条已确认</span><a class="portal-gh__cross" href="../">跨项目交付视图 →</a></h2>
 <ul class="portal-items"><li><a href="MS-0101/" title="启动获批"><span class="portal-id">MS-0101</span>启动获批</a><span class="portal-ty">里程碑</span><span class="portal-st portal-st--done">done</span><span class="portal-dt">2026-10-27</span></li></ul>
 </section>
 </div>

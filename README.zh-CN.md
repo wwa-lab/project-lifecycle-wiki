@@ -140,6 +140,8 @@ bash scripts/build.sh
 ├── requirements.lock           # 锁定的 Python 依赖（支持离线 wheelhouse 安装）
 ├── data/                       # 注册表配置（projects, topics, scenarios, evidence）
 ├── docs/archive/               # 归档的历史 M0/M1/Fix 说明与 v0.2 HTML 原型
+├── docs/agent-runs/            # Agent 打分卡与运行索引
+├── docs/retro/                 # 工程复盘
 ├── .github/
 │   ├── copilot-instructions.md
 │   └── prompts/                # 可复用 Agent 操作 Prompt 模板
@@ -161,10 +163,19 @@ bash scripts/build.sh
 │   ├── check_precommit.py      # Pre-commit 门禁（DLP、草稿摘录与单测）
 │   ├── hooks/pre-commit        # 可选本地 Git 钩子（git config core.hooksPath scripts/hooks）
 │   └── dev/                    # 单元测试、转义测试、E2E 与产物门禁校验脚本
-└── wiki/                       # Markdown 知识库（01..07, projects, learn, reuse, scenarios, evidence, mi）
+└── wiki/                       # Markdown 知识库（01..07, projects, learn, reuse, scenarios, evidence, mi, log.md）
 ```
 
 ---
+
+
+## 结果在哪
+
+- **已审核知识正文：** `wiki/`，以及线上站点 <https://wwa-lab.github.io/project-lifecycle-wiki/>（中文：<https://wwa-lab.github.io/project-lifecycle-wiki/zh/>）。
+- **过程日志（agent 刚做了什么）：** [`wiki/log.md`](wiki/log.md)（中文：[`wiki/log.zh.md`](wiki/log.zh.md)）。
+- **打分卡与评审循环产物：** [`docs/agent-runs/`](docs/agent-runs/)。
+- **复盘：** [`docs/retro/`](docs/retro/)。
+- **`reviews/`** 是 2026-11-29 的代码审查（`round-1.md` … `round-3.md`），不是后来的 Carbon 69→85→89 打分卡。
 
 ## 测试与核验命令
 

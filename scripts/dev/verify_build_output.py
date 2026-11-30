@@ -34,6 +34,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from _frontmatter import date_to_str, parse_frontmatter  # noqa: E402
+from mkdocs_hooks import legacy_project_move_redirects  # noqa: E402
 from _portal_config import load_all  # noqa: E402
 from _portal_model import (  # noqa: E402
     BLOCK_LEARN,
@@ -691,6 +692,65 @@ def check_legacy_weekly_report_redirects(site_dir: Path, expected_base: str) -> 
     return errors
 
 
+
+def check_legacy_project_move_redirects(site_dir: Path, expected_base: str, *, wiki_dir: Path | None = None) -> list[str]:
+    """Require post-build stubs for old /project/ overview, milestone and task URLs."""
+    errors: list[str] = []
+    new_overview = site_dir / "projects" / "index.html"
+    if not new_overview.is_file():
+        return errors
+
+    expected_base = (expected_base or "").rstrip("/") + "/"
+    specs = [(dest, target) for dest, target, _lang in legacy_project_move_redirects(wiki_dir)]
+    for dest_rel, target_rel in specs:
+        if target_rel.endswith("/"):
+            present = (site_dir / target_rel / "index.html").is_file()
+        else:
+            present = (site_dir / target_rel).is_file()
+        if not present:
+            continue
+        dest = site_dir / dest_rel
+        if not dest.is_file():
+            errors.append(f"Missing legacy project redirect stub: {dest_rel}")
+            continue
+        text = dest.read_text(encoding="utf-8")
+        target_url = expected_base + target_rel.lstrip("/")
+        if "noindex" not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing a noindex robots meta tag")
+        if "http-equiv" not in text or "refresh" not in text or target_rel not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing a meta refresh to {target_url}")
+        if 'rel="canonical"' not in text or target_rel not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing a canonical link to {target_url}")
+        if "location.replace(" not in text or target_rel not in text:
+            errors.append(f"Legacy redirect {dest_rel} is missing location.replace to {target_url}")
+
+    legacy_marks = ("project/milestones/", "project/tasks/", "project/index")
+    sitemap = site_dir / "sitemap.xml"
+    if sitemap.is_file():
+        sm_txt = sitemap.read_text(encoding="utf-8")
+        if any(mark in sm_txt for mark in legacy_marks):
+            errors.append("sitemap.xml must not include legacy /project/ milestone, task or overview URLs")
+
+    for search_rel in ("search/search_index.json", "zh/search/search_index.json"):
+        search_path = site_dir / search_rel
+        if not search_path.is_file():
+            continue
+        try:
+            payload = json.loads(search_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON in {search_rel}: {exc}")
+            continue
+        docs = payload.get("docs") if isinstance(payload, dict) else None
+        locations = [
+            str(doc.get("location") or "")
+            for doc in (docs or [])
+            if isinstance(doc, dict)
+        ]
+        if any(any(mark in loc for mark in legacy_marks) for loc in locations):
+            errors.append(f"{search_rel} must not index legacy /project/ milestone, task or overview URLs")
+    return errors
+
+
 def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple[list[str], dict[str, Any]]:
     errors: list[str] = []
     cfg = load_all(data_dir)
@@ -780,6 +840,7 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
             mk_cfg = yaml.safe_load(mkdocs_cfg_path.read_text(encoding="utf-8")) or {}
             redirect_base = str(mk_cfg.get("site_url") or "").strip()
     errors.extend(check_legacy_weekly_report_redirects(site_dir, redirect_base))
+    errors.extend(check_legacy_project_move_redirects(site_dir, redirect_base, wiki_dir=wiki_dir))
 
     for lang_prefix in ("", "zh"):
         base = site_dir / lang_prefix if lang_prefix else site_dir

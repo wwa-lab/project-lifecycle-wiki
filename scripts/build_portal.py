@@ -563,7 +563,7 @@ def render_project_page(
     if project_level_items:
         pl_title = PROJECT_LEVEL_LABEL[lang]
         pl_cnt = f"{len(project_level_items)} {_loc(lang, 'confirmed', '条已确认')}"
-        pl_cross_href = _page_href(from_rel, "project/index.md")
+        pl_cross_href = _page_href(from_rel, "projects/index.md")
         pl_cross_link = (
             f'<a class="portal-gh__cross" href="{_esc(pl_cross_href)}">'
             f'{_loc(lang, "Cross-project delivery →", "跨项目交付视图 →")}</a>'
