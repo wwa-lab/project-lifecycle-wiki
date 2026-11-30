@@ -17,11 +17,17 @@ import build_process_log
 
 class TestProcessLog(unittest.TestCase):
     def test_parse_log_entries_newest_first_after_reverse(self) -> None:
-        entries = build_process_log.parse_log_entries(REPO_ROOT / "wiki" / "log.md")
+        path = REPO_ROOT / "wiki" / "log.md"
+        entries = build_process_log.parse_log_entries(path)
         self.assertGreaterEqual(len(entries), 2)
         newest_first = list(reversed(entries))
-        self.assertIn("0e13297", newest_first[0])
-        self.assertIn("e437fb0", newest_first[-1])
+        self.assertEqual(newest_first[0], entries[-1])
+        self.assertEqual(newest_first[-1], entries[0])
+        text = path.read_text(encoding="utf-8")
+        last_heading = text.rfind("\n## [")
+        self.assertGreater(last_heading, -1)
+        last_title = text[last_heading + 1 :].splitlines()[0]
+        self.assertTrue(newest_first[0].startswith(last_title))
 
     def test_collect_agent_runs_from_catalog_and_scorecards(self) -> None:
         runs = build_process_log.collect_agent_runs()
