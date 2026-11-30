@@ -127,7 +127,7 @@ bash scripts/build.sh
 
 ### 内网静态产物发布（`scripts/publish.sh`）
 
-`bash scripts/publish.sh` 始终先完整执行 `bash scripts/build.sh`（含 DLP 与产物核验），再仅将校验通过的 `site/` 目录发布，确保 `inbox/`、`raw/`、草稿与 git 历史不对外暴露。
+`bash scripts/publish.sh` 始终先完整执行 `bash scripts/build.sh`（含 DLP 与产物核验），再仅将校验通过的 `site/` 目录发布，确保 `inbox/`、`raw/`、草稿与 git 历史不对外暴露。默认是 `--dry-run`（构建、fetch `origin/gh-pages`、比较树、不推送）。`--publish` 用 git plumbing（`git write-tree` / `git commit-tree` / `git push --force-with-lease`）写入 `gh-pages` 提交，不切换分支、不改源工作区或 `.git/index`；树相同时跳过推送。不要使用 `mkdocs gh-deploy`。
 
 ---
 
@@ -150,6 +150,7 @@ bash scripts/build.sh
 ├── scripts/
 │   ├── build.sh                # 7 步校验、生成与严格构建脚本
 │   ├── publish.sh              # 全量构建并仅发布 site/ 的安全发布脚本
+│   ├── publish_gh_pages.sh     # 用 git plumbing 发布 gh-pages（临时 index、force-with-lease）
 │   ├── ingest_email.py         # 多格式邮件/PDF 解析、复发率计算与项目路由脚本
 │   ├── close_runbook.py        # 跨目录 Runbook 闭环与双语元数据同步脚本
 │   ├── promote_entry.py        # 草稿审核转正发布脚本

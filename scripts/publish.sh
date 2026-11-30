@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # publish.sh — one-shot "sync": ingest inbox/ → weekly_report → validate_frontmatter → build_portal
-#              → sync_nav → build_mi → mkdocs build --strict → verify_build_output → (explicit --publish only) mkdocs gh-deploy.
+#              → sync_nav → build_mi → mkdocs build --strict → verify_build_output → (explicit --publish only)
+#              git-plumbing push of the verified site/ to origin/gh-pages (never mkdocs gh-deploy).
 #
 # Usage:
 #   bash scripts/publish.sh               # dry-run by default (never pushes or moves inbox/)
@@ -10,6 +11,8 @@
 #
 # Dry-run is ALWAYS the default. Remote push requires --publish (or PRODKB_CONFIRM_PUBLISH=yes),
 # an existing git remote, and at least one git commit (HEAD). The script never adds a remote.
+# Deploy uses a temporary GIT_INDEX_FILE + git commit-tree / push --force-with-lease; it does
+# not switch branches or write the source worktree / .git/index. See scripts/publish_gh_pages.sh.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,7 +27,7 @@ while [[ $# -gt 0 ]]; do
     --dry-run) EXPLICIT_DRY_RUN=1; shift ;;
     --publish) PUBLISH_REQUESTED=1; shift ;;
     --remote) REMOTE="${2:?--remote needs a name}"; shift 2 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) echo "ERROR: unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -70,7 +73,7 @@ if [[ $DRY_RUN -eq 0 ]]; then
   fi
   echo "[$(ts)] Mode: PUBLISH — will ingest inbox/, run build pipeline, and deploy site/ to '$REMOTE' gh-pages."
 else
-  echo "[$(ts)] Mode: DRY-RUN (default) — preview inbox/, build everything, push nothing."
+  echo "[$(ts)] Mode: DRY-RUN (default) — preview inbox/, build everything, fetch '$REMOTE' gh-pages and compare trees, push nothing."
 fi
 
 step "1/3 Ingest new files in inbox/"
@@ -96,22 +99,31 @@ fi
 step "2/3 Full build & mandatory output verification gate (scripts/build.sh)"
 NO_MKDOCS_2_WARNING=1 bash scripts/build.sh || fail "build.sh (validation, strict build, or output verification gate)"
 
-step "3/3 Publish"
+step "3/3 Publish site/ to $REMOTE/gh-pages via git plumbing"
+if [[ -n "$(git status --porcelain wiki/ mkdocs.yml 2>/dev/null || true)" ]]; then
+  echo "[$(ts)] NOTE: Uncommitted changes exist in wiki/ or mkdocs.yml; the source SHA reflects HEAD rather than the working tree."
+fi
+
+SOURCE_SHA="$(git rev-parse --short=7 HEAD 2>/dev/null || true)"
+[[ -n "$SOURCE_SHA" ]] || fail "repository has no commits yet (HEAD is unborn)"
+
+deploy_args=(
+  --repo "$ROOT_DIR"
+  --site "$ROOT_DIR/site"
+  --remote "$REMOTE"
+  --source-sha "$SOURCE_SHA"
+)
 if [[ $DRY_RUN -eq 1 ]]; then
-  echo "DRY-RUN: skipped 'mkdocs gh-deploy'. Built site is in: $ROOT_DIR/site"
-  echo "         To publish later: add the company remote, commit changes, then run: bash scripts/publish.sh --publish"
+  deploy_args+=(--dry-run)
+else
+  deploy_args+=(--publish)
+fi
+bash "$ROOT_DIR/scripts/publish_gh_pages.sh" "${deploy_args[@]}" || fail "publish_gh_pages.sh"
+
+if [[ $DRY_RUN -eq 1 ]]; then
   echo
   echo "[$(ts)] ✓ 同步完成（演练模式，未推送） / DONE (dry-run)"
-  exit 0
+else
+  echo
+  echo "[$(ts)] ✓ 同步完成，已发布到 $REMOTE/gh-pages / DONE (published)"
 fi
-
-if [[ -n "$(git status --porcelain wiki/ mkdocs.yml 2>/dev/null || true)" ]]; then
-  echo "[$(ts)] NOTE: Uncommitted changes exist in wiki/ or mkdocs.yml; {sha} reflects HEAD rather than working tree."
-fi
-
-# gh-deploy runs one clean strict build into site/, commits it to gh-pages, and pushes that branch.
-NO_MKDOCS_2_WARNING=1 "$MKDOCS" gh-deploy --clean --strict --remote-name "$REMOTE" --remote-branch gh-pages \
-  --message "Publish site from {sha} (MkDocs {version}) via scripts/publish.sh" \
-  || fail "mkdocs gh-deploy"
-echo
-echo "[$(ts)] ✓ 同步完成，已发布到 $REMOTE/gh-pages / DONE (published)"

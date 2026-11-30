@@ -128,7 +128,7 @@ bash scripts/build.sh
 
 ### Intranet Publishing (`scripts/publish.sh`)
 
-`bash scripts/publish.sh` always runs the full `bash scripts/build.sh` pipeline first (including DLP and output verification) before deploying **only** the verified `site/` output directory, keeping `inbox/`, `raw/`, drafts, and source history private.
+`bash scripts/publish.sh` always runs the full `bash scripts/build.sh` pipeline first (including DLP and output verification) before deploying **only** the verified `site/` output directory, keeping `inbox/`, `raw/`, drafts, and source history private. The default is `--dry-run` (build, fetch `origin/gh-pages`, compare trees, push nothing). `--publish` writes a `gh-pages` commit with git plumbing (`git write-tree` / `git commit-tree` / `git push --force-with-lease`) so the source worktree and `.git/index` stay untouched; identical trees are skipped. Do not use `mkdocs gh-deploy`.
 
 ---
 
@@ -151,6 +151,7 @@ bash scripts/build.sh
 ├── scripts/
 │   ├── build.sh                # Master 7-step validation, generation & strict build
 │   ├── publish.sh              # Full build + safe site/ publication wrapper
+│   ├── publish_gh_pages.sh     # Git-plumbing gh-pages deploy (temp index, force-with-lease)
 │   ├── ingest_email.py         # Multi-format mail/PDF extractor & draft router
 │   ├── close_runbook.py        # Closed-loop runbook resolver & sibling sync
 │   ├── promote_entry.py        # Draft-to-public promotion helper

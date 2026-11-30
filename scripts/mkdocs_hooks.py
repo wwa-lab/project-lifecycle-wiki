@@ -605,7 +605,7 @@ def write_legacy_project_move_redirects(site_dir: Path, site_url: str, *, wiki_d
 @event_priority(-100)
 def on_post_build(config):
 
-    """Check the final artifact on strict builds and the gh-deploy rebuild."""
+    """Check the final artifact after a strict MkDocs build."""
     from mkdocs.exceptions import PluginError
 
     site_dir = Path(config.site_dir)

@@ -13,7 +13,7 @@ This file is the **single source of truth** for all coding agents (GitHub Copilo
 
 Keep original mail, operator feedback and attachments in a restricted working copy. New files under `inbox/` and `raw/` are Git-ignored. Existing fictional samples remain tracked in source history. Give site consumers access only to the verified `site/` artifact. Keep the checkout, intake store, drafts and build logs private. Set `PRODKB_SITE_URL` to the approved intranet base URL before building.
 
-`bash scripts/build.sh` checks author inputs for credential signatures, network identifiers and copies of private files. The MkDocs post-build hook checks deployment output, including the rebuild during deployment. Run `.venv/bin/python scripts/check_dlp.py --site site` to repeat the artifact check. Human review covers embedded attachments, images and identifying information beyond these deterministic checks.
+`bash scripts/build.sh` checks author inputs for credential signatures, network identifiers and copies of private files. The MkDocs post-build hook checks the `site/` artifact during that build. `bash scripts/publish.sh` (default `--dry-run`) reuses the verified `site/` and, with `--publish`, pushes it to `gh-pages` via git plumbing (temporary index, `commit-tree`, `--force-with-lease`); it does not run `mkdocs gh-deploy`, switch branches, or write the source worktree / `.git/index`. Identical trees are skipped. Run `.venv/bin/python scripts/check_dlp.py --site site` to repeat the artifact check. Human review covers embedded attachments, images and identifying information beyond these deterministic checks.
 
 ## 2. Architecture (Karpathy LLM-Wiki 3-Layer Model)
 

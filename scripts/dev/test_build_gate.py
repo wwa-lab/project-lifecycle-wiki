@@ -47,7 +47,18 @@ class TestSiteUrlAndBuildGate(unittest.TestCase):
         publish_sh = (REPO_ROOT / "scripts" / "publish.sh").read_text(encoding="utf-8")
         self.assertIn("scripts/dev/verify_build_output.py", build_sh)
         self.assertIn("scripts/build.sh", publish_sh)
+        self.assertIn("scripts/publish_gh_pages.sh", publish_sh)
         self.assertNotIn("--no-site-build", publish_sh)
+        helper_sh = (REPO_ROOT / "scripts" / "publish_gh_pages.sh").read_text(encoding="utf-8")
+        self.assertIn("write-tree", helper_sh)
+        self.assertIn("commit-tree", helper_sh)
+        self.assertIn("--force-with-lease", helper_sh)
+        # Mentions in comments are fine; the publish path must not invoke mkdocs gh-deploy.
+        command_lines = "\n".join(
+            line for line in (publish_sh + "\n" + helper_sh).splitlines()
+            if line.lstrip() and not line.lstrip().startswith("#")
+        )
+        self.assertNotIn("gh-deploy", command_lines)
 
     def test_built_sitemap_has_valid_absolute_urls_and_no_drafts(self) -> None:
         sitemap_path = REPO_ROOT / "site" / "sitemap.xml"
