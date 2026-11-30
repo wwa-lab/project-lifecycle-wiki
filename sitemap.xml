@@ -197,6 +197,34 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/mi/"/>
     </url>
     <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/process/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon-r1/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon-r1/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon-r1/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon-r2/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon-r2/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon-r2/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon/"/>
+    </url>
+    <url>
         <loc>https://wwa-lab.github.io/project-lifecycle-wiki/projects/</loc>
         <lastmod>2026-11-30</lastmod>
         <changefreq>daily</changefreq>
@@ -636,6 +664,34 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/mi/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/mi/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon-r1/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon-r1/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon-r1/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon-r2/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon-r2/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon-r2/"/>
+    </url>
+    <url>
+        <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/runs/2026-11-30-carbon/scorecard-carbon/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://wwa-lab.github.io/project-lifecycle-wiki/process/runs/2026-11-30-carbon/scorecard-carbon/"/>
     </url>
     <url>
         <loc>https://wwa-lab.github.io/project-lifecycle-wiki/zh/projects/</loc>
