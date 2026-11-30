@@ -44,3 +44,11 @@ title: 过程日志
 ## [2026-11-30] publish | 从 e706e7c 发布 Pages（目录调整）
 
 2026-11-30 | publish | 将含过程日志、agent-run 文档、以及 `wiki/project/` 并入 `wiki/projects/beacon-ops/` 的 `e706e7c` 于 Asia/Shanghai 13:48 发布为 `3e828e4` | `gh-pages` commit `3e828e4`
+
+## [2026-11-30] publish | 从 70e8675 发布 Pages（plumbing、过程记录、离线资源）
+
+2026-11-30 | publish | 将含 git plumbing 发布、过程记录页与离线自包含资源的 `70e8675` 于 Asia/Shanghai 14:43 发布为 `f496150` | `gh-pages` commit `f496150`
+
+## [2026-11-30] docs | README 通俗快速开始
+
+2026-11-30 | docs | 在 `README.md` / `README.zh-CN.md` 增加通俗快速开始（看站点、投递文件、构建与演练发布），并修正过时的构建步骤、证据列表头和目录说明

@@ -31,6 +31,14 @@ source_format: manual
 
 ## Process entries
 
+## [2026-11-30] docs | README ELI5 Quick Start
+
+2026-11-30 | docs | Added a plain-language Quick Start to `README.md` / `README.zh-CN.md` (view the site, ingest a file, build and dry-run publish) and corrected stale build-step, evidence-column, and layout notes
+
+## [2026-11-30] publish | Pages from 70e8675 (plumbing, process log, offline)
+
+2026-11-30 | publish | Published `70e8675` (git-plumbing gh-pages deploy, process-record page, and offline-safe assets) to Pages as `f496150` at 14:43 Asia/Shanghai | `gh-pages` commit `f496150`
+
 ## [2026-11-30] publish | Pages from e706e7c (directory restructure)
 
 2026-11-30 | publish | Published the directory-restructure tree `e706e7c` (process log, agent-run docs, `wiki/project/` merged into `wiki/projects/beacon-ops/`) to Pages as `3e828e4` at 13:48 Asia/Shanghai | `gh-pages` commit `3e828e4`
