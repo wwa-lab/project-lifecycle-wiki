@@ -128,7 +128,7 @@ bash scripts/build.sh
 
 ### Intranet Publishing (`scripts/publish.sh`)
 
-`bash scripts/publish.sh` always runs the full `bash scripts/build.sh` pipeline first (including DLP and output verification) before deploying **only** the verified `site/` output directory, keeping `inbox/`, `raw/`, drafts, and source history private. The default is `--dry-run` (build, fetch `origin/gh-pages`, compare trees, push nothing). `--publish` writes a `gh-pages` commit with git plumbing (`git write-tree` / `git commit-tree` / `git push --force-with-lease`) so the source worktree and `.git/index` stay untouched; identical trees are skipped. Do not use `mkdocs gh-deploy`.
+`bash scripts/publish.sh` always runs the full `bash scripts/build.sh` pipeline first (including DLP and output verification) before deploying **only** the verified `site/` output directory, keeping `inbox/`, `raw/`, drafts, and source history private. The default is `--dry-run` (build, fetch `origin/gh-pages`, compare trees, push nothing). `--publish` writes a `gh-pages` commit with git plumbing (`git write-tree` / `git commit-tree` / `git push --force-with-lease`) so the source worktree and `.git/index` stay untouched; identical trees are skipped. Do not use `mkdocs gh-deploy`. The published site is self-contained: `theme.font: false`, no analytics/repo widgets, and Material CDN loaders (ResizeObserver / mermaid) are rewritten to local stubs during the build.
 
 ---
 
@@ -174,8 +174,8 @@ bash scripts/build.sh
 ## Where results are
 
 - **Knowledge (reviewed wiki pages):** `wiki/` and the live site <https://wwa-lab.github.io/project-lifecycle-wiki/> (Chinese: <https://wwa-lab.github.io/project-lifecycle-wiki/zh/>).
-- **Process log (what the agent just did):** [`wiki/log.md`](wiki/log.md).
-- **Scorecards and review-loop artifacts:** [`docs/agent-runs/`](docs/agent-runs/).
+- **Process log (what the agent just did):** the published newest-first view is [`wiki/process/index.md`](wiki/process/index.md) (live: <https://wwa-lab.github.io/project-lifecycle-wiki/process/>). The append-only source is [`wiki/log.md`](wiki/log.md).
+- **Scorecards and review-loop artifacts:** [`docs/agent-runs/`](docs/agent-runs/) (also linked from the process page).
 - **Retros:** [`docs/retro/`](docs/retro/).
 - **`reviews/`** holds the 2026-11-29 code reviews (`round-1.md` … `round-3.md`). Those are not the later Carbon 69→85→89 scorecards.
 

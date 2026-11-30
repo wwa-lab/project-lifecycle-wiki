@@ -18,7 +18,7 @@ source_format: manual
 
 Append-only record of agent actions. Newest entries go at the bottom. Grep with `^## \[`.
 
-This page is intentionally not in the sidebar. Published knowledge lives under `wiki/` and on the Pages site.
+This page is intentionally not in the sidebar. A newest-first published view, including agent-run scorecards, is built at [Process log](process/index.md). Published knowledge lives under `wiki/` and on the Pages site.
 
 Format: `## [YYYY-MM-DD] <action> | <what>` followed by one line with date, action, what, and a result link. Actions: `ingest`, `promote`, `report`, `review`, `publish`.
 

@@ -17,7 +17,8 @@ fi
 echo "[1/7] Generating weekly status report..."
 .venv/bin/python scripts/weekly_report.py --only-if-empty
 
-echo "[2/7] Validating front matter..."
+echo "[2/7] Generating process-record pages and validating front matter..."
+.venv/bin/python scripts/build_process_log.py
 .venv/bin/python scripts/validate_frontmatter.py
 
 echo "[3/7] Building portal pages..."

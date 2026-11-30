@@ -11,6 +11,9 @@ not_in_nav: |
   07-maintenance/ff/*.md
   projects/*/runbooks/*.md
   projects/*/ff/*.md
+  process/runs/**
+  log.md
+  log.zh.md
 
 exclude_docs: |
   *.bak*
@@ -172,6 +175,7 @@ plugins:
                 - 故障: scenarios/incident.md
                 - 调研: scenarios/research.md
             - 管理层证据: evidence/index.md
+            - 过程记录: process/index.md
           # END GENERATED:ZH_NAV
 
 markdown_extensions:
@@ -273,3 +277,4 @@ nav:
       - Incident: scenarios/incident.md
       - Research: scenarios/research.md
   - Evidence: evidence/index.md
+  - Process log: process/index.md

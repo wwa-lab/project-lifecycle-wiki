@@ -127,7 +127,7 @@ bash scripts/build.sh
 
 ### 内网静态产物发布（`scripts/publish.sh`）
 
-`bash scripts/publish.sh` 始终先完整执行 `bash scripts/build.sh`（含 DLP 与产物核验），再仅将校验通过的 `site/` 目录发布，确保 `inbox/`、`raw/`、草稿与 git 历史不对外暴露。默认是 `--dry-run`（构建、fetch `origin/gh-pages`、比较树、不推送）。`--publish` 用 git plumbing（`git write-tree` / `git commit-tree` / `git push --force-with-lease`）写入 `gh-pages` 提交，不切换分支、不改源工作区或 `.git/index`；树相同时跳过推送。不要使用 `mkdocs gh-deploy`。
+`bash scripts/publish.sh` 始终先完整执行 `bash scripts/build.sh`（含 DLP 与产物核验），再仅将校验通过的 `site/` 目录发布，确保 `inbox/`、`raw/`、草稿与 git 历史不对外暴露。默认是 `--dry-run`（构建、fetch `origin/gh-pages`、比较树、不推送）。`--publish` 用 git plumbing（`git write-tree` / `git commit-tree` / `git push --force-with-lease`）写入 `gh-pages` 提交，不切换分支、不改源工作区或 `.git/index`；树相同时跳过推送。不要使用 `mkdocs gh-deploy`。发布站点保持离线自包含：`theme.font: false`，无 analytics/仓库组件，构建时会把 Material 的 CDN 加载器（ResizeObserver / mermaid）改写到本地桩文件。
 
 ---
 
@@ -173,8 +173,8 @@ bash scripts/build.sh
 ## 结果在哪
 
 - **已审核知识正文：** `wiki/`，以及线上站点 <https://wwa-lab.github.io/project-lifecycle-wiki/>（中文：<https://wwa-lab.github.io/project-lifecycle-wiki/zh/>）。
-- **过程日志（agent 刚做了什么）：** [`wiki/log.md`](wiki/log.md)（中文：[`wiki/log.zh.md`](wiki/log.zh.md)）。
-- **打分卡与评审循环产物：** [`docs/agent-runs/`](docs/agent-runs/)。
+- **过程日志（agent 刚做了什么）：** 站点上新到旧的发布页是 [`wiki/process/index.md`](wiki/process/index.md)（线上：<https://wwa-lab.github.io/project-lifecycle-wiki/zh/process/>）。只追加的源文件是 [`wiki/log.md`](wiki/log.md)（中文：[`wiki/log.zh.md`](wiki/log.zh.md)）。
+- **打分卡与评审循环产物：** [`docs/agent-runs/`](docs/agent-runs/)（过程记录页也会列出并链接）。
 - **复盘：** [`docs/retro/`](docs/retro/)。
 - **`reviews/`** 是 2026-11-29 的代码审查（`round-1.md` … `round-3.md`），不是后来的 Carbon 69→85→89 打分卡。
 

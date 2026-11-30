@@ -7,7 +7,7 @@ title: 过程日志
 
 只追加、不改写的 agent 操作记录。新条目加在文末。可用 `^## \[` 检索。
 
-本页不进侧栏。已发布知识在 `wiki/` 与 Pages 站点。
+本页不进侧栏。站点上新到旧、并带打分卡表的发布页见 [过程记录](process/index.md)。已发布知识在 `wiki/` 与 Pages 站点。
 
 格式：`## [YYYY-MM-DD] <action> | <摘要>`，下一行写日期、动作、内容和结果链接。动作取值：`ingest`、`promote`、`report`、`review`、`publish`。
 

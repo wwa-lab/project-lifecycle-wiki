@@ -190,7 +190,7 @@ class NavAndGateTests(unittest.TestCase):
         en_top_keys = [next(iter(d.keys())) for d in en_nav if isinstance(d, dict)]
         self.assertEqual(
             en_top_keys,
-            ["Projects", "Learning & knowledge", "Reusable assets", "Scenarios", "Evidence"],
+            ["Projects", "Learning & knowledge", "Reusable assets", "Scenarios", "Evidence", "Process log"],
         )
         en_urls = _collect_urls(en_nav)
         self.assertTrue(expected_urls.issubset(en_urls), f"Missing EN nav URLs: {expected_urls - en_urls}")
@@ -201,7 +201,7 @@ class NavAndGateTests(unittest.TestCase):
         zh_top_keys = [next(iter(d.keys())) for d in zh_nav if isinstance(d, dict)]
         self.assertEqual(
             zh_top_keys,
-            ["项目", "学习与知识", "可复用资产", "场景", "管理层证据"],
+            ["项目", "学习与知识", "可复用资产", "场景", "管理层证据", "过程记录"],
         )
         zh_urls = _collect_urls(zh_nav)
         self.assertTrue(expected_urls.issubset(zh_urls), f"Missing ZH nav URLs: {expected_urls - zh_urls}")

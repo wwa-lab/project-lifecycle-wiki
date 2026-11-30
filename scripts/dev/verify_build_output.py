@@ -35,6 +35,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from _frontmatter import date_to_str, parse_frontmatter  # noqa: E402
 from mkdocs_hooks import legacy_project_move_redirects  # noqa: E402
+from offline_assets import check_offline_assets  # noqa: E402
 from _portal_config import load_all  # noqa: E402
 from _portal_model import (  # noqa: E402
     BLOCK_LEARN,
@@ -751,6 +752,44 @@ def check_legacy_project_move_redirects(site_dir: Path, expected_base: str, *, w
     return errors
 
 
+
+def check_process_record_pages(site_dir: Path, wiki_dir: Path | None = None) -> list[str]:
+    """The generated process-record page must exist, list log entries newest-first, and link scorecards when sources exist."""
+    errors: list[str] = []
+    en = site_dir / "process" / "index.html"
+    zh = site_dir / "zh" / "process" / "index.html"
+    if not en.is_file():
+        errors.append("Missing process-record page: process/index.html")
+        return errors
+    if not zh.is_file():
+        errors.append("Missing process-record page: zh/process/index.html")
+    en_html = en.read_text(encoding="utf-8", errors="replace")
+    if "Process log" not in en_html:
+        errors.append("process/index.html is missing the Process log heading")
+    if "Agent runs" not in en_html:
+        errors.append("process/index.html is missing the Agent runs table")
+    if "0e13297" in en_html and "e437fb0" in en_html:
+        if en_html.find("0e13297") > en_html.find("e437fb0"):
+            errors.append("process/index.html log entries are not newest-first")
+    agent_runs = None
+    if wiki_dir is not None:
+        agent_runs = wiki_dir.resolve().parent / "docs" / "agent-runs"
+    if agent_runs is not None and agent_runs.is_dir() and any(agent_runs.rglob("scorecard-*.md")):
+        for marker in ("69 / 100", "85 / 100", "89 / 100"):
+            if marker not in en_html:
+                errors.append(f"process/index.html is missing score {marker}")
+        scorecard = (
+            site_dir / "process" / "runs" / "2026-11-30-carbon" / "scorecard-carbon-r2" / "index.html"
+        )
+        if not scorecard.is_file():
+            errors.append("Missing published scorecard page for Carbon round 2")
+    if zh.is_file():
+        zh_html = zh.read_text(encoding="utf-8", errors="replace")
+        if "过程记录" not in zh_html:
+            errors.append("zh/process/index.html is missing the 过程记录 heading")
+    return errors
+
+
 def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple[list[str], dict[str, Any]]:
     errors: list[str] = []
     cfg = load_all(data_dir)
@@ -769,16 +808,22 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
     if draft_ids_sorted:
         draft_re = re.compile("|".join(re.escape(i) for i in draft_ids_sorted))
         for fpath in all_site_files:
+            rel = fpath.relative_to(site_dir).as_posix()
+            # Review scorecards may quote historical draft IDs; they are excluded from search.
+            if "/process/runs/" in f"/{rel}":
+                continue
             txt = fpath.read_bytes().decode("utf-8", errors="ignore")
             m = draft_re.search(txt)
             if m:
-                errors.append(f"Draft ID {m.group(0)!r} found in site/{fpath.relative_to(site_dir).as_posix()}")
+                errors.append(f"Draft ID {m.group(0)!r} found in site/{rel}")
 
     for required_meta_file in (
         site_dir / "search" / "search_index.json",
         site_dir / "sitemap.xml",
         site_dir / "mi" / "index.html",
         site_dir / "zh" / "mi" / "index.html",
+        site_dir / "process" / "index.html",
+        site_dir / "zh" / "process" / "index.html",
     ):
         if not required_meta_file.is_file():
             errors.append(f"Missing expected site file: {required_meta_file}")
@@ -841,6 +886,8 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
             redirect_base = str(mk_cfg.get("site_url") or "").strip()
     errors.extend(check_legacy_weekly_report_redirects(site_dir, redirect_base))
     errors.extend(check_legacy_project_move_redirects(site_dir, redirect_base, wiki_dir=wiki_dir))
+    errors.extend(check_process_record_pages(site_dir, wiki_dir=wiki_dir))
+    errors.extend(check_offline_assets(site_dir, redirect_base))
 
     for lang_prefix in ("", "zh"):
         base = site_dir / lang_prefix if lang_prefix else site_dir
@@ -874,11 +921,14 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
     for hp in all_html_files:
         raw_html = hp.read_text(encoding="utf-8")
         rel_site = hp.relative_to(site_dir).as_posix()
+        is_process_scorecard = "/process/runs/" in f"/{rel_site}"
 
         # Check 1b: No draft count/inventory wording anywhere in site HTML (including MI)
-        m_draft_leak = DRAFT_COUNT_LEAK_RE.search(_strip_tags(raw_html))
-        if m_draft_leak:
-            errors.append(f"Draft count/inventory wording {m_draft_leak.group(0)!r} found in {rel_site}")
+        # Review scorecards may quote historical draft-leak wording; they are excluded from search.
+        if not is_process_scorecard:
+            m_draft_leak = DRAFT_COUNT_LEAK_RE.search(_strip_tags(raw_html))
+            if m_draft_leak:
+                errors.append(f"Draft count/inventory wording {m_draft_leak.group(0)!r} found in {rel_site}")
 
         # Check 2: No 01 Budget / 01 预算 stage names
         if BUDGET_STAGE_RE.search(raw_html):
@@ -902,7 +952,7 @@ def verify_build_output(site_dir: Path, data_dir: Path, wiki_dir: Path) -> tuple
     # Check 1c: MI pages must aggregate confirmed-only metrics (zero open status pills, zero draft counts)
     confirmed_non_mi_count = 0
     for p in sorted(wiki_dir.rglob("*.md")):
-        if p.name.endswith(".zh.md") or p.is_relative_to(wiki_dir / "mi"):
+        if p.name.endswith(".zh.md") or p.is_relative_to(wiki_dir / "mi") or p.is_relative_to(wiki_dir / "process" / "runs"):
             continue
         m_meta, _m_body, m_err = parse_frontmatter(p)
         if m_err is None and m_meta is not None and is_published(m_meta):

@@ -34,7 +34,7 @@ Keep original mail, operator feedback and attachments in a restricted working co
      - `page.md` is the **English default**; `page.zh.md` is the **Simplified Chinese** translation.
      - Both files must keep the **exact same `id`** in YAML front matter (enforced by `scripts/validate_frontmatter.py`).
      - Untranslated pages (individual runbooks, FF records, tasks, weekly reports) stay as a single `.md` file and fall back to default automatically (`fallback_to_default: true`).
-4. **Static Site (`site/` via MkDocs Material):** Built locally with `.venv/bin/mkdocs build --strict`, offline-safe (`theme.font: false`, system font stacks, inline SVG charts, no CDN/external URLs), providing light/dark toggle, EN/ZH language switcher, and browser-local search across English and Chinese.
+4. **Static Site (`site/` via MkDocs Material):** Built locally with `.venv/bin/mkdocs build --strict`, offline-safe (`theme.font: false`, system font stacks, inline SVG charts, no CDN/external URLs; Material CDN loaders are rewritten to local stubs), providing light/dark toggle, EN/ZH language switcher, and browser-local search across English and Chinese.
 
 ## 3. Front Matter Schema (Enforced by `scripts/validate_frontmatter.py`)
 
@@ -104,7 +104,7 @@ The first screen lists projects in configured order. The three shelves group pro
 
 `scripts/build_portal.py` writes both language versions of the portfolio homepage, project cabinets, stage 01–06 indexes, shelf indexes, scenario pages and evidence page. Edit registry data, canonical entries or the generator when these views need to change.
 
-`scripts/sync_nav.py` maintains the English and Chinese navigation in `mkdocs.yml`. On the maintenance index it owns the `SYSTEMS`, `RUNBOOKS` and `FF` marker blocks. On the project overview it owns `LATEST_REPORT`, `MILESTONES` and `TASKS`. Preserve the marker pairs in both languages. `scripts/build_mi.py` owns the MI dashboard.
+`scripts/sync_nav.py` maintains the English and Chinese navigation in `mkdocs.yml`. On the maintenance index it owns the `SYSTEMS`, `RUNBOOKS` and `FF` marker blocks. On the project overview it owns `LATEST_REPORT`, `MILESTONES` and `TASKS`. Preserve the marker pairs in both languages. `scripts/build_mi.py` owns the MI dashboard. `scripts/build_process_log.py` owns `wiki/process/` (newest-first process-record page plus sanitized scorecard copies under `wiki/process/runs/`). Do not hand-edit those generated files.
 
 ### Linking Rules
 

@@ -29,6 +29,7 @@ from _frontmatter import (  # noqa: E402
     strip_control_chars,
 )
 from check_dlp import inspect as inspect_dlp
+from offline_assets import rewrite_site_cdn_urls  # noqa: E402
 from _portal_config import load_all  # noqa: E402
 from _portal_model import (  # noqa: E402
     PROJECT_ARTIFACT_TYPES,
@@ -612,6 +613,7 @@ def on_post_build(config):
     site_url = str(config.get("site_url") or "").strip()
     write_legacy_weekly_report_redirects(site_dir, site_url)
     write_legacy_project_move_redirects(site_dir, site_url)
+    rewrite_site_cdn_urls(site_dir, site_url)
 
     errors = list(inspect_dlp(_SCRIPTS_DIR.parent, site_dir))
     if errors:

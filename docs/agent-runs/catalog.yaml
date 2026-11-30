@@ -1,0 +1,19 @@
+# Optional metadata for the published process-record page.
+# Scores and P0 counts are parsed from the scorecard body when omitted.
+# model is left empty when the source scorecard does not record one.
+runs:
+  - source: 2026-11-30-carbon/scorecard-carbon.md
+    date: 2026-11-29
+    title: Carbon baseline
+    title_zh: Carbon 基线
+    reviewer: Carbon
+  - source: 2026-11-30-carbon/scorecard-carbon-r1.md
+    date: 2026-11-30
+    title: Carbon round 1
+    title_zh: Carbon 第 1 轮
+    reviewer: Carbon
+  - source: 2026-11-30-carbon/scorecard-carbon-r2.md
+    date: 2026-11-30
+    title: Carbon round 2
+    title_zh: Carbon 第 2 轮
+    reviewer: Carbon

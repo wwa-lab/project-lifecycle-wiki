@@ -154,14 +154,21 @@ def iter_wiki_markdown(
     include_translations: bool = False,
     wiki_dir: Path | None = None,
 ) -> list[Path]:
-    """Return sorted Markdown files under wiki_dir, optionally skipping wiki/mi/ and translations."""
+    """Return sorted Markdown files under wiki_dir, optionally skipping generated trees and translations.
+
+    When skip_mi is True (default), skip wiki/mi/ and wiki/process/runs/ (build-generated
+    scorecard copies). wiki/process/index.md remains included so its front matter is validated.
+    """
     target_wiki = wiki_dir if wiki_dir is not None else WIKI_DIR
     mi_dir = target_wiki / "mi"
+    process_runs_dir = target_wiki / "process" / "runs"
     files: list[Path] = []
     if not target_wiki.exists():
         return files
     for path in sorted(target_wiki.rglob("*.md")):
         if skip_mi and mi_dir in path.parents:
+            continue
+        if skip_mi and process_runs_dir in path.parents:
             continue
         if not include_translations and is_translation_file(path):
             continue

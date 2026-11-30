@@ -321,6 +321,7 @@ def build_nav_block_en(
     for scen in portal_cfg.scenarios:
         lines.append(f"      - {yaml_nav_key(scen.name_en)}: scenarios/{scen.id}.md")
     lines.append("  - Evidence: evidence/index.md")
+    lines.append("  - Process log: process/index.md")
     return lines
 
 
@@ -460,6 +461,7 @@ def build_nav_block_zh(
     for scen in portal_cfg.scenarios:
         lines.append(f"{p2}- {yaml_nav_key(scen.name_zh)}: scenarios/{scen.id}.md")
     lines.append(f"{p1}- 管理层证据: evidence/index.md")
+    lines.append(f"{p1}- 过程记录: process/index.md")
     return lines
 
 
