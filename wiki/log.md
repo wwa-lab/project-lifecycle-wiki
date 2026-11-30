@@ -51,3 +51,7 @@ Paths outside `wiki/` (scorecards, retros) are shown in backticks so MkDocs does
 ## [2026-11-30] publish | Pages with weekly-report redirects
 
 2026-11-30 | publish | Legacy weekly-report URLs now redirect; published `f1168ea` to Pages as `0e13297` at 07:49 Asia/Shanghai | `gh-pages` commit `0e13297`
+
+## [2026-11-30] publish | Pages from e706e7c (directory restructure)
+
+2026-11-30 | publish | Published the directory-restructure tree `e706e7c` (process log, agent-run docs, `wiki/project/` merged into `wiki/projects/beacon-ops/`) to Pages as `3e828e4` at 13:48 Asia/Shanghai | `gh-pages` commit `3e828e4`

@@ -40,3 +40,7 @@ title: 过程日志
 ## [2026-11-30] publish | 带旧周报跳转的 Pages 发布
 
 2026-11-30 | publish | 旧周报 URL 已加跳转；于 Asia/Shanghai 07:49 将 `f1168ea` 发布为 `0e13297` | `gh-pages` commit `0e13297`
+
+## [2026-11-30] publish | 从 e706e7c 发布 Pages（目录调整）
+
+2026-11-30 | publish | 将含过程日志、agent-run 文档、以及 `wiki/project/` 并入 `wiki/projects/beacon-ops/` 的 `e706e7c` 于 Asia/Shanghai 13:48 发布为 `3e828e4` | `gh-pages` commit `3e828e4`
